@@ -40,7 +40,7 @@ create table if not exists  cruises(
     create table if not exists  users(
 
         id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-        email VARCHAR(100) NOT NULL,
+        email VARCHAR(100) NOT NULL UNIQUE,
         password VARCHAR(100) NOT NULL,
         type_user tipCli
 
@@ -49,14 +49,13 @@ create table if not exists  cruises(
     
     create table if not exists  customers(
 
-        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id UUID PRIMARY KEY NOT NULL,
         name_costumer VARCHAR(100) NOT NULL,
         surname VARCHAR(100) NOT NULL,
         date_birth DATE NOT NULL,
         address_costumer VARCHAR(100) NOT NULL,
-        user_id UUID NOT NULL,
 
-        FOREIGN KEY (user_id) REFERENCES users(id)  
+        FOREIGN KEY (id) REFERENCES users(id)  
                     ON DELETE CASCADE
                     ON UPDATE CASCADE
                     DEFERRABLE

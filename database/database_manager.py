@@ -11,10 +11,11 @@ class DatabaseManager:
         self.engine = None
         self.SessionLocal = None
         self.Base = declarative_base()
+        self.counter = 0
 
     #funzione per generare URL di connessione (i parametri necessari li ricavo direttamente da .env)
     def __create_url(self, db_type:DatabaseType) -> str:
-        print("Create url")
+        #print("Create url")
     #if postgres
     # postgresql://{user}:{password}@{host}:{port}/{database}"
         if db_type == DatabaseType.POSTGRESQL:
@@ -23,7 +24,7 @@ class DatabaseManager:
             host = os.getenv('DB_HOST')
             port = os.getenv('DB_PORT')
             database = os.getenv('DB_NAME')
-            print(f'postgresql://{user}:{password}@{host}:{port}/{database}')
+            #print(f'postgresql://{user}:{password}@{host}:{port}/{database}')
             return f'postgresql://{user}:{password}@{host}:{port}/{database}'
 
     #if MYSQL
@@ -43,7 +44,7 @@ class DatabaseManager:
     #funct per inizializzare connessione
     def initialize_connection(self, db_type:DatabaseType):
         #prende URL
-        print("Initialize connection")
+        #print("Initialize connection")
         url = self.__create_url(db_type)
         #configurazione dell'engine
         engine_kwargs = {
@@ -52,7 +53,8 @@ class DatabaseManager:
         }
         #creazione engine e sessione
         try: 
-            self.engine = create_engine(url, **engine_kwargs).connect()
+            self.engine = create_engine(url, **engine_kwargs)
+            self.engine.connect()
             self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
         except Exception as e:
             print(f"Engine creation error: {e}")
@@ -64,15 +66,13 @@ class DatabaseManager:
     #richiamata in UserService   
     @contextmanager
     def get_session(self):
-        session = self.SessionLocal()
         try:
-            yield session
-            session.commit()
+            with self.SessionLocal() as session:
+                yield session
+                session.commit()
         except Exception as e:
             session.rollback()
             raise e
-        finally:
-            session.__close()
         
     #__close database connection
     def __close(self):

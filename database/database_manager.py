@@ -2,22 +2,21 @@ from contextlib import contextmanager
 import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
-
+from uuid import uuid4
 from database.database_types import DatabaseType
-
 class DatabaseManager:
 
     def __init__(self):
         self.engine = None
         self.SessionLocal = None
         self.Base = declarative_base()
-        self.counter = 0
+        self.id = uuid4()
 
     #funzione per generare URL di connessione (i parametri necessari li ricavo direttamente da .env)
     def __create_url(self, db_type:DatabaseType) -> str:
         #print("Create url")
-    #if postgres
-    # postgresql://{user}:{password}@{host}:{port}/{database}"
+        #if postgres
+        # postgresql://{user}:{password}@{host}:{port}/{database}"
         if db_type == DatabaseType.POSTGRESQL:
             user = os.getenv('DB_USER')
             password = os.getenv('DB_PASSWORD')
@@ -27,8 +26,8 @@ class DatabaseManager:
             #print(f'postgresql://{user}:{password}@{host}:{port}/{database}')
             return f'postgresql://{user}:{password}@{host}:{port}/{database}'
 
-    #if MYSQL
-    # mysql+pymysql://{user}:{password}@{host}:{port}/{database}
+        #if MYSQL
+        # mysql+pymysql://{user}:{password}@{host}:{port}/{database}
         elif db_type == DatabaseType.MYSQL:
             user = os.getenv('DB_USER')
             password = os.getenv('DB_PASSWORD')

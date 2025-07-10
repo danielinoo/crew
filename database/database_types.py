@@ -1,5 +1,5 @@
-from sqlalchemy import Enum
+from enum import Enum
 
-class DatabaseType (Enum) :
+class DatabaseType(Enum) :
     POSTGRESQL = "postgresql"
     MYSQL = "mysql"

@@ -1,5 +1,5 @@
 from database.database_manager import Base
-from sqlalchemy import TIMESTAMP, UUID, VARCHAR, Enum, ForeignKey
+from sqlalchemy import TIMESTAMP, UUID, VARCHAR, Enum, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 class Reservation(Base):

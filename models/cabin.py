@@ -11,5 +11,5 @@ class Cabin(Base):
 
     ship_id = mapped_column(VARCHAR, ForeignKey("ships.id"), nullable=False)
     ship = relationship("Ship", back_populates="cabins")
-
+    cruises = relationship("Cruise", back_populates="ship") #reservations
     

@@ -12,3 +12,10 @@ services:
       - ../dataDB:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+  api:
+    build: 
+      context: .
+      args:
+        - CONFIG_PATH=development
+    ports:
+      - "8000:8000"

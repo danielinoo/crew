@@ -1,9 +1,11 @@
 from contextlib import contextmanager
 import os
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine 
 from sqlalchemy.orm import declarative_base, sessionmaker
 from uuid import uuid4
 from database.database_types import DatabaseType
+
+SECRET_KEY: str = os.getenv("SECRET_KEY", "")
 class DatabaseManager:
 
     def __init__(self):

@@ -76,7 +76,7 @@ class DatabaseManager:
             raise e
         
     #__close database connection
-    def __close(self):
+    def close(self):
         if self.engine:
             self.engine.dispose()
 

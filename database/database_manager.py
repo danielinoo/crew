@@ -1,9 +1,11 @@
 from contextlib import contextmanager
 import os
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine 
 from sqlalchemy.orm import declarative_base, sessionmaker
 from uuid import uuid4
 from database.database_types import DatabaseType
+
+SECRET_KEY: str = os.getenv("SECRET_KEY", "")
 class DatabaseManager:
 
     def __init__(self):
@@ -23,7 +25,7 @@ class DatabaseManager:
             host = os.getenv('DB_HOST')
             port = os.getenv('DB_PORT')
             database = os.getenv('DB_NAME')
-            #print(f'postgresql://{user}:{password}@{host}:{port}/{database}')
+            print(f'postgresql://{user}:{password}@{host}:{port}/{database}')
             return f'postgresql://{user}:{password}@{host}:{port}/{database}'
 
         #if MYSQL
@@ -74,7 +76,7 @@ class DatabaseManager:
             raise e
         
     #__close database connection
-    def __close(self):
+    def close(self):
         if self.engine:
             self.engine.dispose()
 

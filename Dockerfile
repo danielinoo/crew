@@ -26,7 +26,8 @@ RUN echo -e 'alias ll="ls -la"\nsource /venv/bin/activate' >> /home/crociere/.ba
 COPY --chown=crociere:crociere . /home/crociere
 
 #Variabile di environment
-ENV CONFIG_PATH=.env
+ARG CONFIG_PATH=.env
+ENV CONFIG_PATH=$CONFIG_PATH
 
 WORKDIR /home/crociere/bin
 

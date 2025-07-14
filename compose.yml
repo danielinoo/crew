@@ -18,7 +18,7 @@ services:
     build: 
       context: .
       args:
-        - CONFIG_PATH=development
+        - CONFIG_PATH=.env
     ports:
       - "8000:8000"
     networks:
@@ -27,4 +27,3 @@ services:
       - db
 networks:
   back-end:
-  

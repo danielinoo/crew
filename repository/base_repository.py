@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session, joinedload   #per gestione sessione e carica
 #joinedload  --> Usandolo SQLAlchemy prende le query carica tutto in un'unica query ottimizzata.
 
 
-from crew.utility.exceptions import DuplicatedError, NotFoundError  
+from utility.exceptions import DuplicatedError, NotFoundError  
 from models.base_model import BaseModel
 from query_builder import dict_to_sqlalchemy_filter_options  #funzione che costruisce i filtriSQLAchemy da un dizionario
 

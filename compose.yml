@@ -12,6 +12,8 @@ services:
       - ../dataDB:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+    networks:
+      - back-end
   api:
     build: 
       context: .
@@ -19,3 +21,10 @@ services:
         - CONFIG_PATH=development
     ports:
       - "8000:8000"
+    networks:
+      - back-end
+    depends_on:
+      - db
+networks:
+  back-end:
+  

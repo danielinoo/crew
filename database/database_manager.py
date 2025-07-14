@@ -25,7 +25,7 @@ class DatabaseManager:
             host = os.getenv('DB_HOST')
             port = os.getenv('DB_PORT')
             database = os.getenv('DB_NAME')
-            #print(f'postgresql://{user}:{password}@{host}:{port}/{database}')
+            print(f'postgresql://{user}:{password}@{host}:{port}/{database}')
             return f'postgresql://{user}:{password}@{host}:{port}/{database}'
 
         #if MYSQL

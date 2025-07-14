@@ -5,3 +5,4 @@ python-dotenv
 python-jose[cryptography] #crea e verifica token 
 passlib[bcrypt] #gestisce nel db password sicure
 dependency-injector>=4.41.0
+psycopg2

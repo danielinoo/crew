@@ -1,4 +1,4 @@
-from database.database_manager import Base
+from models.base_model import Base
 from sqlalchemy import UUID, Enum, ForeignKey, VARCHAR, TIMESTAMP
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 

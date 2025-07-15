@@ -3,8 +3,9 @@ from sqlalchemy import Enum, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from models.base_model import BaseModel
-from models.reservation import Reservation
 from models.ship import Ship
+from models.reservation import Reservation
+
 
 class Cabin(BaseModel):
     __tablename__ = "cabins"

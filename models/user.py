@@ -9,9 +9,9 @@ class User(BaseModel):
 
     email: Mapped[str] = mapped_column(VARCHAR(100), nullable=False, unique=True)
     password: Mapped[str] = mapped_column(VARCHAR(100), nullable=False)
-    type_user: Mapped[str] = mapped_column(Enum("Cliente", "Gestore", "Ufficio marketing", name="tipoCli"), nullable=False)
+    type_user: Mapped[str] = mapped_column(Enum("Cliente", "Gestore", "Ufficio marketing", name="tipCli"), nullable=False)
 
     __mapper_args__ = {
-        "polymorphic_on": "type_user",
+        # "polymorphic_on": "type_user",
         "polymorphic_identity": "users",
     }

@@ -2,7 +2,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from dotenv import load_dotenv
 from database.database_types import DatabaseType
-from database import db_manager
+from database.database_manager import db_manager
+from routes.list_routes import main_routers
+from utility.container import Container
 import os
 
 @asynccontextmanager
@@ -17,8 +19,20 @@ async def lifespan(app: FastAPI):
     yield
     db_manager.__close()
 
+# Crea container
+container = Container()
+container.wire(modules=[
+    "routes.auth_route",
+    "routes.user_route"  # metti i percorsi reali delle tue route qui
+])
+
+
 app = FastAPI(lifespan=lifespan)
+
+
+# Aggiungi router
+app.include_router(main_routers)
 
 @app.get("/")
 def read_root():
-    return {f"hello world"}
+    return {"hello world"}

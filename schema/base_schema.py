@@ -1,13 +1,16 @@
-from datetime import datetime
+from datetime import datetime,timezone
 from typing import List, Optional, Union
 
-from pydantic import BaseModel
-
+from pydantic import BaseModel, Field
+from uuid import UUID
 
 class ModelBaseInfo(BaseModel):
-    id: str
-    created_at: datetime
-    updated_at: datetime
+
+    id: UUID
+
+    #modifica
+    created_at : datetime = Field(default_factory=datetime.now)
+    updated_at  : datetime = Field(default_factory=datetime.now)
 
 #usata per definire parametri di ricerca/paginazione
 class FindBase(BaseModel):

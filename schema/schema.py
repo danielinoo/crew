@@ -1,9 +1,9 @@
 from typing import Optional
 
-from pydantic.main import ModelMetaclass
+from pydantic import BaseModel
 
 #schema generico
-class AllOptional(ModelMetaclass):
+class AllOptional(BaseModel):
     def __new__(self, name, bases, namespaces, **kwargs):
         annotations = namespaces.get("__annotations__", {})
         for base in bases:

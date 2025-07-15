@@ -47,16 +47,32 @@ class DatabaseManager:
         #prende URL
         #print("Initialize connection")
         url = self.__create_url(db_type)
+
+
         #configurazione dell'engine
+        # engine_kwargs = {
+        #     'echo' : os.getenv('DB_ECHO', False),
+        #     'pool_pre_ping': True
+        # }
+
+        #prova seconda versione
         engine_kwargs = {
-            'echo' : os.getenv('DB_ECHO', False),
-            'pool_pre_ping': True
-        }
+        'echo':True, #os.getenv('DB_ECHO', '').lower() in ('true', '1', 'yes'),
+        'pool_pre_ping': True
+}
+
+
+
+
+
         #creazione engine e sessione
         try: 
             self.engine = create_engine(url, **engine_kwargs)
             self.engine.connect()
             self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
+
+
+
         except Exception as e:
             print(f"Engine creation error: {e}")
 
@@ -67,14 +83,17 @@ class DatabaseManager:
     #richiamata in UserService   
     @contextmanager
     def get_session(self):
+   
+        session = self.SessionLocal()
         try:
-            with self.SessionLocal() as session:
-                yield session
-                session.commit()
+            yield session
+            # session.commit()
         except Exception as e:
             session.rollback()
             raise e
-        
+        finally:
+            session.close()
+
     #__close database connection
     def __close(self):
         if self.engine:

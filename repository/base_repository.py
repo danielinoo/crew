@@ -7,6 +7,7 @@ T = TypeVar('T')
 class BaseRepository(Generic[T]):
     def __init__(self, model: Type[T]):
         self.model = model
+
     def create(self, session: Session, **kwargs) -> T:
         """Create a new record"""
         try:
@@ -19,10 +20,12 @@ class BaseRepository(Generic[T]):
             raise e    
     def get_by_id(self, session: Session, id: int) -> Optional[T]:
         """Get record by ID"""
-        return session.query(self.model).filter(self.model.id == id).first()    
+        return session.query(self.model).filter(self.model.id == id).first() 
+       
     def get_all(self, session: Session, skip: int = 0, limit: int = 100) -> List[T]:
         """Get all records with pagination"""
         return session.query(self.model).offset(skip).limit(limit).all()    
+    
     def update(self, session: Session, id: int, **kwargs) -> Optional[T]:
         """Update a record"""
         try:
@@ -35,6 +38,7 @@ class BaseRepository(Generic[T]):
         except SQLAlchemyError as e:
             session.rollback()
             raise e    
+        
     def delete(self, session: Session, id: int) -> bool:
         """Delete a record"""
         try:

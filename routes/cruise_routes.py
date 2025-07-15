@@ -8,17 +8,16 @@ router = APIRouter(
     prefix="/cruise"
 )
 
-#PER TUTTE LE FUNZIONI: service deve essere passato? Per essere passata automaticamente c'è bisogno del dependency injection
+cruise_service = CruiseService()
 
 #lista di crociere, no parametri passati
 @router.get("", response_model=List[CruiseSchema])
 def get_cruise_list(service: CruiseService):
-    return service.getlist()
+    return service.get_cruise_list()
 
 #cerca crociera per id
 @router.get("/{cruise_id}", response_model=CruiseSchema)
 def get_cruise(cruise_id: int, service: CruiseService):
-
     return service.get_by_id(cruise_id)
 
 #cerca crociera per itinerario

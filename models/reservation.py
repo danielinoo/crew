@@ -15,7 +15,7 @@ class Reservation(BaseModel):
     istante: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now()) 
     num_places: Mapped[int] = mapped_column(int, nullable=False)
     #relazione many-to-one con 1 customer
-    customer_id: Mapped[str] = mapped_column(ForeignKey("costumers.id"), nullable=False)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"), nullable=False)
     customer: Mapped["Customer"] = relationship("Customer", back_populates="reservations")
 
     #relazione many-to-one con 1 cruise

@@ -1,5 +1,5 @@
-from database.database_manager import Base
-from sqlalchemy import Enum, ForeignKey, TIMESTAMP
+import datetime
+from sqlalchemy import DateTime, Enum, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from models.base_model import BaseModel
@@ -9,8 +9,8 @@ from models.ship import Ship
 class Cruise(BaseModel):
     __tablename__ = "cruises"
 
-    date_start: Mapped[TIMESTAMP]  = mapped_column(TIMESTAMP, nullable=False)
-    date_end: Mapped[TIMESTAMP] = mapped_column(TIMESTAMP, nullable=False)
+    date_start: Mapped[datetime.datetime]  = mapped_column(DateTime, nullable=False)
+    date_end: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False)
     type_cruise: Mapped[str] = mapped_column(Enum('Per famiglia e bambini' ,'Luna di miele tradizionale','Per famiglia','Luna di miele alternativa', name="tipocrociera"), nullable=False)
 
     #relazione many-to-one con 1 ship

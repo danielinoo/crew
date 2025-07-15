@@ -1,13 +1,14 @@
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel
+from uuid import UUID
 
-from schema.user_schema import User
+from schema.user_schema import UserSchema
 
 
 class SignIn(BaseModel):
     email__eq: str
-    # password: str
+    password: str
 
 
 class SignUp(BaseModel):
@@ -20,16 +21,14 @@ class SignUp(BaseModel):
 
 class Payload(BaseModel):  
 
-    id: int
+    id: str
     email: str
-    password: str
     type_user: Literal["Cliente", "Gestore", "Ufficio marketing"]
 
 
 
 
 class SignInResponse(BaseModel):
-
     access_token: str
     expiration: datetime
-    user_info: User
+    user_info: UserSchema

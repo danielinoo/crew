@@ -19,11 +19,12 @@ class BaseUserWithPassword(BaseUser):
     password: str
 
 #combina baseUser/con ModelBaseInfo per creare user completo
-class User(ModelBaseInfo, BaseUser): ...
+class UserSchema(ModelBaseInfo, BaseUser): ...
 
 #cerca / filtra
 class FindUser(BaseModel):
     email__eq: str
+    password: str
     ...
 
 #crea / aggiorna un user
@@ -31,5 +32,5 @@ class UpsertUser(BaseUser): ...
 
 #restituisce lista di utenti
 class FindUserResult(BaseModel):
-    founds: Optional[List[User]]
+    founds: Optional[List[UserSchema]]
     search_options: Optional[SearchOptions]

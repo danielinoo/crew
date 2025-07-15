@@ -8,15 +8,14 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 #jose.jwt: libreria per codificare/decodificare JWT.
 #passlib: per il hashing delle password.
 from jose import jwt
-from passlib.context import CryptContext
-
+import bcrypt
 from database.database_manager import SECRET_KEY
 from utility.exceptions import AuthError
 
 
 #Crea un contesto di hashing con algoritmo bcrypt.
 # ALGORITM l’algoritmo HMAC usato per firmare i JWT.
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
 ALGORITHM = "HS256"
 
 ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 30
@@ -25,25 +24,44 @@ ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 30
 def create_access_token(subject: dict, expires_delta: timedelta = None) -> Tuple[str, str]:
     #calcolo data scadenza token
     if expires_delta:
-        expire = datetime.now(datetime.timezone.utc) + expires_delta
+        expire = datetime.now(timezone.utc) + expires_delta
     else:
-        expire = datetime.now(datetime.timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
    
     #scadenza token
     DATETIME_FORMAT: str = "%Y-%m-%dT%H:%M:%S"
-    payload = {"exp": expire, **subject}
+    payload = {"exp": expire.isoformat(), **subject}
     #crea token e ritorna tubla con (token,dataScandezaFormattata)
     encoded_jwt = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
-    expiration_datetime = expire.strftime(DATETIME_FORMAT)
+    expiration_datetime = expire.isoformat()
     return encoded_jwt, expiration_datetime
 
 #Confronta una password semplice con quella hashata.
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+def verify_password(userPassword : str, hashed_password: str) -> bool:
+
+    # encoding user password
+    userBytes = userPassword.encode('utf-8')
+
+    # checking password
+    result = bcrypt.checkpw(userBytes, hashed_password.encode("utf-8"))
+
+    return result
+
+
 
 #restituisce versione hash della password
 def get_password_hash(password: str) -> str:
-    return pwd_context.hash(password)
+
+    # converting password to array of bytes
+    bytes = password.encode('utf-8')
+
+    # generating the salt
+    salt = bcrypt.gensalt()
+
+    # Hashing the password
+    hash = bcrypt.hashpw(bytes, salt)
+
+    return hash
 
 
 #decodifica token con chiave e algoritmo 

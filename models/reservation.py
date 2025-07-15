@@ -3,7 +3,7 @@ from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from models.base_model import BaseModel
-from models.cabin import Cabin
+from models.cabins import Cabin
 from models.cruise import Cruise
 from models.customer import Customer
 

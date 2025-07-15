@@ -1,4 +1,3 @@
-from database.database_manager import Base
 from sqlalchemy import Enum, ForeignKey, TIMESTAMP
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 

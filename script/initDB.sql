@@ -50,10 +50,10 @@ create table if not exists  users(
     create table if not exists  customers(
 
     id UUID PRIMARY KEY NOT NULL,
-    name_costumer VARCHAR(100) NOT NULL,
+    name_customer VARCHAR(100) NOT NULL,
     surname VARCHAR(100) NOT NULL,
     date_birth DATE NOT NULL,
-    address_costumer VARCHAR(100) NOT NULL,
+    address_customer VARCHAR(100) NOT NULL,
 
     FOREIGN KEY (id) REFERENCES users(id)  
         ON DELETE CASCADE

@@ -1,4 +1,5 @@
-from sqlalchemy import ForeignKey, TIMESTAMP
+import datetime
+from sqlalchemy import DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from models.base_model import BaseModel
@@ -8,8 +9,8 @@ from models.destination import Destination
 class DepArr(BaseModel):
     __tablename__ = "dep_arr"
 
-    arrive: Mapped[TIMESTAMP] = mapped_column(TIMESTAMP, nullable=False)
-    departure: Mapped[TIMESTAMP] = mapped_column(TIMESTAMP, nullable=False)
+    arrive: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False)
+    departure: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False)
 
     #relazione many-to-one con 1 cruise e 1 destination
     cruise_id: Mapped[str] = mapped_column(ForeignKey("cruises.id"), nullable=False) 

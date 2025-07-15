@@ -1,11 +1,10 @@
 from typing import List
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from models.cabins import Cabin
-from models.cruise import Cruise
 from models.base_model import BaseModel
 from sqlalchemy import Enum
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from models.cabin import Cabin
+from models.cruise import Cruise
 
 class Ship(BaseModel):
     __tablename__ = "ships"

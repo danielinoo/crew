@@ -1,5 +1,5 @@
-
-from sqlalchemy import UUID, VARCHAR, Enum
+from models.base_model import BaseModel
+from sqlalchemy import VARCHAR, Enum
 from sqlalchemy.orm import Mapped, mapped_column
 from models.base_model import BaseModel
 

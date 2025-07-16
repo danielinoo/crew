@@ -1,15 +1,22 @@
-from models.base_model import Base
-from sqlalchemy import UUID, Enum, ForeignKey, VARCHAR, TIMESTAMP
+import datetime
+from sqlalchemy import DateTime, Enum, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-class Cruise(Base):
+from models.base_model import BaseModel
+from models.itinerary import Itinerary
+from models.ship import Ship
+
+class Cruise(BaseModel):
     __tablename__ = "cruises"
 
-    id: Mapped[UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, nullable=False)
-    date_start: Mapped[TIMESTAMP]  = mapped_column(TIMESTAMP, nullable=False)
-    date_end: Mapped[TIMESTAMP] = mapped_column(TIMESTAMP, nullable=False)
+    date_start: Mapped[datetime.datetime]  = mapped_column(DateTime, nullable=False)
+    date_end: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False)
     type_cruise: Mapped[str] = mapped_column(Enum('Per famiglia e bambini' ,'Luna di miele tradizionale','Per famiglia','Luna di miele alternativa', name="tipocrociera"), nullable=False)
 
-    ship_id = mapped_column(VARCHAR, ForeignKey("ships.id"), nullable=False)
-    ship = relationship("Ship", back_populates="cruises")
+    #relazione many-to-one con 1 ship
+    ship_id: Mapped[str] = mapped_column(ForeignKey("ships.id"), nullable=False)
+    ship: Mapped["Ship"] = relationship("Ship", back_populates="cruises")
     
+    #relazione many-to-one con 1 itinerary
+    itinerary_id: Mapped[str] = mapped_column(ForeignKey("itineraries.id"), nullable=False)
+    itinerary: Mapped["Itinerary"] = relationship("Itinerary", back_populates="cruises")

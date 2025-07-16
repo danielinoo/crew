@@ -9,7 +9,7 @@ term_handler() {
 trap 'term_handler' SIGTERM
 
 source /venv/bin/activate
-cd /home/crociere
+cd /home/crociere/crew
 
 export ENVIRONMENT=local
 
@@ -24,7 +24,7 @@ echo "CONFIG_PATH: $CONFIG_PATH"
 command -v uvicorn >/dev/null 2>&1 || { echo >&2 "uvicorn not found"; exit 1; }
 
 #& runna in background (se si leva, child_pid=$! rimane vuoto)
-PYTHONPATH=. ENVIRONMENT=local uvicorn main:app --host 0.0.0.0 $RELOAD &
+PYTHONPATH=/home/crociere:/home/crociere/crew ENVIRONMENT=local uvicorn main:app --host 0.0.0.0 $RELOAD &
 
 
 child_pid=$!

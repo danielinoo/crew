@@ -19,6 +19,8 @@ services:
       context: .
       args:
         - CONFIG_PATH=.env
+    environment:
+      - PYTHONPATH=/home/crociere
     ports:
       - "8000:8000"
     networks:

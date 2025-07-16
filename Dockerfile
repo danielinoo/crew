@@ -23,12 +23,12 @@ RUN mkdir /home/crociere/bin /home/crociere/var
 
 RUN echo -e 'alias ll="ls -la"\nsource /venv/bin/activate' >> /home/crociere/.bashrc
 #change owner utente:gruppo folder
-COPY --chown=crociere:crociere . /home/crociere
+COPY --chown=crociere:crociere . /home/crociere/crew
 
 #Variabile di environment
 ARG CONFIG_PATH=.env
 ENV CONFIG_PATH=$CONFIG_PATH
 
-WORKDIR /home/crociere/bin
+WORKDIR /home/crociere/crew/bin
 
 CMD ["/bin/bash", "run.sh"]

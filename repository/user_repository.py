@@ -13,3 +13,4 @@ class UserRepository(BaseRepository[User]):
 
     def get_by_email(self, session: Session, email: str) -> Optional[User]:
         return session.query(self.model).filter(self.model.email == email).first()
+    

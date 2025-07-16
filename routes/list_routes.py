@@ -6,6 +6,9 @@ from routes.auth_route import router as user_router
 main_routers = APIRouter()
 router_list = [auth_router,user_router]
 
+
+
+
 #Assegna un tag per la documentazione
 for router in router_list:
     main_routers.include_router(router, tags=["routes"])

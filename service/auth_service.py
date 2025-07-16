@@ -5,12 +5,11 @@ from schema.auth_schema import SignInResponse
 
 from crew.utility.exceptions import AuthError
 from utility.security import create_access_token, get_password_hash, verify_password, ACCESS_TOKEN_EXPIRE_MINUTES
-from models.user import User as UserModel
+from models.user import User
 from repository.user_repository import UserRepository
 from schema.auth_schema import Payload,SignIn, SignUp
 from schema.user_schema import UserSchema
 from service.base_service import BaseService
-from utility.hash import get_rand_hash
 from database.database_manager import db_manager
 
 
@@ -27,7 +26,7 @@ class AuthService(BaseService):
         with db_manager.get_session() as session:
 
             print(f"dentro login {request.email__eq} , {request.password}")
-            user: UserModel = self.user_repository.get_by_email(session,request.email__eq)
+            user: User = self.user_repository.get_by_email(session,request.email__eq)
             if user is None or not verify_password(request.password, user.password):
                raise AuthError(detail="Incorrect email or password")
 
@@ -62,9 +61,23 @@ class AuthService(BaseService):
             return signin_result
 
     def registration(self, user_info: SignUp):
-        user_token = get_rand_hash()
-        user = UserSchema(**user_info.model_dump(exclude_none=True), is_active=True, is_superuser=False, user_token=user_token)
-        user.password = get_password_hash(user_info.password)
-        created_user = self.user_repository.create(user)
-        delattr(created_user, "password")
-        return created_user
+    
+        with db_manager.get_session() as session:
+
+            hash_password = get_password_hash(user_info.password)
+
+            #creazione userSchema (manca id)
+            # user = UserSchema(**user_info.model_dump())
+            created_user = self.user_repository.create(
+                session,
+                email=user_info.email,
+                password=hash_password,
+                type_user=user_info.type_user)
+            delattr(created_user, "password")
+            user_schema = UserSchema(
+                id=created_user.id,
+                email=created_user.email,
+                password=user_info.password,
+                type_user=created_user.type_user,
+                )
+            return user_schema

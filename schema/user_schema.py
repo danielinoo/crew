@@ -1,18 +1,18 @@
 from typing import List, Optional,Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator,EmailStr  #EmailStr fa già una validazione base,
 
 from schema.base_schema import FindBase, ModelBaseInfo, SearchOptions #prende da base_schema
 from schema.schema import AllOptional #prende lo schema generico per mettere tutti i campi opzionali
 
 
 class BaseUser(BaseModel):
-    email: str
+    email: EmailStr 
     password: str
     type_user: Literal["Cliente", "Gestore", "Ufficio marketing"]
-
     class Config:
         orm_mode = True
+
 
 
 class BaseUserWithPassword(BaseUser):

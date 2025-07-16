@@ -30,7 +30,7 @@ def create_access_token(subject: dict, expires_delta: timedelta = None) -> Tuple
    
     #scadenza token
     DATETIME_FORMAT: str = "%Y-%m-%dT%H:%M:%S"
-    payload = {"exp": expire.isoformat(), **subject}
+    payload = {"exp": int(expire.timestamp()), **subject}
     #crea token e ritorna tubla con (token,dataScandezaFormattata)
     encoded_jwt = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
     expiration_datetime = expire.isoformat()
@@ -61,7 +61,8 @@ def get_password_hash(password: str) -> str:
     # Hashing the password
     hash = bcrypt.hashpw(bytes, salt)
 
-    return hash
+    #cambia il formato da bytes a stringa
+    return hash.decode('utf-8')
 
 
 #decodifica token con chiave e algoritmo 

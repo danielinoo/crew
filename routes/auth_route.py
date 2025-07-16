@@ -1,8 +1,8 @@
 from dependency_injector.wiring import Provide  #Provide: serve per indicare quale dipendenza (es. un service) dev'essere iniettata automaticamente
-from fastapi import APIRouter, Depends, Response #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
+from fastapi import APIRouter, Depends, Response, Request #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
 from utility.middleware import inject
-from utility.dependencies import get_current_user
+from utility.dependencies import get_current_user, session_user
 from utility.container import Container
 from schema.auth_schema import SignIn, SignInResponse, SignUp
 from schema.user_schema import UserSchema
@@ -33,12 +33,10 @@ def sign_in(request: SignIn, response: Response) -> SignInResponse:
 
 
 @router.post("/sign-up", response_model=UserSchema)
+def sign_up(user_info: SignUp):
+    return auth_service.registration(user_info)
 
-def sign_up(user_info: SignUp, service: AuthService =  Depends(Provide[Container.auth_service])):
-    return service.sign_up(user_info)
 
-
-# @router.get("/me", response_model=User)
-# @inject
-# def get_me(current_user: User = Depends(Provide[Container.user_service])):
-#     return get_current_user(current_user)
+@router.get("/me")
+async def get_me(session: session_user ) -> UserSchema:
+    return session

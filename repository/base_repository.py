@@ -2,22 +2,24 @@
 from typing import List, Optional, Type, TypeVar, Generic
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
+from uuid import UUID
 
 T = TypeVar('T')
 class BaseRepository(Generic[T]):
     def __init__(self, model: Type[T]):
         self.model = model
     def create(self, session: Session, **kwargs) -> T:
-        """Create a new record"""
         try:
             db_obj = self.model(**kwargs)
             session.add(db_obj)
-            session.flush()
+            
+            session.commit()
             return db_obj
         except SQLAlchemyError as e:
+
             session.rollback()
             raise e    
-    def get_by_id(self, session: Session, id: int) -> Optional[T]:
+    def get_by_id(self, session: Session, id: UUID) -> Optional[T]:
         """Get record by ID"""
         return session.query(self.model).filter(self.model.id == id).first()    
     def get_all(self, session: Session, skip: int = 0, limit: int = 100) -> List[T]:
@@ -30,7 +32,7 @@ class BaseRepository(Generic[T]):
             if db_obj:
                 for key, value in kwargs.items():
                     setattr(db_obj, key, value)
-                session.flush()
+                session.commit()
             return db_obj
         except SQLAlchemyError as e:
             session.rollback()

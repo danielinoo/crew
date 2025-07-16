@@ -28,17 +28,22 @@ create table if not exists  cruises(
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     date_start TIMESTAMP NOT NULL,
     date_end TIMESTAMP NOT NULL,
-    ship UUID NOT NULL,
+    ship_id UUID NOT NULL,
+    itinerary_id UUID NOT NULL,
     type_cruise tipocrociera NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
 
 
-    FOREIGN KEY (ship) REFERENCES ships(id)  
+    FOREIGN KEY (ship_id) REFERENCES ships(id)  
         ON DELETE CASCADE  
         ON UPDATE CASCADE
         DEFERRABLE 
-    
+
+    FOREIGN KEY (cruise_id) REFERENCES cruises(id)  
+        ON DELETE CASCADE  
+        ON UPDATE CASCADE
+        DEFERRABLE
 );
 
 
@@ -77,12 +82,12 @@ create table if not exists cabins (
 
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     type_cabin tipoCab,
-    ship UUID NOT NULL,
+    ship_id UUID NOT NULL,
     num_places INT  NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
 
-    FOREIGN KEY (ship) REFERENCES ships(id)   
+    FOREIGN KEY (ship_id) REFERENCES ships(id)   
         ON DELETE CASCADE  
         ON UPDATE CASCADE
         DEFERRABLE 
@@ -95,9 +100,8 @@ create table if not exists reservations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     istante TIMESTAMP,
     num_places INT NOT NULL,
-    customer  UUID NOT NULL,
-    cruise  UUID NOT NULL,
-    cabin  UUID NOT NULL,
+    customer_id  UUID NOT NULL,
+    cruise_id  UUID NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
 
@@ -107,33 +111,22 @@ create table if not exists reservations (
                      ON UPDATE CASCADE
                         DEFERRABLE,
 
-    FOREIGN KEY (cruise) REFERENCES cruises(id)  
+    FOREIGN KEY (cruise_id) REFERENCES cruises(id)  
         ON DELETE CASCADE      
         ON UPDATE CASCADE
-        DEFERRABLE,
-
-    FOREIGN KEY (cabin) REFERENCES cabins(id)  
-        ON DELETE CASCADE      
-        ON UPDATE CASCADE
-        DEFERRABLE 
-
-
+        DEFERRABLE
     
 );
 
 
 
-create table if not exists itinerary (
+create table if not exists itineraries (
 
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name_itinerary VARCHAR(100) NOT NULL,
-    cruise  UUID NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
-    FOREIGN KEY (cruise) REFERENCES cruises(id)  
-        ON DELETE CASCADE      
-        ON UPDATE CASCADE
-        DEFERRABLE 
+
 );
 
 
@@ -150,11 +143,11 @@ create table if not exists destinations (
 
 create table if not exists dep_arr(
 
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     cruise_id UUID NOT NULL,
     destination_id UUID NOT NULL,
     arrive TIMESTAMP NOT NULL,
     departure TIMESTAMP NOT NULL,
-    PRIMARY KEY (cruise_id,destination_id),
 
     FOREIGN KEY (cruise_id) REFERENCES cruises(id)  
         ON DELETE CASCADE      
@@ -173,13 +166,13 @@ create table if not exists  places(
 
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name_place VARCHAR(100),
-    destination  UUID NOT NULL,
+    destination_id  UUID NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
 
 
 
-    FOREIGN KEY (destination) REFERENCES destinations(id) 
+    FOREIGN KEY (destination_id) REFERENCES destinations(id) 
         ON DELETE CASCADE      
         ON UPDATE CASCADE
         DEFERRABLE 

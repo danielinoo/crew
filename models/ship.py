@@ -11,8 +11,8 @@ class Ship(BaseModel):
     gradoConf: Mapped[str] = mapped_column(Enum('1','2','3','4','5', name="voto"),  default=None)
 
     #relazione one-to-many con >1 cruise
-    cruises: Mapped[List["Cruise"]] = relationship("Cruise", back_populates="ship")
+    cruises: Mapped[List["Cruise"]] = relationship(back_populates="ship")
 
     #relazione one-to-many con >1 cabin
-    cabins: Mapped[List["Cabin"]] = relationship("Cabin", back_populates="ship")
+    cabins: Mapped[List["Cabin"]] = relationship(back_populates="ship")
     

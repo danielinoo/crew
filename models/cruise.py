@@ -13,8 +13,8 @@ class Cruise(BaseModel):
 
     #relazione many-to-one con 1 ship
     ship_id: Mapped[str] = mapped_column(ForeignKey("ships.id"), nullable=False)
-    ship: Mapped["Ship"] = relationship("Ship", back_populates="cruises")
+    #ship: Mapped["Ship"] = relationship(back_populates="cruises")
     
     #relazione many-to-one con 1 itinerary
-    itinerary_id: Mapped[str] = mapped_column(ForeignKey("itineraries.id"), nullable=False)
-    itinerary: Mapped["Itinerary"] = relationship("Itinerary", back_populates="cruises")
+    #itinerary_id: Mapped[str] = mapped_column(ForeignKey("itineraries.id"), nullable=False)
+    #itinerary: Mapped["Itinerary"] = relationship("Itinerary", back_populates="cruises")

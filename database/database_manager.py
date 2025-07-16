@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 from uuid import uuid4
 from database.database_types import DatabaseType
+from models.base_model import Base
 
 SECRET_KEY: str = os.getenv("SECRET_KEY", "")
 class DatabaseManager:
@@ -11,7 +12,7 @@ class DatabaseManager:
     def __init__(self):
         self.engine = None
         self.SessionLocal = None
-        self.Base = declarative_base()
+        self.Base = Base
         self.id = uuid4()
 
     #funzione per generare URL di connessione (i parametri necessari li ricavo direttamente da .env)
@@ -68,6 +69,7 @@ class DatabaseManager:
         #creazione engine e sessione
         try: 
             self.engine = create_engine(url, **engine_kwargs)
+            self.Base.metadata.bind = self.engine
             self.engine.connect()
             self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
 

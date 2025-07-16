@@ -29,12 +29,12 @@ class CruiseService(BaseService):
     def create_cruise(self, cruise_schema: CruiseCreationSchema):
         with db_manager.get_session() as session:
             cruise_entity = cruise_schema.model_dump()
-            return self.cruise_repository.create(session, cruise_entity)
+            return self.cruise_repository.create(session, **cruise_entity)
         
     def update_cruise(self, id, cruise_schema: CruiseUpdateSchema):
         with db_manager.get_session() as session:
             cruise_entity = cruise_schema.model_dump()
-            return self.cruise_repository.update(session, id, cruise_entity)
+            return self.cruise_repository.update(session, id, **cruise_entity)
         
     def delete_cruise(self, id):
         with db_manager.get_session() as session:

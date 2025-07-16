@@ -1,8 +1,9 @@
 from typing import List
-from fastapi import APIRouter, Path
-
+from fastapi import APIRouter
+from utility.dependencies import session_user
 from schema.cruise_schema import *
 from service.cruise_service import CruiseService
+from utility.exceptions import NotFoundError
 
 router = APIRouter(
     prefix="/cruise",
@@ -17,9 +18,13 @@ def get_cruise_list():
     return cruise_service.get_cruise_list()
 
 #cerca crociera per id
-@router.get("/{cruise_id}", response_model=AllCruiseInfo)
+@router.get("/{cruise_id}", response_model=AllCruiseInfo)  
 def get_cruise(cruise_id: UUID):
-    return cruise_service.get_by_id(cruise_id)
+    #se è null ritorna errore
+    cruise = cruise_service.get_by_id(cruise_id)
+    if cruise is None:
+        raise NotFoundError("Crociera non trovata")
+    return cruise
 
 #cerca crociera per itinerario
 @router.get("/get_by_itinerary/{itinerary_name}", response_model=List[AllCruiseInfo])
@@ -36,11 +41,10 @@ def get_cruise_by_itinerary(itinerary_name: str):
     #non è expired
     #è tipo Gestore
 @router.post("", response_model=CruiseCreationSchema) #cosa ritorno? 
-def create_cruise(cruise: CruiseCreationSchema):
+def create_cruise(cruise: CruiseCreationSchema, session: session_user):
     return cruise_service.create_cruise(cruise)
 
 #aggiorna un crociera (qualsiasi attr.)
-#faccio una patch o una put?
 #serve sempre middleware per auth
 @router.patch("/{cruise_id}", response_model=CruiseCreationSchema) #cosa ritorno? 
 def update_cruise(cruise_data: CruiseUpdateSchema, cruise_id: UUID):

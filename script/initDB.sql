@@ -16,7 +16,10 @@ CREATE TYPE tipoDest AS ENUM('Divertente','Romantica');
 
 create table if not exists ships (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    gradoConf voto DEFAULT NULL
+    gradoConf voto DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+
 );
 
 
@@ -27,33 +30,39 @@ create table if not exists  cruises(
     date_end TIMESTAMP NOT NULL,
     ship UUID NOT NULL,
     type_cruise tipocrociera NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+
 
     FOREIGN KEY (ship) REFERENCES ships(id)  
         ON DELETE CASCADE  
         ON UPDATE CASCADE
         DEFERRABLE 
     
-    );
+);
 
 
 
 create table if not exists  users(
 
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    email VARCHAR(100) NOT NULL UNIQUE,
-    password VARCHAR(100) NOT NULL,
-    type_user tipCli
-
-    );
+        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        email VARCHAR(100) NOT NULL UNIQUE,
+        password VARCHAR(100) NOT NULL,
+        type_user tipCli,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+     );
 
     
-    create table if not exists  customers(
+create table if not exists  customers(
 
-    id UUID PRIMARY KEY NOT NULL,
-    name_customer VARCHAR(100) NOT NULL,
-    surname VARCHAR(100) NOT NULL,
-    date_birth DATE NOT NULL,
-    address_customer VARCHAR(100) NOT NULL,
+        id UUID PRIMARY KEY NOT NULL,
+        name_costumer VARCHAR(100) NOT NULL,
+        surname VARCHAR(100) NOT NULL,
+        date_birth DATE NOT NULL,
+        address_costumer VARCHAR(100) NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
 
     FOREIGN KEY (id) REFERENCES users(id)  
         ON DELETE CASCADE
@@ -70,6 +79,8 @@ create table if not exists cabins (
     type_cabin tipoCab,
     ship UUID NOT NULL,
     num_places INT  NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
 
     FOREIGN KEY (ship) REFERENCES ships(id)   
         ON DELETE CASCADE  
@@ -87,10 +98,14 @@ create table if not exists reservations (
     customer  UUID NOT NULL,
     cruise  UUID NOT NULL,
     cabin  UUID NOT NULL,
-    FOREIGN KEY (customer) REFERENCES customers(id)  
-        ON DELETE CASCADE      
-        ON UPDATE CASCADE
-        DEFERRABLE,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+
+             FOREIGN KEY (customer) REFERENCES customers(id)  
+                    
+                    ON DELETE CASCADE      
+                     ON UPDATE CASCADE
+                        DEFERRABLE,
 
     FOREIGN KEY (cruise) REFERENCES cruises(id)  
         ON DELETE CASCADE      
@@ -113,6 +128,8 @@ create table if not exists itinerary (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name_itinerary VARCHAR(100) NOT NULL,
     cruise  UUID NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
     FOREIGN KEY (cruise) REFERENCES cruises(id)  
         ON DELETE CASCADE      
         ON UPDATE CASCADE
@@ -124,7 +141,10 @@ create table if not exists destinations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name_destination VARCHAR(100) NOT NULL,
     continent VARCHAR(100) NOT NULL,
-    type_destination tipoDest NOT NULL
+    type_destination tipoDest NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+
 );
 
 
@@ -154,6 +174,11 @@ create table if not exists  places(
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name_place VARCHAR(100),
     destination  UUID NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+
+
+
     FOREIGN KEY (destination) REFERENCES destinations(id) 
         ON DELETE CASCADE      
         ON UPDATE CASCADE
@@ -164,4 +189,5 @@ create table if not exists  places(
 );
 
 INSERT INTO users (email, password, type_user)
-VALUES ('gestore@example.com', '123', 'Gestore');
+VALUES ('gestore@example.com', '$2b$12$PXMvI3p5QPN/TvBef5HQXew3QBIX1MBKJiGcGynuyJrY/pYid84tq', 'Gestore');
+-- LA PASSWORD È '12345678'

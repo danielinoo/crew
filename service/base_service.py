@@ -1,4 +1,6 @@
 from typing import Any, Protocol
+from sqlalchemy import UUID
+
 #any--> qualsiasi tipo .. protocol --> funzione di typing avanzato per definire due interfacce strutturali
 
 # interfaccia per i repository  Chi la implementa deve  fare i metodi definiti qui sotto
@@ -32,8 +34,8 @@ class BaseService:
     def get_list(self, schema: Any) -> Any:
         return self._repository.read_by_options(schema)
 
-    def get_by_id(self, id: int) -> Any:
-        return self._repository.read_by_id(id)
+    def get_by_id(self, user_id: int) -> Any:
+        return self._repository.read_by_id(user_id)
 
     def add(self, schema: Any) -> Any:
         return self._repository.create(schema)

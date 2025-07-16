@@ -9,3 +9,5 @@ loguru
 pydantic
 jose
 psycopg2-binary
+bcrypt
+# psycopg2

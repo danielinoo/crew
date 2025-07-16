@@ -26,7 +26,6 @@ container.wire(modules=[
     "routes.user_route"  # metti i percorsi reali delle tue route qui
 ])
 
-
 app = FastAPI(lifespan=lifespan)
 
 
@@ -35,4 +34,4 @@ app.include_router(main_routers)
 
 @app.get("/")
 def read_root():
-    return {"hello world"}
+    return {f"hello world"}

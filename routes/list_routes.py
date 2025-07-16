@@ -7,6 +7,9 @@ from routes.cruise_routes import router as cruise_router
 main_routers = APIRouter()
 router_list = [auth_router,user_router, cruise_router]
 
+
+
+
 #Assegna un tag per la documentazione
 for router in router_list:
     main_routers.include_router(router, tags=["routes"])

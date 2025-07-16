@@ -3,6 +3,7 @@ from typing import List, Optional, Type, TypeVar, Generic
 from uuid import UUID
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
+from uuid import UUID
 
 T = TypeVar('T')
 class BaseRepository(Generic[T]):
@@ -10,13 +11,14 @@ class BaseRepository(Generic[T]):
         self.model = model
 
     def create(self, session: Session, **kwargs) -> T:
-        """Create a new record"""
         try:
             db_obj = self.model(**kwargs)
             session.add(db_obj)
+            
             session.commit()
             return db_obj
         except SQLAlchemyError as e:
+
             session.rollback()
             raise e    
     def get_by_id(self, session: Session, id: UUID) -> Optional[T]:

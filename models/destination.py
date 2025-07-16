@@ -3,10 +3,6 @@ from models.base_model import BaseModel
 from typing import List
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from models.itinerary import Itinerary
-from models.place import Place
-
-
 class Destination(BaseModel):
     __tablename__ = "destinations"
 

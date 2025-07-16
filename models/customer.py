@@ -2,7 +2,6 @@ from typing import List
 from sqlalchemy import VARCHAR, DateTime 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 import datetime
-from models.reservation import Reservation
 from models.user import User
 
 class Customer(User):

@@ -3,9 +3,6 @@ from typing import List
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from models.base_model import BaseModel
-from models.cabins import Cabin
-from models.cruise import Cruise
-from models.customer import Customer
 
 class Reservation(BaseModel):
     __tablename__ = "reservations"

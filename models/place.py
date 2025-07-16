@@ -2,8 +2,6 @@ from sqlalchemy import VARCHAR, ForeignKey
 from models.base_model import BaseModel
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from models.destination import Destination
-
 class Place(BaseModel):
     __tablename__ = "places"
 

@@ -1,30 +1,51 @@
 from typing import List
-from fastapi import APIRouter
+from fastapi import APIRouter, Path
 
-from schema.cruise_schema import CruiseSchema
+from schema.cruise_schema import *
 from service.cruise_service import CruiseService
 
 router = APIRouter(
-    prefix="/cruise"
+    prefix="/cruise",
+    tags=["cruise"]
 )
 
 cruise_service = CruiseService()
 
 #lista di crociere, no parametri passati
-@router.get("", response_model=List[CruiseSchema])
-def get_cruise_list(service: CruiseService):
-    return service.get_cruise_list()
+@router.get("", response_model=List[BaseCruiseSchema])
+def get_cruise_list():
+    return cruise_service.get_cruise_list()
 
 #cerca crociera per id
-@router.get("/{cruise_id}", response_model=CruiseSchema)
-def get_cruise(cruise_id: int, service: CruiseService):
-    return service.get_by_id(cruise_id)
+@router.get("/{cruise_id}", response_model=AllCruiseInfo)
+def get_cruise(cruise_id: UUID):
+    return cruise_service.get_by_id(cruise_id)
 
 #cerca crociera per itinerario
-@router.get("/{itinerary_name}", response_model=List[CruiseSchema])
-def get_cruise_by_itinerary(itinerary_name: str, service: CruiseService):
-    return service.get_by_itinerary(itinerary_name)
+@router.get("/get_by_itinerary/{itinerary_name}", response_model=List[AllCruiseInfo])
+def get_cruise_by_itinerary(itinerary_name: str):
+    return cruise_service.get_by_itinerary(itinerary_name)
 
 #posso creare una rotta per cui, data una determinata crociera, cerco la nave a cui è associata e (esempio) il suo grado comfort?
 
 #aggiunta crociere + update crociere devono controllare i permessi dell'utente, deve essere loggato e avere ruolo gestore
+
+#aggiungi una crociera
+#serve middleware per autenticare l'utente loggato che deve:
+    #esistere nel db
+    #non è expired
+    #è tipo Gestore
+@router.post("", response_model=CruiseCreationSchema) #cosa ritorno? 
+def create_cruise(cruise: CruiseCreationSchema):
+    return cruise_service.create_cruise(cruise)
+
+#aggiorna un crociera (qualsiasi attr.)
+#faccio una patch o una put?
+#serve sempre middleware per auth
+@router.patch("/{cruise_id}", response_model=CruiseCreationSchema) #cosa ritorno? 
+def update_cruise(cruise_data: CruiseUpdateSchema, cruise_id: UUID):
+    return cruise_service.update_cruise(cruise_id, cruise_data)
+
+@router.delete("/{cruise_id}", response_model=CruiseUpdateSchema)
+def delete_cruise(cruise_id: UUID):
+    return cruise_service.delete_cruise(cruise_id)

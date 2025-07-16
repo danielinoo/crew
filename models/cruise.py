@@ -3,8 +3,6 @@ from sqlalchemy import DateTime, Enum, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from models.base_model import BaseModel
-from models.itinerary import Itinerary
-from models.ship import Ship
 
 class Cruise(BaseModel):
     __tablename__ = "cruises"

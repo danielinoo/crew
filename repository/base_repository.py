@@ -1,5 +1,6 @@
 
 from typing import List, Optional, Type, TypeVar, Generic
+from uuid import UUID
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -13,12 +14,12 @@ class BaseRepository(Generic[T]):
         try:
             db_obj = self.model(**kwargs)
             session.add(db_obj)
-            session.flush()
+            session.commit()
             return db_obj
         except SQLAlchemyError as e:
             session.rollback()
             raise e    
-    def get_by_id(self, session: Session, id: int) -> Optional[T]:
+    def get_by_id(self, session: Session, id: UUID) -> Optional[T]:
         """Get record by ID"""
         return session.query(self.model).filter(self.model.id == id).first() 
        
@@ -26,26 +27,26 @@ class BaseRepository(Generic[T]):
         """Get all records with pagination"""
         return session.query(self.model).offset(skip).limit(limit).all()    
     
-    def update(self, session: Session, id: int, **kwargs) -> Optional[T]:
+    def update(self, session: Session, id: UUID, **kwargs) -> Optional[T]:
         """Update a record"""
         try:
             db_obj = self.get_by_id(session, id)
             if db_obj:
                 for key, value in kwargs.items():
                     setattr(db_obj, key, value)
-                session.flush()
+                session.commit()
             return db_obj
         except SQLAlchemyError as e:
             session.rollback()
             raise e    
         
-    def delete(self, session: Session, id: int) -> bool:
+    def delete(self, session: Session, id: UUID) -> bool:
         """Delete a record"""
         try:
             db_obj = self.get_by_id(session, id)
             if db_obj:
                 session.delete(db_obj)
-                session.flush()
+                session.commit()
                 return True
             return False
         except SQLAlchemyError as e:

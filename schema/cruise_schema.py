@@ -1,28 +1,38 @@
-from enum import Enum
-from schema.base_schema import ModelBaseInfo
+from datetime import datetime
+from typing import Literal, Optional
+from uuid import UUID
 
-class TipoCrociera(str, Enum):
-    bambini = "Per famiglia e bambini"
-    tradizionale = "Luna di miele tradizionale"
-    famiglia = "Per famiglia"
-    alternativa = "Luna di miele alternativa"
+from pydantic import BaseModel
 
-class CruiseSchema(ModelBaseInfo):
+class BaseCruiseSchema(BaseModel):
+
+    date_start: datetime
+    date_end: datetime
+    type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
     
-    def __init__(self, value, date_start, date_end, type_cruise):
-        super().__init__(value)
-        self.date_start = date_start
-        self.date_end = date_end
-        #accetta sia 
-        # - type_cruise=TipoCrociera.enumValue come type_cruise=TipoCrociera.bambini 
-        #sia
-        # -type_cruise=string come type_cruise="Per famiglia e bambini"
-        #da decidere come glielo passiamo?
-        if isinstance(type_cruise, str):
-            self.type_cruise = TipoCrociera(type_cruise)
-        elif isinstance(type_cruise, TipoCrociera):
-            self.type_cruise = type_cruise
-        else:
-            raise ValueError(f"Invalid type_cruise: {type_cruise}")
+class AllCruiseInfo(BaseCruiseSchema):
+    #fetch info about ship and itinerary
+    
+    
+    class Config:
+        orm_mode = True
+    ...
 
+class CruiseCreationSchema(BaseCruiseSchema):
 
+    ship_id: UUID 
+    itinerary_id: UUID 
+    
+    class Config:
+        orm_mode = True
+
+class CruiseUpdateSchema(CruiseCreationSchema):
+
+    date_start: Optional[datetime] = None
+    date_end: Optional[datetime] = None
+    type_cruise: Optional[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]] = None
+    ship_id: Optional[UUID] = None
+    itinerary_id: Optional[UUID] = None
+
+    class Config:
+        orm_mode = True

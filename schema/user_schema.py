@@ -9,7 +9,7 @@ from schema.schema import AllOptional #prende lo schema generico per mettere tut
 class BaseUser(BaseModel):
     email: EmailStr 
     password: str
-    type_user: Literal["Cliente", "Gestore", "Ufficio marketing"]
+    type_user: Literal["costumer", "admin", "marketing"]
     class Config:
         orm_mode = True
 

@@ -8,7 +8,7 @@ CREATE TYPE tipocrociera as ENUM('Per famiglia e bambini' ,'Luna di miele tradiz
 
 CREATE TYPE voto as ENUM('1','2','3','4','5');
 
-CREATE TYPE tipCli as ENUM('Cliente','Gestore','Ufficio marketing');
+CREATE TYPE tipCli as ENUM('costumer','admin','marketing');
 
 CREATE TYPE tipoDest AS ENUM('Divertente','Romantica');
 
@@ -179,5 +179,5 @@ create table if not exists  places(
 );
 
 INSERT INTO users (email, password, type_user)
-VALUES ('gestore@example.com', '$2b$12$PXMvI3p5QPN/TvBef5HQXew3QBIX1MBKJiGcGynuyJrY/pYid84tq', 'Gestore');
+VALUES ('gestore@example.com', '$2b$12$PXMvI3p5QPN/TvBef5HQXew3QBIX1MBKJiGcGynuyJrY/pYid84tq', 'admin');
 -- LA PASSWORD È '12345678'

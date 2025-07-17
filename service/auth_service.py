@@ -3,7 +3,7 @@ from typing import List
 
 from schema.auth_schema import SignInResponse
 
-from crew.utility.exceptions import AuthError
+from utility.exceptions import AuthError
 from utility.security import create_access_token, get_password_hash, verify_password, ACCESS_TOKEN_EXPIRE_MINUTES
 from models.user import User
 from repository.user_repository import UserRepository

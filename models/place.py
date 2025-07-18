@@ -9,4 +9,4 @@ class Place(BaseModel):
 
     #relazione many-to-one con 1 destination
     destination_id: Mapped[str] = mapped_column(ForeignKey("destination.id"), nullable=False)
-    destination: Mapped["Destination"] = relationship("Destination", back_populates="places")
+    destination: Mapped["Destination"] = relationship("Destination", back_populates="places", lazy="joined")

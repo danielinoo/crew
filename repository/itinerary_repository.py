@@ -3,5 +3,5 @@ from repository.base_repository import BaseRepository
 
 
 class ItineraryRepository(BaseRepository[Itinerary]):
-    def __init__(self, model: Itinerary):
-        super().__init__(model)
+    def __init__(self):
+        super().__init__(Itinerary)

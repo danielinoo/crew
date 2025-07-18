@@ -16,6 +16,7 @@ class BaseRepository(Generic[T]):
             session.add(db_obj)
             
             session.commit()
+            session.refresh(db_obj)
             return db_obj
         except SQLAlchemyError as e:
 
@@ -54,3 +55,14 @@ class BaseRepository(Generic[T]):
         except SQLAlchemyError as e:
             session.rollback()
             raise e# Specific repositories
+
+    def deactivate(self, session: Session, id: UUID):
+        try:
+            db_obj = self.get_by_id(session, id)
+            if db_obj:
+                setattr(db_obj, "enabled", False)
+                session.commit()
+            return db_obj
+        except SQLAlchemyError as e:
+            session.rollback()
+            raise e

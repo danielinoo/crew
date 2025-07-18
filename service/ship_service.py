@@ -10,10 +10,3 @@ class ShipService(BaseService):
         self.ship_repository = ship_repository
         super().__init__(self.ship_repository)
 
-    def get_ship_list(self):
-        with db_manager.get_session() as session:
-            return self.ship_repository.get_all(session)
-    
-    def get_by_id(self, id):
-        with db_manager.get_session() as session:
-            return self.ship_repository.get_all(session, id)

@@ -1,6 +1,8 @@
 import datetime
+from typing import List
 from sqlalchemy import DateTime, Enum, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 
 from models.base_model import BaseModel
 
@@ -13,8 +15,15 @@ class Cruise(BaseModel):
 
     #relazione many-to-one con 1 ship
     ship_id: Mapped[str] = mapped_column(ForeignKey("ships.id"), nullable=False)
-    #ship: Mapped["Ship"] = relationship(back_populates="cruises")
+    ship: Mapped["Ship"] = relationship("Ship",back_populates="cruises",post_update=True)
     
     #relazione many-to-one con 1 itinerary
     itinerary_id: Mapped[str] = mapped_column(ForeignKey("itineraries.id"), nullable=False)
-    #itinerary: Mapped["Itinerary"] = relationship("Itinerary", back_populates="cruises")
+    itinerary: Mapped["Itinerary"] = relationship("Itinerary", back_populates="cruises",post_update=True)
+
+
+    reservations: Mapped[List["Reservation"]] = relationship("Reservation",back_populates="cruise",post_update=True)
+
+    #relazione one-to-many con >1 DepArr
+    dep_arrs: Mapped[List["DepArr"]] = relationship("DepArr", back_populates="cruise", post_update=True)
+ 

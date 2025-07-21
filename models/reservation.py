@@ -11,11 +11,12 @@ class Reservation(BaseModel):
     
     #relazione many-to-one con 1 customer
     customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"), nullable=False)
-    customer: Mapped["Customer"] = relationship("Customer", back_populates="reservations")
+    customer: Mapped["Customer"] = relationship("Customer", back_populates="reservations",post_update=True)
 
     #relazione many-to-one con 1 cruise
     cruise_id: Mapped[str] = mapped_column(ForeignKey("cruises.id"), nullable=False)
-    cruise: Mapped["Cruise"] = relationship("Cruise", back_populates="reservations")
+    cruise: Mapped["Cruise"] = relationship("Cruise", back_populates="reservations",post_update=True)
 
-    #relazione one-to-many con >1 cabins
-    cabins: Mapped[List["Cabin"]] = relationship("Cabin", back_populates="reservations")
+    # #relazione one-to-many con >1 CabRes
+    cab_res: Mapped[List["CabRes"]] = relationship("CabRes", back_populates="reservation", post_update=True)
+

@@ -22,9 +22,10 @@ class Cruise(BaseModel):
     #relazione many-to-one con 1 itinerary
     itinerary_id: Mapped[str] = mapped_column(ForeignKey("itineraries.id"), nullable=False)
     itinerary: Mapped["Itinerary"] = relationship(back_populates="cruises", post_update=True, lazy="joined")
+    
     #relazione one-to-many con >1 Reservation
-    reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="cruise", post_update=True)
+    #reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="cruise", post_update=True)
 
     #relazione one-to-many con >1 DepArr
-    dep_arrs: Mapped[List["DepArr"]] = relationship("DepArr", back_populates="cruise", post_update=True)
+    #dep_arrs: Mapped[List["DepArr"]] = relationship("DepArr", back_populates="cruise", post_update=True)
  

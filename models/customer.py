@@ -15,5 +15,5 @@ class Customer(BaseModel):
     date_birth: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False)
     address_customer: Mapped[str] = mapped_column(VARCHAR(100), nullable=False)
 
-        #relazione one-to-many con >1 reservations
-    reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="customer",post_update=True)
+    #relazione one-to-many con >1 reservations
+    #reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="customer",post_update=True)

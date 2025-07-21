@@ -41,7 +41,7 @@ class BaseService:
 
     def get_by_id(self, user_id: UUID) -> Any:
         with db_manager.get_session() as session:
-            return self._repository.read_by_id(session, user_id)
+            return self._repository.get_by_id(session, user_id)
 
     def add(self, schema: BaseModel) -> Any:
         with db_manager.get_session() as session:

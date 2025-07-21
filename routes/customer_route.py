@@ -1,3 +1,4 @@
+from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request
 from dependency_injector.wiring import inject, Provide
@@ -5,7 +6,7 @@ from models.customer import Customer
 from utility.security import get_password_hash
 from service.user_service import UserService
 from utility.container import Container
-from utility.dependencies import session_user
+from utility.dependencies import session_user, is_user_authorized
 from schema.customer_schema import NewCustomerSchema,CustomerDB, TotalCustomerSchema
 from schema.user_schema import UserSchema, BaseUser
 from service.customer_service import CustomerService
@@ -23,12 +24,12 @@ service_customer = CustomerService()
 
 
 @router.get("/")
-def get_customer_list():
+def get_customer_list(session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return service_customer.get_list()
 
 # controllo da finio
 @router.get("/{customer_id}")
-def get_ship(custumer_id: UUID):
+def get_ship(custumer_id: UUID, session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     user : User = service_user.get_by_id(custumer_id)
     customer : Customer  = service_customer.get_by_id(custumer_id)
 
@@ -91,4 +92,4 @@ def update_customer(id_customer: UUID, session : session_user, NewCustomer : New
 
 @router.delete("/{customer_id}")
 def delete_cruise(customer_id: UUID):
-    return service_user.remove_by_id(customer_id)
+    return service_user.deactivate(customer_id)

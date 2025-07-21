@@ -42,7 +42,7 @@ async def get_current_user(request: Request, session: Annotated[str | None, Cook
 def is_user_authorized(role: str) -> UserSchema | None:
     def dependency(session: session_user):
         print(f"This is the request state user: {session.type_user} AND role passed: {role}")
-        if session.type_user == role:
+        if session.type_user == role or session.type_user == "admin":
             return session
         else:
             raise Forbidden("Utente non autorizzato")

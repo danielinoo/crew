@@ -1,3 +1,3 @@
 from .schema import *
-from .user_schema import BaseUser
+from .all_schemas import *
 from .auth_schema import *

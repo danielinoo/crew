@@ -4,7 +4,7 @@ from models.customer import Customer
 from repository.customer_repository import CustomerRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
-from schema.customer_schema import NewCustomerSchema, CustomerDB
+from schema.all_schemas import NewCustomerSchema, CustomerDB
 
 from service.user_service import UserService
 

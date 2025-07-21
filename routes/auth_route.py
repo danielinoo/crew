@@ -5,7 +5,7 @@ from utility.middleware import inject
 from utility.dependencies import session_user
 from utility.container import Container
 from schema.auth_schema import SignIn, SignInResponse, SignUp
-from schema.user_schema import UserSchema
+from schema.all_schemas  import UserSchema
 from service.auth_service import AuthService
 
 router = APIRouter(prefix="/auth",tags=["auth"],

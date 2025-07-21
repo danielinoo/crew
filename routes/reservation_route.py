@@ -3,11 +3,10 @@ from uuid import UUID
 from dependency_injector.wiring import Provide  #Provide: serve per indicare quale dipendenza (es. un service) dev'essere iniettata automaticamente
 from fastapi import APIRouter, Depends, HTTPException, Response, Request #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
-from schema.user_schema import UserSchema
+from schema.all_schemas import UserSchema, ReservationSchema
 from utility.dependencies import session_user,is_user_authorized
 from utility.container import Container
 
-from schema.reservation_schema import BaseReservationSchema, ReservationSchema
 from service.reservation_service import ReservationService
 
 router = APIRouter(prefix="/reservation",tags=["reservation"],

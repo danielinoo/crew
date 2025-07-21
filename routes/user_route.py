@@ -5,7 +5,7 @@ from utility.security import get_password_hash
 from service.user_service import UserService
 from utility.container import Container
 from utility.dependencies import session_user
-from schema.user_schema import BaseUser
+from schema.all_schemas import BaseUser
 
 
 router = APIRouter(prefix="/users", tags=["users"],

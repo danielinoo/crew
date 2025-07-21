@@ -15,7 +15,12 @@ class BaseUser(BaseModel):
 
 
 #combina baseUser/con ModelBaseInfo per creare user completo
-class UserSchema(ModelBaseInfo, BaseUser): ...
+class UserSchema(ModelBaseInfo):
+    email: EmailStr 
+    password: str
+    type_user: Literal["customer", "admin", "marketing"]
+    class Config:
+        orm_mode = True
 
 #cerca / filtra
 class FindUser(BaseModel):
@@ -52,6 +57,21 @@ class TotalCustomerSchema(UserSchema):
         orm_mode = True
     ...
 
+# #questo collegato al DB
+# class ReservationDB(ModelBaseInfo):
+    
+#     num_places : int
+#     cruise_id: UUID
+#     customer_id: UUID
+
+
+# #per input
+# class ReservationSchema(BaseModel):
+    
+#     num_places : int
+#     cruise_id: UUID
+#     customer_id: UUID
+    
 
 class CustomerUpdateSchema(UserSchema):
     
@@ -73,8 +93,11 @@ class NewCustomerSchema(BaseModel):
 
 
 #prende il customer dell input e lo imposta per il DB (con i dati dello user e del BaseModel) 
-class CustomerDB(NewCustomerSchema, ModelBaseInfo):
-    id : UUID
+class CustomerDB( ModelBaseInfo):
+    name_customer: str
+    surname : str
+    date_birth : date
+    address_customer: str
     
 #per input
 class NewCabinSchema(BaseModel):
@@ -84,22 +107,24 @@ class NewCabinSchema(BaseModel):
 
 
 #collegamento al db
-class CabinDB(NewCabinSchema,  ModelBaseInfo):
-    id: UUID
+class CabinDB(ModelBaseInfo):
+    ship_id : UUID
+    type_cabin: Literal['singola', 'doppia', 'famigliare']
+    num_places: int
 
 
 #questo collegato al model
 class BaseReservationSchema(BaseModel):
-    istante: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     num_places : int
     cruise_id: UUID
     customer_id: UUID
 
-# class ReservationSchema(BaseModel):
-#     instante = datetime.now()
-#     num_places : int
-#     cruise_id: UUID
-#     customer_id: UUID
+#per input
+class ReservationSchema(BaseModel):
+
+    num_places : int
+    cruise_id: UUID
+    customer_id: UUID
 
 
 
@@ -126,7 +151,6 @@ class BaseItinerarySchema(BaseModel):
     name_itinerary: str
 
 class BaseDestinationSchema(BaseModel):
-
     name_destination: str
     continent: str
     type_destination: Literal["Divertente", "Romantica"]

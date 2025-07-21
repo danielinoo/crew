@@ -111,7 +111,6 @@ create table if not exists cabins (
 
 create table if not exists reservations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    istante TIMESTAMP,
     num_places INT NOT NULL,
     customer_id  UUID NOT NULL,
     cruise_id  UUID NOT NULL,

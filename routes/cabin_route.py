@@ -4,11 +4,10 @@ from dependency_injector.wiring import Provide  #Provide: serve per indicare qua
 from fastapi import APIRouter, Depends, HTTPException, Response, Request #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
 
-from schema.user_schema import UserSchema
 from utility.dependencies import session_user, is_user_authorized
 from utility.container import Container
 
-from schema.cabin_schema import NewCabinSchema, CabinDB
+from schema.all_schemas import NewCabinSchema, CabinDB, UserSchema
 from service.cabin_service import CabinService
 
 router = APIRouter(prefix="/cabin",tags=["cabin"],

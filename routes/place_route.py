@@ -4,10 +4,10 @@ from dependency_injector.wiring import Provide  #Provide: serve per indicare qua
 from fastapi import APIRouter, Depends, HTTPException, Response, Request #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
 
-from schema.user_schema import UserSchema
+from schema.all_schemas import UserSchema,PlaceBaseSchema
 from utility.dependencies import is_user_authorized, session_user
 from utility.container import Container
-from schema.place_schema import PlaceBaseSchema
+
 from service.place_service import PlaceService
 
 router = APIRouter(prefix="/place",tags=["place"],

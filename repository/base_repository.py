@@ -38,6 +38,7 @@ class BaseRepository(Generic[T]):
                 for key, value in kwargs.items():
                     setattr(db_obj, key, value)
                 session.commit()
+                session.refresh(db_obj)
             return db_obj
         except SQLAlchemyError as e:
             session.rollback()
@@ -60,8 +61,9 @@ class BaseRepository(Generic[T]):
         try:
             db_obj = self.get_by_id(session, id)
             if db_obj:
-                setattr(db_obj, "enabled", False)
+                setattr(db_obj, "is_enabled", False)
                 session.commit()
+                session.refresh(db_obj)
             return db_obj
         except SQLAlchemyError as e:
             session.rollback()

@@ -11,8 +11,8 @@ class ItiDes(BaseModel):
 
     #relazione many-to-one con 1 cruise e 1 destination
     # itinerary_id: Mapped[str] = mapped_column(ForeignKey("itineraries.id"), nullable=False) 
-    # itinerary: Mapped["Itinerary"] = relationship("Itinerary", back_populates="iti_des",post_update=True)
+    # itinerary: Mapped["Itinerary"] = relationship("Itinerary", back_populates="iti_des",post_update=True, lazy="joined")
 
     # destination_id: Mapped[str] = mapped_column(ForeignKey("destinations.id"), nullable=False)
-    # destination: Mapped["Destination"] = relationship("Destination", back_populates="iti_des",post_update=True)
+    # destination: Mapped["Destination"] = relationship("Destination", back_populates="iti_des",post_update=True, lazy="joined")
 

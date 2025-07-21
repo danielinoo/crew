@@ -11,14 +11,14 @@ class Cabin(BaseModel):
     num_places: Mapped[int] = mapped_column(Integer, nullable=False)
 
     # #relazione many-to-many con >1 reservation
-    # reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="cabins",post_update=True)
+    # reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="cabins",post_update=True, lazy="joined")
 
     #relazione many-to-one con 1 ship
     #ship_id: Mapped[str] = mapped_column(ForeignKey("ships.id"), nullable=False)
-    #ship: Mapped["Ship"] = relationship("Ship", back_populates="cabins",post_update=True)
+    #ship: Mapped["Ship"] = relationship("Ship", back_populates="cabins",post_update=True, lazy="joined")
 
     #relazione many-to-one con 1 CabRes
-    #cab_res: Mapped[List["CabRes"]] = relationship("CabRes", back_populates="cabin", post_update=True)
+    #cab_res: Mapped[List["CabRes"]] = relationship("CabRes", back_populates="cabin", post_update=True, lazy="joined")
 
 
     

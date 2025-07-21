@@ -1,3 +1,4 @@
+
 from models.base_model import BaseModel
 from typing import List
 from sqlalchemy import VARCHAR 
@@ -10,7 +11,7 @@ class Itinerary(BaseModel):
     name_itinerary: Mapped[str] = mapped_column(VARCHAR(100), nullable=False)
 
     #relazione one-to-many con >1 cruise
-    cruises: Mapped[List["Cruise"]] = relationship("Cruise", back_populates="itinerary", post_update=True)
+    cruises: Mapped[List["Cruise"]] = relationship("Cruise", back_populates="itinerary",post_update=True)
 
-    #relazione many-to-many con >1 destinations
-    #destinations: Mapped[List["Destination"]] = relationship("Destination", back_populates="itinerary")
+    # relazione one-to-many con >1 iti_des
+    iti_des: Mapped[List["ItiDes"]] = relationship("ItiDes", back_populates="itinerary", post_update=True)

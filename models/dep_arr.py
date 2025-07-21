@@ -15,7 +15,7 @@ class DepArr(BaseModel):
     cruise: Mapped["Cruise"] = relationship("Cruise", back_populates="dep_arrs", lazy="joined")
 
     destination_id: Mapped[str] = mapped_column(ForeignKey("destinations.id"), nullable=False)
-    destination: Mapped["Destination"] = relationship("Destination", back_populates="dep_arrs", lazy="joined")
+    destination: Mapped["Destination"] = relationship("Destination", back_populates="dep_arrs", post_update=True, lazy="joined")
 
     """
     trigger: 

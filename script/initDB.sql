@@ -8,7 +8,7 @@ CREATE TYPE tipocrociera as ENUM('Per famiglia e bambini' ,'Luna di miele tradiz
 
 CREATE TYPE voto as ENUM('1','2','3','4','5');
 
-CREATE TYPE tipCli as ENUM('Cliente','Gestore','Ufficio marketing');
+CREATE TYPE tipCli as ENUM('customer','admin','marketing');
 
 CREATE TYPE tipoDest AS ENUM('Divertente','Romantica');
 
@@ -70,10 +70,10 @@ create table if not exists  users(
 create table if not exists  customers(
 
         id UUID PRIMARY KEY NOT NULL,
-        name_costumer VARCHAR(100) NOT NULL,
+        name_customer VARCHAR(100) NOT NULL,
         surname VARCHAR(100) NOT NULL,
         date_birth DATE NOT NULL,
-        address_costumer VARCHAR(100) NOT NULL,
+        address_customer VARCHAR(100) NOT NULL,
         created_at TIMESTAMP NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
 
@@ -127,6 +127,26 @@ create table if not exists reservations (
 );
 
 
+create table if not exists cab_res(
+
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    cabin_id UUID NOT NULL,
+    reservation_id UUID NOT NULL,
+
+
+    FOREIGN KEY (cabin_id) REFERENCES cabins(id)  
+        ON DELETE CASCADE      
+        ON UPDATE CASCADE
+        DEFERRABLE ,
+
+    FOREIGN KEY (reservation_id) REFERENCES reservations(id)  
+        ON DELETE CASCADE      
+        ON UPDATE CASCADE
+        DEFERRABLE 
+);
+
+
+
 create table if not exists destinations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name_destination VARCHAR(100) NOT NULL,
@@ -136,6 +156,27 @@ create table if not exists destinations (
     updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 
 );
+
+
+create table if not exists iti_des(
+
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    itinerary_id UUID NOT NULL,
+    destination_id UUID NOT NULL,
+
+
+    FOREIGN KEY (itinerary_id) REFERENCES itineraries(id)  
+        ON DELETE CASCADE      
+        ON UPDATE CASCADE
+        DEFERRABLE ,
+
+    FOREIGN KEY (destination_id) REFERENCES destinations(id)  
+        ON DELETE CASCADE      
+        ON UPDATE CASCADE
+        DEFERRABLE 
+);
+
+
 
 
 create table if not exists dep_arr(

@@ -29,6 +29,7 @@ class UpdateUser(BaseModel):
     email: Optional[EmailStr]
     password: Optional[str]
     type_user: Optional[Literal["customer", "admin", "marketing"]]
+
     class Config:
         orm_mode = True
 
@@ -107,26 +108,39 @@ class BaseReservationSchema(BaseModel):
 
 
 #BASE SCHEMAS    
+class DepArrSchema(BaseModel):
 
+    arrive: datetime
+    departure: datetime
+    destination_id: UUID
+    class Config:
+        orm_mode = True
+        
 class PlaceBaseSchema(BaseModel):
+
+    id: UUID
     name_place: str
 
 class BaseCruiseSchema(BaseModel):
 
+    id: UUID
     date_start: datetime
     date_end: datetime
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
     
 class BaseShipSchema(BaseModel):
 
+    id: UUID
     gradoconf: Literal["1", "2", "3", "4", "5"]
       
 class BaseItinerarySchema(BaseModel):
     
+    id: UUID
     name_itinerary: str
 
 class BaseDestinationSchema(BaseModel):
 
+    id: UUID
     name_destination: str
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
@@ -139,8 +153,7 @@ class AllCruiseInfo(BaseCruiseSchema):
     ship: BaseShipSchema 
     itinerary: BaseItinerarySchema
     reservations: List[BaseReservationSchema]
-    #dep_arrs:
-    
+    destinations: List[DepArrSchema]
     class Config:
         orm_mode = True
 
@@ -157,7 +170,7 @@ class AllItineraryInfo(BaseItinerarySchema):
 
     id: UUID
     cruises: List[BaseCruiseSchema]
-    #iti_des
+    destinations: List[BaseDestinationSchema]
     
     class Config:
         orm_mode = True
@@ -167,8 +180,6 @@ class AllDestinationInfo(BaseDestinationSchema):
 
     id: UUID
     places: List[PlaceBaseSchema]
-    #iti_des
-    #dep_arrs
 
     class Config:
         orm_mode = True
@@ -205,6 +216,7 @@ class PlaceCreationSchema(PlaceBaseSchema):
     destination_id : UUID
 
 
+
 #UPDATE SCHEMAS
 
 class CruiseUpdateSchema(CruiseCreationSchema):
@@ -223,8 +235,16 @@ class ItineraryUpdateSchema(BaseItinerarySchema):
     
     name_itinerary: Optional[str]
     
+    
 class DestinationUpdateSchema(BaseDestinationSchema):
 
     name_destination: Optional[str]
     continent: Optional[str]
     type_destination: Optional[Literal["Divertente", "Romantica"]]
+
+
+
+
+class AddDestToItinerary[BaseItinerarySchema]:
+
+    destination_id: UUID

@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, Request #apirou
 from utility.dependencies import session_user
 from utility.container import Container
 
-from schema.cabin_schema import NewCabinSchema, CabinDB
+from schema.all_schemas import NewCabinSchema, CabinDB
 from service.cabin_service import CabinService
 
 router = APIRouter(prefix="/cabin",tags=["cabin"],

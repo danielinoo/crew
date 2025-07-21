@@ -8,7 +8,7 @@ from utility.security import create_access_token, get_password_hash, verify_pass
 from models.user import User
 from repository.user_repository import UserRepository
 from schema.auth_schema import Payload,SignIn, SignUp
-from schema.user_schema import UserSchema
+from schema.all_schemas import UserSchema
 from service.base_service import BaseService
 from database.database_manager import db_manager
 

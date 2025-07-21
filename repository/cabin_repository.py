@@ -1,4 +1,3 @@
-from sqlalchemy.orm import Session
 from models.cabins import Cabin
 from repository.base_repository import BaseRepository
 

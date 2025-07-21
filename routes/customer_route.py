@@ -6,8 +6,8 @@ from utility.security import get_password_hash
 from service.user_service import UserService
 from utility.container import Container
 from utility.dependencies import session_user
-from schema.customer_schema import NewCustomerSchema,CustomerDB, TotalCustomerSchema
-from schema.user_schema import UserSchema, BaseUser
+from schema.all_schemas import NewCustomerSchema,CustomerDB, TotalCustomerSchema
+from schema.all_schemas import UserSchema, BaseUser
 from service.customer_service import CustomerService
 from models.user import User
 

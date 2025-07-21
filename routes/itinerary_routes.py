@@ -1,8 +1,8 @@
-from typing import Annotated
+from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
 
-from schema.all_schemas import AllItineraryInfo, ItineraryCreationSchema, ItineraryUpdateSchema, UserSchema
+from schema.all_schemas import AllItineraryInfo, BaseDestinationSchema, BaseItinerarySchema, ItineraryCreationSchema, ItineraryUpdateSchema, UserSchema
 from service.itinerary_service import ItineraryService
 from utility.dependencies import is_user_authorized, session_user
 from utility.exceptions import NotFoundError
@@ -15,7 +15,7 @@ router = APIRouter(
 
 itinerary_service = ItineraryService()
 
-@router.get("")#response_model=List[BaseItinerarySchema]
+@router.get("", response_model=List[BaseItinerarySchema])
 def get_itinerary_list():
     return itinerary_service.get_list()
 
@@ -43,3 +43,10 @@ def delete_itinerary(itinerary_id: UUID, session: session_user, authorization: A
     if itinerary is None:
         raise NotFoundError("Itinerario non trovato")
     return itinerary_service.deactivate(itinerary_id)
+
+@router.put("/add_destination/{itinerary_id}", response_model=AllItineraryInfo)
+def add_destination(itinerary_id: UUID, destination_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+    itinerary = itinerary_service.get_by_id(itinerary_id)
+    if itinerary is None:
+        raise NotFoundError("Itinerario non trovato")
+    return itinerary_service.add_destination(itinerary_id, destination_id)

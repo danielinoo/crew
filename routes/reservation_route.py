@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, Request #apirou
 from utility.dependencies import session_user
 from utility.container import Container
 
-from schema.reservation_schema import BaseReservationSchema
+from schema.all_schemas import BaseReservationSchema
 from service.reservation_service import ReservationService
 
 router = APIRouter(prefix="/reservation",tags=["reservation"],
@@ -34,9 +34,10 @@ def delete_reservation(session : session_user,reservation_id: UUID):
 
 @router.post("/")
 def create_reservation(reservation: BaseReservationSchema):
- return service.add(reservation)
-
+    return service.add(reservation)
+#come prenoto le cabine mettendo tutto in una unica funzione (crea prenotazione)?
 
 @router.put("/{reservation_id}", response_model=BaseReservationSchema)
 def update_reservation(session : session_user,reservation_id: str, updated_data: BaseReservationSchema):
     return service.put_update(reservation_id, updated_data)
+

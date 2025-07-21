@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, Request #apirou
 
 from utility.dependencies import session_user
 from utility.container import Container
-from schema.place_schema import PlaceBaseSchema
+from schema.all_schemas import PlaceBaseSchema
 from service.place_service import PlaceService
 
 router = APIRouter(prefix="/place",tags=["place"],

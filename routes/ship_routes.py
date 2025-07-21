@@ -1,8 +1,8 @@
-from typing import Annotated
+from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
 
-from schema.all_schemas import AllShipInfo, ShipCreationSchema, ShipUpdateSchema, UserSchema
+from schema.all_schemas import AllShipInfo, BaseShipSchema, ShipCreationSchema, ShipUpdateSchema, UserSchema
 from service.ship_service import ShipService
 from utility.dependencies import is_user_authorized, session_user
 from utility.exceptions import NotFoundError
@@ -16,7 +16,7 @@ router = APIRouter(
 ship_service = ShipService()
 
 #lista di navi 
-@router.get("")#response_model=List[BaseShipSchema]
+@router.get("", response_model=List[BaseShipSchema])
 def get_ship_list():
     return ship_service.get_list()
 

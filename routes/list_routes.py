@@ -6,6 +6,8 @@ from routes.customer_route import router as customer_router
 from routes.reservation_route import router as reservation_router
 from routes.cabin_route import router as cabin_router
 from routes.place_route import router as place_router
+from routes.ship_routes import router as ship_router
+from routes.itinerary_routes import router as itinerary_router
 #contenitore principale di router
 
 main_routers = APIRouter()
@@ -15,8 +17,9 @@ router_list = [auth_router,
                customer_router,
                reservation_router,
                cabin_router,
-               place_router]
-
+               place_router,
+               ship_router,
+               itinerary_router]
 
 
 

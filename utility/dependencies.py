@@ -1,24 +1,20 @@
-from dependency_injector.wiring import Provide, inject
-from fastapi import Depends,Cookie
+from fastapi import Depends,Cookie, Request
 from jose import jwt,JWTError
 from typing import Annotated
-from pydantic import ValidationError
 from datetime import datetime,timezone
 
 from database.database_manager import SECRET_KEY
-from utility.container import Container
 
 
-from utility.exceptions import AuthError
-from utility.security import ALGORITHM, JWTBearer
-from models.user import User
-from schema.auth_schema import Payload,UserSchema
+from utility.exceptions import AuthError, Forbidden
+from utility.security import ALGORITHM
+from schema.auth_schema import UserSchema
 from repository.user_repository import UserRepository
 from database.database_manager import db_manager
 
 repository = UserRepository()
 
-async def get_current_user(session: Annotated[str | None, Cookie()] = None) -> UserSchema | None:
+async def get_current_user(request: Request, session: Annotated[str | None, Cookie()] = None) -> UserSchema | None:
     #controllo se il token è presente
     if not session:
         raise AuthError("Token non presente")
@@ -37,17 +33,19 @@ async def get_current_user(session: Annotated[str | None, Cookie()] = None) -> U
             if not user:
                 raise AuthError("utente non trovato")
 
-        
-
-
     except JWTError as e:
         raise AuthError(f"Token non valido:{e} ")
 
-
+    request.state.user = user
     return user
     
+def is_user_authorized(role: str) -> UserSchema | None:
+    def dependency(session: session_user):
+        print(f"This is the request state user: {session.type_user} AND role passed: {role}")
+        if session.type_user == role:
+            return session
+        else:
+            raise Forbidden("Utente non autorizzato")
+    return dependency
+
 session_user = Annotated[UserSchema | None, Depends(get_current_user)]
- 
-
-
-

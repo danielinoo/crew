@@ -18,8 +18,8 @@ create table if not exists ships (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     gradoConf voto DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMP NOT NULL DEFAULT NOW()
-
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    is_enabled boolean NOT NULL DEFAULT true
 );
 
 create table if not exists itineraries (
@@ -27,7 +27,8 @@ create table if not exists itineraries (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name_itinerary VARCHAR(100) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    is_enabled boolean NOT NULL DEFAULT true
 
 );
 
@@ -41,7 +42,7 @@ create table if not exists  cruises(
     type_cruise tipocrociera NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
-
+    is_enabled boolean NOT NULL DEFAULT true,
 
     FOREIGN KEY (ship_id) REFERENCES ships(id)  
         ON DELETE CASCADE  
@@ -63,7 +64,9 @@ create table if not exists  users(
         password VARCHAR(100) NOT NULL,
         type_user tipCli,
         created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        is_enabled boolean NOT NULL DEFAULT true
+
      );
 
     
@@ -76,6 +79,7 @@ create table if not exists  customers(
         address_customer VARCHAR(100) NOT NULL,
         created_at TIMESTAMP NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        is_enabled boolean NOT NULL DEFAULT true,
 
     FOREIGN KEY (id) REFERENCES users(id)  
         ON DELETE CASCADE
@@ -94,6 +98,7 @@ create table if not exists cabins (
     num_places INT  NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    is_enabled boolean NOT NULL DEFAULT true,
 
     FOREIGN KEY (ship_id) REFERENCES ships(id)   
         ON DELETE CASCADE  
@@ -112,6 +117,7 @@ create table if not exists reservations (
     cruise_id  UUID NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    is_enabled boolean NOT NULL DEFAULT true,
 
     FOREIGN KEY (customer_id) REFERENCES customers(id)  
         
@@ -132,7 +138,7 @@ create table if not exists cab_res(
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     cabin_id UUID NOT NULL,
     reservation_id UUID NOT NULL,
-
+    is_enabled boolean NOT NULL DEFAULT true,
 
     FOREIGN KEY (cabin_id) REFERENCES cabins(id)  
         ON DELETE CASCADE      
@@ -153,7 +159,8 @@ create table if not exists destinations (
     continent VARCHAR(100) NOT NULL,
     type_destination tipoDest NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    is_enabled boolean NOT NULL DEFAULT true
 
 );
 
@@ -163,7 +170,7 @@ create table if not exists iti_des(
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     itinerary_id UUID NOT NULL,
     destination_id UUID NOT NULL,
-
+    is_enabled boolean NOT NULL DEFAULT true,
 
     FOREIGN KEY (itinerary_id) REFERENCES itineraries(id)  
         ON DELETE CASCADE      
@@ -186,6 +193,7 @@ create table if not exists dep_arr(
     destination_id UUID NOT NULL,
     arrive TIMESTAMP NOT NULL,
     departure TIMESTAMP NOT NULL,
+    is_enabled boolean NOT NULL DEFAULT true,
 
     FOREIGN KEY (cruise_id) REFERENCES cruises(id)  
         ON DELETE CASCADE      
@@ -207,8 +215,7 @@ create table if not exists  places(
     destination_id  UUID NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
-
-
+    is_enabled boolean NOT NULL DEFAULT true,
 
     FOREIGN KEY (destination_id) REFERENCES destinations(id) 
         ON DELETE CASCADE      
@@ -220,5 +227,5 @@ create table if not exists  places(
 );
 
 INSERT INTO users (email, password, type_user)
-VALUES ('gestore@example.com', '$2b$12$PXMvI3p5QPN/TvBef5HQXew3QBIX1MBKJiGcGynuyJrY/pYid84tq', 'admin');
+VALUES ('admin@example.com', '$2b$12$PXMvI3p5QPN/TvBef5HQXew3QBIX1MBKJiGcGynuyJrY/pYid84tq', 'admin');
 -- LA PASSWORD È '12345678'

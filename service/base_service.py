@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from sqlalchemy import UUID
 from sqlalchemy.orm import Session
 from database.database_manager import db_manager
+from schema.base_schema import BaseModel
 
 #any--> qualsiasi tipo .. protocol --> funzione di typing avanzato per definire due interfacce strutturali
 
@@ -30,6 +31,8 @@ class RepositoryProtocol(Protocol):
     def get_all (self) -> Any: ...
 
 
+    def deactivate(self, id: UUID): ...
+    
 class BaseService:
     #collegamento repository
     def __init__(self, repository: RepositoryProtocol) -> None:
@@ -49,19 +52,25 @@ class BaseService:
             return self._repository.create(session,**schema.model_dump())
 
     #aggiorna un singolo campo
-    def patch_attr(self, id: UUID, attr: str, value: Any) -> Any:
-        return self._repository.update_attr(id, attr, value)
-
-    #aggiorna un oggetto intero
-    def put_update(self, id: UUID, schema: Any) -> Any:
-        
+    def patch_attr(self, id: UUID, attr: str, value: Any) -> Any:      
         with db_manager.get_session() as session:
-            return self._repository.whole_update(session, id, schema)
+            return self._repository.update_attr(id, attr, value)
 
     def remove_by_id(self, id: UUID) -> Any:
         with db_manager.get_session() as session:
             return self._repository.delete_by_id(session,id) #controllare se funziona
 
+
+    #aggiorna un oggetto intero
+    def put_update(self, id: UUID, schema: BaseModel) -> Any:
+        with db_manager.get_session() as session:
+            return self._repository.whole_update(session, id, **schema.model_dump())
+
+
     #chiude sessione
     def close_scoped_session(self):
         self._repository.close_scoped_session()
+
+    def deactivate(self, id: UUID):
+        with db_manager.get_session() as session:
+            return self._repository.deactivate(session, id)        

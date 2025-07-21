@@ -27,5 +27,13 @@ services:
       - back-end
     depends_on:
       - db
+    volumes:
+      - ./service:/home/crociere/crew/service:ro
+      - ./schema:/home/crociere/crew/schema:ro
+      - ./utility:/home/crociere/crew/utility:ro
+      - ./repository:/home/crociere/crew/repository:ro
+      - ./routes:/home/crociere/crew/routes:ro
+      - ./models:/home/crociere/crew/models:ro
+      - ./database:/home/crociere/crew/database:ro
 networks:
   back-end:

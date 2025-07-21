@@ -1,5 +1,7 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from models.cruise import Cruise
+from models.itinerary import Itinerary
+from models.ship import Ship
 from repository.base_repository import BaseRepository
 
 class CruiseRepository(BaseRepository[Cruise]):

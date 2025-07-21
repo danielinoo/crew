@@ -3,6 +3,8 @@ from sqlalchemy import DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from models.base_model import BaseModel
+from models.cruise import Cruise
+from models.destination import Destination
 
 class DepArr(BaseModel):
     __tablename__ = "dep_arr"

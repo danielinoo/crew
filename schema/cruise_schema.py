@@ -4,6 +4,9 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
+from schema.itinerary_schema import BaseItinerarySchema
+from schema.ship_schema import BaseShipSchema
+
 class BaseCruiseSchema(BaseModel):
 
     date_start: datetime
@@ -13,7 +16,11 @@ class BaseCruiseSchema(BaseModel):
 class AllCruiseInfo(BaseCruiseSchema):
     #fetch info about ship and itinerary
     
-    
+    id: UUID
+    ship: BaseShipSchema 
+    itinerary: BaseItinerarySchema
+
+
     class Config:
         orm_mode = True
     ...
@@ -33,6 +40,3 @@ class CruiseUpdateSchema(CruiseCreationSchema):
     type_cruise: Optional[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]] = None
     ship_id: Optional[UUID] = None
     itinerary_id: Optional[UUID] = None
-
-    class Config:
-        orm_mode = True

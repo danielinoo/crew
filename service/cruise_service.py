@@ -1,7 +1,4 @@
-#from schema.cruise_schema import CruiseSchema
 from repository.cruise_repository import CruiseRepository
-#from repository.itinerary_repository import ItineraryRepository
-#from repository.ship_repository import ShipRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
 

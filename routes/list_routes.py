@@ -8,6 +8,8 @@ from routes.cabin_route import router as cabin_router
 from routes.place_route import router as place_router
 from routes.ship_routes import router as ship_router
 from routes.itinerary_routes import router as itinerary_router
+from routes.destination_routes import router as destination_router
+
 #contenitore principale di router
 
 main_routers = APIRouter()

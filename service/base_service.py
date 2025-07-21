@@ -64,7 +64,7 @@ class BaseService:
     #aggiorna un oggetto intero
     def put_update(self, id: UUID, schema: BaseModel) -> Any:
         with db_manager.get_session() as session:
-            return self._repository.whole_update(session, id, **schema.model_dump())
+            return self._repository.update(session, id, **schema.model_dump())
 
 
     #chiude sessione

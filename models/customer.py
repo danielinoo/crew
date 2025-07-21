@@ -17,3 +17,5 @@ class Customer(BaseModel):
 
         #relazione one-to-many con >1 reservations
     reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="customer",post_update=True)
+    #relazione one-to-many con >1 reservations
+    reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="customer",post_update=True, lazy="joined")

@@ -1,0 +1,230 @@
+from datetime import date, datetime, timezone
+from typing import List, Literal, Optional
+from uuid import UUID
+
+from pydantic import BaseModel, EmailStr, Field
+
+from schema.base_schema import ModelBaseInfo, SearchOptions
+
+class BaseUser(BaseModel):
+    email: EmailStr 
+    password: str
+    type_user: Literal["customer", "admin", "marketing"]
+    class Config:
+        orm_mode = True
+
+
+#combina baseUser/con ModelBaseInfo per creare user completo
+class UserSchema(ModelBaseInfo, BaseUser): ...
+
+#cerca / filtra
+class FindUser(BaseModel):
+    email__eq: str
+    password: str
+    ...
+
+#crea / aggiorna un user
+class UpdateUser(BaseModel):
+    id: Optional[UUID]
+    email: Optional[EmailStr]
+    password: Optional[str]
+    type_user: Optional[Literal["customer", "admin", "marketing"]]
+    class Config:
+        orm_mode = True
+
+#restituisce lista di utenti
+class FindUserResult(BaseModel):
+    founds: Optional[List[UserSchema]]
+    search_options: Optional[SearchOptions]
+
+    
+#classe con tutti i dati del customer (erditati da User) con email, password, type_user
+class TotalCustomerSchema(UserSchema):
+
+    name_customer: str
+    surname : str
+    date_birth : date
+    address_customer: str
+    
+
+    
+    class Config:
+        orm_mode = True
+    ...
+
+
+class CustomerUpdateSchema(UserSchema):
+    
+    name_customer: Optional[str]
+    surname :  Optional[str]
+    date_birth :  Optional[date]
+    address_customer:  Optional[str]
+
+    class Config:
+        orm_mode = True
+
+
+#schema che prende l input dell utente
+class NewCustomerSchema(BaseModel):
+    name_customer: str
+    surname : str
+    date_birth : date
+    address_customer: str
+
+
+#prende il customer dell input e lo imposta per il DB (con i dati dello user e del BaseModel) 
+class CustomerDB(NewCustomerSchema, ModelBaseInfo):
+    id : UUID
+    
+#per input
+class NewCabinSchema(BaseModel):
+    ship_id : UUID
+    type_cabin: Literal['singola', 'doppia', 'famigliare']
+    num_places: int
+
+
+#collegamento al db
+class CabinDB(NewCabinSchema,  ModelBaseInfo):
+    id: UUID
+
+
+#questo collegato al model
+class BaseReservationSchema(BaseModel):
+    istante: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    num_places : int
+    cruise_id: UUID
+    customer_id: UUID
+
+# class ReservationSchema(BaseModel):
+#     instante = datetime.now()
+#     num_places : int
+#     cruise_id: UUID
+#     customer_id: UUID
+
+
+
+
+
+
+#BASE SCHEMAS    
+
+class PlaceBaseSchema(BaseModel):
+    name_place: str
+
+class BaseCruiseSchema(BaseModel):
+
+    date_start: datetime
+    date_end: datetime
+    type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
+    
+class BaseShipSchema(BaseModel):
+
+    gradoconf: Literal["1", "2", "3", "4", "5"]
+      
+class BaseItinerarySchema(BaseModel):
+    
+    name_itinerary: str
+
+class BaseDestinationSchema(BaseModel):
+
+    name_destination: str
+    continent: str
+    type_destination: Literal["Divertente", "Romantica"]
+
+
+#ALLINFO SCHEMAS
+class AllCruiseInfo(BaseCruiseSchema):
+    
+    id: UUID
+    ship: BaseShipSchema 
+    itinerary: BaseItinerarySchema
+    reservations: List[BaseReservationSchema]
+    #dep_arrs:
+    
+    class Config:
+        orm_mode = True
+
+class AllShipInfo(BaseShipSchema):
+    
+    id: UUID
+    cruises: List[BaseCruiseSchema]
+    cabins: List[NewCabinSchema]
+    
+    class Config:
+        orm_mode = True
+
+class AllItineraryInfo(BaseItinerarySchema):
+
+    id: UUID
+    cruises: List[BaseCruiseSchema]
+    #iti_des
+    
+    class Config:
+        orm_mode = True
+
+
+class AllDestinationInfo(BaseDestinationSchema):
+
+    id: UUID
+    places: List[PlaceBaseSchema]
+    #iti_des
+    #dep_arrs
+
+    class Config:
+        orm_mode = True
+
+#CREATION SCHEMAS
+
+class CruiseCreationSchema(BaseCruiseSchema):
+
+    ship_id: UUID 
+    itinerary_id: UUID 
+    
+    class Config:
+        orm_mode = True
+
+class ShipCreationSchema(BaseShipSchema):
+
+    class Config:
+        orm_mode = True
+
+class ItineraryCreationSchema(BaseItinerarySchema):
+
+    class Config:
+        orm_mode = True
+
+
+class DestinationCreationSchema(BaseDestinationSchema):
+
+    class Config:
+        orm_mode = True
+    ...
+
+class PlaceCreationSchema(PlaceBaseSchema):
+
+    destination_id : UUID
+
+
+#UPDATE SCHEMAS
+
+class CruiseUpdateSchema(CruiseCreationSchema):
+
+    date_start: Optional[datetime] = None
+    date_end: Optional[datetime] = None
+    type_cruise: Optional[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]] = None
+    ship_id: Optional[UUID] = None
+    itinerary_id: Optional[UUID] = None
+
+class ShipUpdateSchema(BaseShipSchema):
+    
+    gradoConf: Optional[Literal['1','2','3','4','5']]
+
+class ItineraryUpdateSchema(BaseItinerarySchema):
+    
+    name_itinerary: Optional[str]
+    
+class DestinationUpdateSchema(BaseDestinationSchema):
+
+    name_destination: Optional[str]
+    continent: Optional[str]
+    type_destination: Optional[Literal["Divertente", "Romantica"]]

@@ -1,11 +1,21 @@
 from fastapi import APIRouter
 from routes.auth_route import router as auth_router
-from routes.auth_route import router as user_router
+from routes.user_route import router as user_router
 from routes.cruise_routes import router as cruise_router
+from routes.customer_route import router as customer_router
+from routes.reservation_route import router as reservation_router
+from routes.cabin_route import router as cabin_router
+from routes.place_route import router as place_router
 #contenitore principale di router
 
 main_routers = APIRouter()
-router_list = [auth_router,user_router, cruise_router]
+router_list = [auth_router,
+               user_router, 
+               cruise_router,
+               customer_router,
+               reservation_router,
+               cabin_router,
+               place_router]
 
 
 

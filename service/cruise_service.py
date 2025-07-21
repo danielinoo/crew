@@ -38,5 +38,7 @@ class CruiseService(BaseService):
         
     def delete_cruise(self, id):
         with db_manager.get_session() as session:
-            return self.cruise_repository.update(session, id, {"deleted": True})
+            # return self.cruise_repository.update(session, id, {"deleted": True})
+            return self.cruise_repository.update(session, id, deleted=True)
+
         

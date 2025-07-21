@@ -1,4 +1,5 @@
 from typing import List, Optional,Literal
+from uuid import UUID
 
 from pydantic import BaseModel, field_validator,EmailStr  #EmailStr fa già una validazione base,
 
@@ -9,14 +10,10 @@ from schema.schema import AllOptional #prende lo schema generico per mettere tut
 class BaseUser(BaseModel):
     email: EmailStr 
     password: str
-    type_user: Literal["costumer", "admin", "marketing"]
+    type_user: Literal["customer", "admin", "marketing"]
     class Config:
         orm_mode = True
 
-
-
-class BaseUserWithPassword(BaseUser):
-    password: str
 
 #combina baseUser/con ModelBaseInfo per creare user completo
 class UserSchema(ModelBaseInfo, BaseUser): ...
@@ -28,7 +25,13 @@ class FindUser(BaseModel):
     ...
 
 #crea / aggiorna un user
-class UpsertUser(BaseUser): ...
+class UpdateUser(BaseModel):
+    id: Optional[UUID]
+    email: Optional[EmailStr]
+    password: Optional[str]
+    type_user: Optional[Literal["customer", "admin", "marketing"]]
+    class Config:
+        orm_mode = True
 
 #restituisce lista di utenti
 class FindUserResult(BaseModel):

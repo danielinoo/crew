@@ -1,5 +1,8 @@
 from typing import Any, Protocol
+from pydantic import BaseModel
 from sqlalchemy import UUID
+from sqlalchemy.orm import Session
+from database.database_manager import db_manager
 
 #any--> qualsiasi tipo .. protocol --> funzione di typing avanzato per definire due interfacce strutturali
 
@@ -7,22 +10,24 @@ from sqlalchemy import UUID
 class RepositoryProtocol(Protocol):
 
     #Legge un insieme di dati con filtro/paginazione (tipo get_list).
-    def read_by_options(self, schema: Any) -> Any: ...
+    def read_by_options(self) -> Any: ...
 
 
-    def read_by_id(self, id: int) -> Any: ...
+    def get_by_id(self, id: UUID) -> Any: ...
 
 
     def create(self, schema: Any) -> Any: ...
 
 
-    def update_attr(self, id: int, attr: str, value: Any) -> Any: ...
+    def update_attr(self, id: UUID, attr: str, value: Any) -> Any: ...
 
 
-    def whole_update(self, id: int, schema: Any) -> Any: ...
+    def whole_update(self, session: Session, id: UUID, schema: Any) -> Any: ...
 
 
-    def delete_by_id(self, id: int) -> Any: ...
+    def delete_by_id(self, id: UUID) -> Any: ...
+
+    def get_all (self) -> Any: ...
 
 
 class BaseService:
@@ -31,25 +36,31 @@ class BaseService:
         self._repository = repository
 
     #richiede una lista di oggetti filtrati
-    def get_list(self, schema: Any) -> Any:
-        return self._repository.read_by_options(schema)
+    def get_list(self) -> Any:
+        with db_manager.get_session() as session:
+            return self._repository.get_all(session)
 
-    def get_by_id(self, user_id: int) -> Any:
-        return self._repository.read_by_id(user_id)
+    def get_by_id(self, user_id: UUID) -> Any:
+        with db_manager.get_session() as session:
+            return self._repository.get_by_id(session,user_id)
 
-    def add(self, schema: Any) -> Any:
-        return self._repository.create(schema)
+    def add(self, schema: BaseModel) -> Any:
+        with db_manager.get_session() as session:
+            return self._repository.create(session,**schema.model_dump())
 
     #aggiorna un singolo campo
-    def patch_attr(self, id: int, attr: str, value: Any) -> Any:
+    def patch_attr(self, id: UUID, attr: str, value: Any) -> Any:
         return self._repository.update_attr(id, attr, value)
 
     #aggiorna un oggetto intero
-    def put_update(self, id: int, schema: Any) -> Any:
-        return self._repository.whole_update(id, schema)
+    def put_update(self, id: UUID, schema: Any) -> Any:
+        
+        with db_manager.get_session() as session:
+            return self._repository.whole_update(session, id, schema)
 
-    def remove_by_id(self, id: int) -> Any:
-        return self._repository.delete_by_id(id)
+    def remove_by_id(self, id: UUID) -> Any:
+        with db_manager.get_session() as session:
+            return self._repository.delete_by_id(session,id) #controllare se funziona
 
     #chiude sessione
     def close_scoped_session(self):

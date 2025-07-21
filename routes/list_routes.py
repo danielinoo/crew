@@ -21,7 +21,8 @@ router_list = [auth_router,
                cabin_router,
                place_router,
                ship_router,
-               itinerary_router]
+               itinerary_router,
+               destination_router]
 
 
 

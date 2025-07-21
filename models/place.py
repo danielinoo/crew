@@ -11,5 +11,5 @@ class Place(BaseModel):
     name_place: Mapped[str] = mapped_column(VARCHAR(100), nullable=False)
 
     #relazione many-to-one con 1 destination
-    # destination_id: Mapped[str] = mapped_column(ForeignKey("destination.id"), nullable=False)
-    # destination: Mapped["Destination"] = relationship("Destination", back_populates="places", post_update=True, lazy="joined")
+    destination_id: Mapped[str] = mapped_column(ForeignKey("destinations.id"), nullable=False)
+    destination: Mapped["Destination"] = relationship("Destination", back_populates="places",post_update=True, lazy="joined")

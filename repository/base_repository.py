@@ -4,6 +4,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 from uuid import UUID
+from database.database_manager import db_manager
 
 T = TypeVar('T')
 class BaseRepository(Generic[T]):
@@ -44,7 +45,13 @@ class BaseRepository(Generic[T]):
             session.rollback()
             raise e    
         
-    def delete(self, session: Session, id: UUID) -> bool:
+    def whole_update(self, session: Session, id: int, schema: T):
+        session.query(self.model).filter(self.model.id == id).update(schema.dict())
+        session.commit()
+        return schema
+
+        
+    def delete_by_id(self, session: Session, id: UUID) -> bool:
         """Delete a record"""
         try:
             db_obj = self.get_by_id(session, id)

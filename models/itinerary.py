@@ -14,4 +14,4 @@ class Itinerary(BaseModel):
     cruises: Mapped[List["Cruise"]] = relationship("Cruise", back_populates="itinerary", post_update=True, lazy="joined")
 
     # relazione one-to-many con >1 iti_des
-    #iti_des: Mapped[List["ItiDes"]] = relationship("ItiDes", back_populates="itinerary", post_update=True, lazy="joined")
+    iti_des: Mapped[List["ItiDes"]] = relationship("ItiDes", back_populates="itinerary", post_update=True, lazy="joined")

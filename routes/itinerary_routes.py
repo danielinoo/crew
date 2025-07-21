@@ -2,8 +2,7 @@ from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends
 
-from schema.schemas import AllItineraryInfo, ItineraryCreationSchema, ItineraryUpdateSchema
-from schema.user_schema import UserSchema
+from schema.all_schemas import AllItineraryInfo, ItineraryCreationSchema, ItineraryUpdateSchema, UserSchema
 from service.itinerary_service import ItineraryService
 from utility.dependencies import is_user_authorized, session_user
 from utility.exceptions import NotFoundError

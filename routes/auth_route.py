@@ -2,7 +2,7 @@ from dependency_injector.wiring import Provide  #Provide: serve per indicare qua
 from fastapi import APIRouter, Depends, Response, Request #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
 from utility.middleware import inject
-from utility.dependencies import get_current_user, session_user
+from utility.dependencies import session_user
 from utility.container import Container
 from schema.auth_schema import SignIn, SignInResponse, SignUp
 from schema.user_schema import UserSchema

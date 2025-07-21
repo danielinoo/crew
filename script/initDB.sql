@@ -139,6 +139,8 @@ create table if not exists cab_res(
     cabin_id UUID NOT NULL,
     reservation_id UUID NOT NULL,
     is_enabled boolean NOT NULL DEFAULT true,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
 
     FOREIGN KEY (cabin_id) REFERENCES cabins(id)  
         ON DELETE CASCADE      
@@ -171,6 +173,8 @@ create table if not exists iti_des(
     itinerary_id UUID NOT NULL,
     destination_id UUID NOT NULL,
     is_enabled boolean NOT NULL DEFAULT true,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
 
     FOREIGN KEY (itinerary_id) REFERENCES itineraries(id)  
         ON DELETE CASCADE      
@@ -193,6 +197,8 @@ create table if not exists dep_arr(
     destination_id UUID NOT NULL,
     arrive TIMESTAMP NOT NULL,
     departure TIMESTAMP NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
     is_enabled boolean NOT NULL DEFAULT true,
 
     FOREIGN KEY (cruise_id) REFERENCES cruises(id)  
@@ -221,9 +227,6 @@ create table if not exists  places(
         ON DELETE CASCADE      
         ON UPDATE CASCADE
         DEFERRABLE 
-
-
-
 );
 
 INSERT INTO users (email, password, type_user)

@@ -2,8 +2,7 @@ from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends
 
-from schema.schemas import AllShipInfo, ShipCreationSchema, ShipUpdateSchema
-from schema.user_schema import UserSchema
+from schema.all_schemas import AllShipInfo, ShipCreationSchema, ShipUpdateSchema, UserSchema
 from service.ship_service import ShipService
 from utility.dependencies import is_user_authorized, session_user
 from utility.exceptions import NotFoundError

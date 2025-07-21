@@ -1,9 +1,8 @@
 from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
-from schema.user_schema import UserSchema
 from utility.dependencies import is_user_authorized, session_user
-from schema.schemas import CruiseCreationSchema, AllCruiseInfo, CruiseUpdateSchema
+from schema.all_schemas import CruiseCreationSchema, AllCruiseInfo, CruiseUpdateSchema, UserSchema
 from service.cruise_service import CruiseService
 from utility.exceptions import NotFoundError
 

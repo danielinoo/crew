@@ -1,6 +1,7 @@
 from typing import Any, Protocol
 from pydantic import BaseModel
 from sqlalchemy import UUID
+from sqlalchemy.orm import Session
 from database.database_manager import db_manager
 from schema.base_schema import BaseModel
 
@@ -13,7 +14,7 @@ class RepositoryProtocol(Protocol):
     def read_by_options(self) -> Any: ...
 
 
-    def read_by_id(self, id: UUID) -> Any: ...
+    def get_by_id(self, id: UUID) -> Any: ...
 
 
     def create(self, schema: Any) -> Any: ...
@@ -22,10 +23,13 @@ class RepositoryProtocol(Protocol):
     def update_attr(self, id: UUID, attr: str, value: Any) -> Any: ...
 
 
-    def whole_update(self, id: UUID, schema: Any) -> Any: ...
+    def whole_update(self, session: Session, id: UUID, schema: Any) -> Any: ...
 
 
     def delete_by_id(self, id: UUID) -> Any: ...
+
+    def get_all (self) -> Any: ...
+
 
     def deactivate(self, id: UUID): ...
     
@@ -41,28 +45,27 @@ class BaseService:
 
     def get_by_id(self, user_id: UUID) -> Any:
         with db_manager.get_session() as session:
-            return self._repository.get_by_id(session, user_id)
+            return self._repository.get_by_id(session,user_id)
 
     def add(self, schema: BaseModel) -> Any:
         with db_manager.get_session() as session:
-            model_dump = schema.model_dump()
-            print(f"Service ADD method: {model_dump}")
-            result = self._repository.create(session, **model_dump)
-        return result
+            return self._repository.create(session,**schema.model_dump())
 
     #aggiorna un singolo campo
-    def patch_attr(self, id: UUID, attr: str, value: Any) -> Any:
+    def patch_attr(self, id: UUID, attr: str, value: Any) -> Any:      
         with db_manager.get_session() as session:
-            return self._repository.update_attr(session, id, attr, value)
+            return self._repository.update_attr(id, attr, value)
+
+    def remove_by_id(self, id: UUID) -> Any:
+        with db_manager.get_session() as session:
+            return self._repository.delete_by_id(session,id) #controllare se funziona
+
 
     #aggiorna un oggetto intero
     def put_update(self, id: UUID, schema: BaseModel) -> Any:
         with db_manager.get_session() as session:
             return self._repository.update(session, id, **schema.model_dump())
 
-    def remove_by_id(self, id: UUID) -> Any:
-        with db_manager.get_session() as session:
-            return self._repository.delete_by_id(session, id)
 
     #chiude sessione
     def close_scoped_session(self):

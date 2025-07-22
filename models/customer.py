@@ -16,6 +16,6 @@ class Customer(BaseModel):
     address_customer: Mapped[str] = mapped_column(VARCHAR(100), nullable=False)
 
         #relazione one-to-many con >1 reservations
-    reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="customer",post_update=True)
+    # reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="customer",post_update=True)
     #relazione one-to-many con >1 reservations
-    reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="customer",post_update=True, lazy="joined")
+    reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="customer",post_update=True,lazy="joined")

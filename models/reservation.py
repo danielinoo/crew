@@ -3,8 +3,8 @@ from typing import List
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from models.base_model import BaseModel
-from models.cruise import Cruise
-from models.customer import Customer
+# from models.cruise import Cruise
+# from models.customer import Customer
 
 class Reservation(BaseModel):
     __tablename__ = "reservations"
@@ -17,8 +17,8 @@ class Reservation(BaseModel):
 
     #relazione many-to-one con 1 cruise
     cruise_id: Mapped[str] = mapped_column(ForeignKey("cruises.id"), nullable=False)
-    cruise: Mapped["Cruise"] = relationship("Cruise", back_populates="reservations",post_update=True, lazy="joined")
+    cruise: Mapped["Cruise"] = relationship("Cruise", back_populates="reservations",post_update=True,lazy="joined")  
 
     #relazione one-to-many con >1 CabRes
-    cab_res: Mapped[List["CabRes"]] = relationship("CabRes", back_populates="reservation", post_update=True,lazy="joined")
+    cab_res: Mapped[List["CabRes"]] = relationship("CabRes", back_populates="reservation", post_update=True) #,lazy="joined") 
 

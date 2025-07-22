@@ -21,7 +21,9 @@ service_user = UserService()
 service_customer = CustomerService()
 
 
-
+@router.get("/{id}/reservations")
+def get_reservations(session : session_user ,id: UUID):
+     return service_customer.query_lite_res(id)
 
 @router.get("/")
 def get_customer_list(session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):

@@ -36,3 +36,16 @@ class CustomerService(BaseService):
 
            
             return Complete_customer
+        
+    def query_lite_res(self,id : UUID):
+        with db_manager.get_session() as session:
+            try:
+              customer : Customer = self.customer_repository.get_by_id(session,id)
+            except Exception as e:
+               raise ValueError(f"Customer not found {e}")
+            
+            result = self.customer_repository.query_lite_res(session,id)
+          
+            #conversione in dizionario
+            return [dict(row._mapping) for row in result]
+

@@ -21,5 +21,5 @@ class Destination(BaseModel):
     iti_des: Mapped[List["ItiDes"]] = relationship("ItiDes", back_populates="destination", post_update=True, lazy="joined")
 
     #relazione one-to-many con >1 DepArr
-    dep_arrs: Mapped[List["DepArr"]] = relationship("DepArr", back_populates="destination", post_update=True, lazy="joined")
+    dep_arrs: Mapped[List["DepArr"]] = relationship("DepArr", back_populates="destination", post_update=True) #, lazy="joined") --> si blocca qua
 

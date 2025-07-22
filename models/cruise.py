@@ -5,8 +5,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 
 from models.base_model import BaseModel
-from models.itinerary import Itinerary
-from models.ship import Ship
+# from models.itinerary import Itinerary
+# from models.ship import Ship
 
 class Cruise(BaseModel):
     __tablename__ = "cruises"
@@ -27,5 +27,5 @@ class Cruise(BaseModel):
     reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="cruise", post_update=True, lazy="joined")
 
     #relazione one-to-many con >1 DepArr
-    dep_arrs: Mapped[List["DepArr"]] = relationship("DepArr", back_populates="cruise", post_update=True, lazy="joined")
+    dep_arrs: Mapped[List["DepArr"]] = relationship("DepArr", back_populates="cruise", post_update=True)#, lazy="joined")
  

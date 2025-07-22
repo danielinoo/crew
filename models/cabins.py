@@ -3,7 +3,7 @@ from sqlalchemy import Enum, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from models.base_model import BaseModel
-from models.ship import Ship
+# from models.ship import Ship
 
 class Cabin(BaseModel):
     __tablename__ = "cabins"
@@ -16,7 +16,7 @@ class Cabin(BaseModel):
     ship: Mapped["Ship"] = relationship("Ship", back_populates="cabins",post_update=True, lazy="joined")
 
     #relazione many-to-one con 1 CabRes
-    cab_res: Mapped[List["CabRes"]] = relationship("CabRes", back_populates="cabin", post_update=True, lazy="joined")
+    cab_res: Mapped[List["CabRes"]] = relationship("CabRes", back_populates="cabin", post_update=True) #, lazy="joined")
 
 
     

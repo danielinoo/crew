@@ -14,5 +14,5 @@ class Ship(BaseModel):
     cruises: Mapped[List["Cruise"]] = relationship("Cruise", back_populates="ship", post_update=True, lazy="joined")
 
     #relazione one-to-many con >1 cabin
-    cabins: Mapped[List["Cabin"]] = relationship(back_populates="ship", post_update=True, lazy="joined")
+    cabins: Mapped[List["Cabin"]] = relationship(back_populates="ship", post_update=True) #, lazy="joined")  --> si blocca qua
     

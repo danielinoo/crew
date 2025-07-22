@@ -49,3 +49,40 @@ def is_user_authorized(role: str) -> UserSchema | None:
     return dependency
 
 session_user = Annotated[UserSchema | None, Depends(get_current_user)]
+
+
+
+#  def get_all(self,session: Session,include_relationships: Optional[List[str]] = None,exclude_fields: Optional[dict] = None,skip: int = 0,limit: int = 100) -> List[dict]:
+#         query = session.query(self.model)
+
+#         # Eager load delle relazioni richieste
+#         if include_relationships:
+#             for rel in include_relationships:
+#                 attr = getattr(self.model, rel, None)
+#                 if attr is not None:
+#                     query = query.options(joinedload(attr))
+#         records = query.offset(skip).limit(limit).all()
+#         result = []
+
+#         for record in records:
+#             encoded = jsonable_encoder(record)  
+
+#             if include_relationships:
+#                 for rel in include_relationships:
+#                     related_objs = getattr(record, rel)
+#                     if isinstance(related_objs, list):
+#                         encoded[rel] = [
+#                             {
+#                                 k: v for k, v in jsonable_encoder(obj).items()
+#                                 if k not in (exclude_fields or {}).get(rel, [])
+#                             } for obj in related_objs
+#                         ]
+#                     else:
+#                         encoded[rel] = {
+#                             k: v for k, v in jsonable_encoder(related_objs).items()
+#                             if k not in (exclude_fields or {}).get(rel, [])
+#                         } if related_objs else None
+
+#             result.append(encoded)
+
+#         return result

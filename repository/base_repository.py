@@ -1,7 +1,8 @@
 
 from typing import List, Optional, Type, TypeVar, Generic
 from uuid import UUID
-from sqlalchemy.orm import Session
+from fastapi.encoders import jsonable_encoder
+from sqlalchemy.orm import Session, joinedload
 from sqlalchemy.exc import SQLAlchemyError
 from uuid import UUID
 from database.database_manager import db_manager
@@ -31,6 +32,8 @@ class BaseRepository(Generic[T]):
         """Get all records with pagination"""
         return session.query(self.model).offset(skip).limit(limit).all()    
     
+
+
     def update(self, session: Session, id: UUID, **kwargs) -> Optional[T]:
         """Update a record"""
         try:

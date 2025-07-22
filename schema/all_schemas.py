@@ -127,6 +127,10 @@ class ReservationSchema(BaseModel):
     customer_id: UUID
 
 
+#PROVA PER EVITARE LOOP
+class CustomerOut (ModelBaseInfo):
+    reservation : List[BaseReservationSchema] = []
+
 
 
 

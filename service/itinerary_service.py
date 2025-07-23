@@ -18,6 +18,6 @@ class ItineraryService(BaseService):
             itinerary = self.itinerary_repository.get_by_id(session, itinerary_id)
             destination = self.destination_repository.get_by_id(session, destination_id)
             if not destination.id:
-                raise NotFoundError("Destinazione non trovata")
+                raise NotFoundError("Destination not found")
             return self.itinerary_repository.add_destination(session, itinerary, destination)
             

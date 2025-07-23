@@ -85,41 +85,33 @@ class NewCabinSchema(BaseModel):
 
 
 #collegamento al db
-class CabinDB(NewCabinSchema,  ModelBaseInfo):
+class CabinDB(NewCabinSchema, ModelBaseInfo):
     id: UUID
 
 
 #questo collegato al model
 class BaseReservationSchema(BaseModel):
-    istante: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
     num_places : int
     cruise_id: UUID
     customer_id: UUID
 
-# class ReservationSchema(BaseModel):
-#     instante = datetime.now()
+# class ReservationSchema(ModelBaseInfo):
+
 #     num_places : int
 #     cruise_id: UUID
 #     customer_id: UUID
 
 
-
-
-
-
 #BASE SCHEMAS    
-class DepArrSchema(BaseModel):
 
-    arrive: datetime
-    departure: datetime
-    destination_id: UUID
-    class Config:
-        orm_mode = True
         
 class PlaceBaseSchema(BaseModel):
 
     id: UUID
     name_place: str
+    class Config:
+        orm_mode = True
 
 class BaseCruiseSchema(BaseModel):
 
@@ -127,16 +119,22 @@ class BaseCruiseSchema(BaseModel):
     date_start: datetime
     date_end: datetime
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
-    
+    class Config:
+        orm_mode = True
+
 class BaseShipSchema(BaseModel):
 
     id: UUID
     gradoconf: Literal["1", "2", "3", "4", "5"]
-      
+    class Config:
+        orm_mode = True
+
 class BaseItinerarySchema(BaseModel):
     
     id: UUID
     name_itinerary: str
+    class Config:
+        orm_mode = True
 
 class BaseDestinationSchema(BaseModel):
 
@@ -144,16 +142,27 @@ class BaseDestinationSchema(BaseModel):
     name_destination: str
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
+    class Config:
+            orm_mode = True
 
+class DepArrSchema(BaseModel):
+
+    arrive: datetime
+    departure: datetime
+    destination: BaseDestinationSchema
+    class Config:
+        orm_mode = True
 
 #ALLINFO SCHEMAS
+
 class AllCruiseInfo(BaseCruiseSchema):
     
     id: UUID
     ship: BaseShipSchema 
     itinerary: BaseItinerarySchema
     reservations: List[BaseReservationSchema]
-    destinations: List[DepArrSchema]
+    destination_associations: List[DepArrSchema]
+
     class Config:
         orm_mode = True
 

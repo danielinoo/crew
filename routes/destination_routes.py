@@ -22,7 +22,7 @@ def get_cruise_list():
 def get_cruise(destination_id: UUID):
     destination = destination_service.get_by_id(destination_id)
     if destination is None:
-        raise NotFoundError("Destinazione non trovata")
+        raise NotFoundError("Destination not found")
     return destination
 
 @router.post("", response_model=DestinationCreationSchema)
@@ -33,12 +33,12 @@ def create_cruise(cruise: DestinationCreationSchema, session: session_user, auth
 def update_cruise(cruise_data: DestinationUpdateSchema, destination_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cruise = destination_service.get_by_id(destination_id)
     if cruise is None:
-        raise NotFoundError("Destinazione non trovata")
+        raise NotFoundError("Destination not found")
     return destination_service.put_update(destination_id, cruise_data)
 
 @router.delete("/{destination_id}", response_model=AllDestinationInfo)
 def delete_cruise(destination_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cruise = destination_service.get_by_id(destination_id)
     if cruise is None:
-        raise NotFoundError("Destinazione non trovata")
+        raise NotFoundError("Destination not found")
     return destination_service.deactivate(destination_id)

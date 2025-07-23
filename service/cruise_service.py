@@ -14,16 +14,20 @@ class CruiseService(BaseService):
         self.destination_repository = DestinationRepository()
         super().__init__(self.cruise_repository)
         
-    def get_by_itinerary(self, id):
+    def get_by_id(self, cruise_id):
         with db_manager.get_session() as session:
-            return self.cruise_repository.get_by_itinerary(session, id)
+            return self.cruise_repository.get_cruise_with_destination(session, cruise_id)
+
+    def get_by_itinerary(self, itinerary_name):
+        with db_manager.get_session() as session:
+            return self.cruise_repository.get_by_itinerary(session, itinerary_name)
 
     def add_destination(self, cruise_id, arrive, departure, destination_id):
         with db_manager.get_session() as session:
             cruise = self.cruise_repository.get_by_id(session, cruise_id)
             destination = self.destination_repository.get_by_id(session, destination_id)
-            if not destination.id:
-                raise NotFoundError("Destinazione non trovata")
+            if not destination:
+                raise NotFoundError("Destination not found")
             association = DepArr(
                 cruise_id=cruise_id,
                 destination_id=destination_id,
@@ -34,5 +38,3 @@ class CruiseService(BaseService):
             session.commit() 
             session.refresh(cruise)
             return cruise
-            #Serialize to Pydantic *before* session closes
-            #return CruiseResponse.from_orm(cruise)

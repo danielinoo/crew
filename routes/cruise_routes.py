@@ -24,7 +24,7 @@ def get_cruise(cruise_id: UUID):
     #se è null ritorna errore
     cruise = cruise_service.get_by_id(cruise_id)
     if cruise is None:
-        raise NotFoundError("Crociera non trovata")
+        raise NotFoundError("Cruise not found")
     return cruise
 
 #aggiungi una crociera
@@ -41,7 +41,7 @@ def create_cruise(cruise: CruiseCreationSchema, session: session_user, authoriza
 def update_cruise(cruise_data: CruiseUpdateSchema, cruise_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cruise = cruise_service.get_by_id(cruise_id)
     if cruise is None:
-        raise NotFoundError("Crociera non trovata")
+        raise NotFoundError("Cruise not found")
     return cruise_service.put_update(cruise_id, cruise_data)
 
 #cancella una crociera (non dal db, non fa una delete ma una patch per "annullarla")
@@ -50,7 +50,7 @@ def update_cruise(cruise_data: CruiseUpdateSchema, cruise_id: UUID, session: ses
 def delete_cruise(cruise_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cruise = cruise_service.get_by_id(cruise_id)
     if cruise is None:
-        raise NotFoundError("Crociera non trovata")
+        raise NotFoundError("Cruise not found")
     return cruise_service.deactivate(cruise_id)
 
 #cerca crociera per itinerario
@@ -58,9 +58,9 @@ def delete_cruise(cruise_id: UUID, session: session_user, authorization: Annotat
 def get_cruise_by_itinerary(itinerary_name: str):
     return cruise_service.get_by_itinerary(itinerary_name)
 
-@router.put("/add_destinations/{cruise_id}", response_model=AllCruiseInfo) 
+@router.put("/add_destinations/{cruise_id}", response_model=BaseCruiseSchema) 
 def add_destinations(cruise_id: UUID, data: DepArrSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cruise = cruise_service.get_by_id(cruise_id)
     if cruise is None:
-        raise NotFoundError("Crociera non trovata")
+        raise NotFoundError("Cruise not found")
     return cruise_service.add_destination(cruise_id, data.arrive, data.departure, data.destination_id)

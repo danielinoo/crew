@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, Request #apirou
 from schema.all_schemas import PlaceCreationSchema, UserSchema,PlaceBaseSchema,DestinationCreationSchema
 from utility.dependencies import is_user_authorized, session_user
 from utility.container import Container
-
+from schema.all_schemas import PlaceBaseSchema
 from service.place_service import PlaceService
 from service.destination_service import DestinationService
 

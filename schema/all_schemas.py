@@ -34,6 +34,7 @@ class UpdateUser(BaseModel):
     email: Optional[EmailStr]
     password: Optional[str]
     type_user: Optional[Literal["customer", "admin", "marketing"]]
+
     class Config:
         orm_mode = True
 
@@ -113,62 +114,80 @@ class CabinDB(ModelBaseInfo):
     num_places: int
 
 
-#questo collegato al model
+#questo collegato per input
 class BaseReservationSchema(BaseModel):
     num_places : int
     cruise_id: UUID
     customer_id: UUID
 
-#per input
-class ReservationSchema(BaseModel):
+#per collegamneto al model
+# class ReservationSchema(ModelBaseInfo):
 
-    num_places : int
-    cruise_id: UUID
-    customer_id: UUID
+#     num_places : int
+#     cruise_id: UUID
+#     customer_id: UUID
+
+
 
 
 #PROVA PER EVITARE LOOP
 class CustomerOut (ModelBaseInfo):
     reservation : List[BaseReservationSchema] = []
 
-
-
-
-
 #BASE SCHEMAS    
 
+        
 class PlaceBaseSchema(BaseModel):
+
     name_place: str
+    class Config:
+        orm_mode = True
 
 class BaseCruiseSchema(BaseModel):
 
     date_start: datetime
     date_end: datetime
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
-    
+    class Config:
+        orm_mode = True
+
 class BaseShipSchema(BaseModel):
 
     gradoconf: Literal["1", "2", "3", "4", "5"]
-      
+    class Config:
+        orm_mode = True
+
 class BaseItinerarySchema(BaseModel):
     
     name_itinerary: str
+    class Config:
+        orm_mode = True
 
 class BaseDestinationSchema(BaseModel):
     name_destination: str
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
+    class Config:
+            orm_mode = True
 
+class DepArrSchema(BaseModel):
+
+    arrive: datetime
+    departure: datetime
+    destination: BaseDestinationSchema
+    class Config:
+        orm_mode = True
 
 #ALLINFO SCHEMAS
+
 class AllCruiseInfo(BaseCruiseSchema):
     
     id: UUID
     ship: BaseShipSchema 
     itinerary: BaseItinerarySchema
     reservations: List[BaseReservationSchema]
-    #dep_arrs:
-    
+    destination_associations: List[DepArrSchema]
+
     class Config:
         orm_mode = True
 
@@ -185,7 +204,7 @@ class AllItineraryInfo(BaseItinerarySchema):
 
     id: UUID
     cruises: List[BaseCruiseSchema]
-    #iti_des
+    destinations: List[BaseDestinationSchema]
     
     class Config:
         orm_mode = True
@@ -195,8 +214,6 @@ class AllDestinationInfo(BaseDestinationSchema):
 
     id: UUID
     places: List[PlaceBaseSchema]
-    #iti_des
-    #dep_arrs
 
     class Config:
         orm_mode = True
@@ -233,6 +250,7 @@ class PlaceCreationSchema(PlaceBaseSchema):
     destination_id : UUID
 
 
+
 #UPDATE SCHEMAS
 
 class CruiseUpdateSchema(CruiseCreationSchema):
@@ -251,8 +269,16 @@ class ItineraryUpdateSchema(BaseItinerarySchema):
     
     name_itinerary: Optional[str]
     
+    
 class DestinationUpdateSchema(BaseDestinationSchema):
 
     name_destination: Optional[str]
     continent: Optional[str]
     type_destination: Optional[Literal["Divertente", "Romantica"]]
+
+
+
+
+class AddDestToItinerary[BaseItinerarySchema]:
+
+    destination_id: UUID

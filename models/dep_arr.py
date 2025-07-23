@@ -14,10 +14,10 @@ class DepArr(BaseModel):
 
     #relazione many-to-one con 1 cruise e 1 destination
     cruise_id: Mapped[str] = mapped_column(ForeignKey("cruises.id"), nullable=False) 
-    cruise: Mapped["Cruise"] = relationship("Cruise", back_populates="dep_arrs",post_update=True, lazy="joined")
+    cruise: Mapped["Cruise"] = relationship("Cruise", back_populates="destination_associations",post_update=True)
 
     destination_id: Mapped[str] = mapped_column(ForeignKey("destinations.id"), nullable=False)
-    destination: Mapped["Destination"] = relationship("Destination", back_populates="dep_arrs",post_update=True, lazy="joined")
+    destination: Mapped["Destination"] = relationship("Destination", back_populates="cruise_associations",post_update=True)
 
     """
     trigger: 

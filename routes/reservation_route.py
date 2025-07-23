@@ -1,8 +1,8 @@
 from typing import Annotated
 from uuid import UUID
-from fastapi import APIRouter, HTTPException #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
+from fastapi import APIRouter, Depends, HTTPException #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
-from schema.all_schemas import UserSchema, ReservationSchema
+from schema.all_schemas import ReservationOut, UserSchema, ReservationSchema
 from utility.dependencies import session_user,is_user_authorized
 from utility.container import Container
 
@@ -24,7 +24,7 @@ def get_all_reservations(session : session_user ,authorization: Annotated[UserSc
     return service.get_list()
 
 
-@router.get("/{reservation_id}")
+@router.get("/{reservation_id}", response_model=ReservationSchema)
 def get_reservation(session : session_user,reservation_id: UUID):
     res = service.get_by_id(reservation_id)
     if not res:

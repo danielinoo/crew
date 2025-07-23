@@ -39,7 +39,7 @@ class BaseService:
         self._repository = repository
 
     #richiede una lista di oggetti filtrati
-    def get_list(self,include_relationships: Optional[List[str]] = None,exclude_fields: Optional[dict] = None) -> Any:
+    def get_list(self) -> Any:
         with db_manager.get_session() as session:
             return self._repository.get_all(session)
 

@@ -22,7 +22,7 @@ def list_cabins():
 
 
 
-@router.get("/{cabin_id}")
+@router.get("/{cabin_id}",response_model=CabinDB)
 def get_cabin(cabin_id: UUID):
     cabin = cabin_service.get_by_id(cabin_id)
     if not cabin:

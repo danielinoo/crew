@@ -1,5 +1,5 @@
 from datetime import date, datetime, timezone
-from typing import List, Literal, Optional
+from typing import Any, List, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field
@@ -121,11 +121,17 @@ class BaseReservationSchema(BaseModel):
     customer_id: UUID
 
 #per collegamneto al model
-# class ReservationSchema(ModelBaseInfo):
+class ReservationSchema(ModelBaseInfo):
 
-#     num_places : int
-#     cruise_id: UUID
-#     customer_id: UUID
+    num_places : int
+    cruise_id: UUID
+    customer_id: UUID
+
+class ReservationOut(ReservationSchema):
+    cabin_associations : List[Any]
+
+
+
 
 
 
@@ -143,7 +149,12 @@ class PlaceBaseSchema(BaseModel):
     class Config:
         orm_mode = True
 
-class BaseCruiseSchema(BaseModel):
+class PlaceDB(ModelBaseInfo):
+        name_place: str
+        destination_id: UUID
+
+
+class BaseCruiseSchema(ModelBaseInfo):
 
     date_start: datetime
     date_end: datetime
@@ -151,26 +162,26 @@ class BaseCruiseSchema(BaseModel):
     class Config:
         orm_mode = True
 
-class BaseShipSchema(BaseModel):
+class BaseShipSchema(ModelBaseInfo):
 
     gradoconf: Literal["1", "2", "3", "4", "5"]
     class Config:
         orm_mode = True
 
-class BaseItinerarySchema(BaseModel):
+class BaseItinerarySchema(ModelBaseInfo):
     
     name_itinerary: str
     class Config:
         orm_mode = True
 
-class BaseDestinationSchema(BaseModel):
+class BaseDestinationSchema(ModelBaseInfo):
     name_destination: str
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
     class Config:
             orm_mode = True
 
-class DepArrSchema(BaseModel):
+class DepArrSchema(ModelBaseInfo):
 
     arrive: datetime
     departure: datetime

@@ -57,20 +57,20 @@ class TotalCustomerSchema(UserSchema):
         orm_mode = True
     ...
 
-# #questo collegato al DB
-# class ReservationDB(ModelBaseInfo):
+#questo collegato al DB
+class ReservationDB(ModelBaseInfo):
     
-#     num_places : int
-#     cruise_id: UUID
-#     customer_id: UUID
+    num_places : int
+    cruise_id: UUID
+    customer_id: UUID
 
 
-# #per input
-# class ReservationSchema(BaseModel):
+#per input
+class ReservationSchema(BaseModel):
     
-#     num_places : int
-#     cruise_id: UUID
-#     customer_id: UUID
+    num_places : int
+    cruise_id: UUID
+    customer_id: UUID
     
 
 class CustomerUpdateSchema(UserSchema):

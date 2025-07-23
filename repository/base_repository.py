@@ -1,8 +1,9 @@
 
+from sqlalchemy.inspection import inspect
 from typing import List, Optional, Type, TypeVar, Generic
 from uuid import UUID
-from fastapi.encoders import jsonable_encoder
-from sqlalchemy.orm import Session, joinedload
+
+from sqlalchemy.orm import Session, load_only, raiseload
 from sqlalchemy.exc import SQLAlchemyError
 from uuid import UUID
 from database.database_manager import db_manager
@@ -29,11 +30,16 @@ class BaseRepository(Generic[T]):
         return session.query(self.model).filter(self.model.id == id).first() 
        
     def get_all(self, session: Session, skip: int = 0, limit: int = 100) -> List[T]:
-        """Get all records with pagination"""
-        return session.query(self.model).offset(skip).limit(limit).all()    
+        #Get all records with pagination
+        #return session.query(self.model).offset(skip).limit(limit).all()    
+       
+        # Prendo solo le colonne del modello principale (esclude relazioni)
+        columns = [getattr(self.model, c.key) for c in inspect(self.model).mapper.column_attrs]
+
+          # raiseload('*') vieta caricamento di qualsiasi relazione  load_only(*columns)-> carica solo le colonne specifiche
+        return session.query(self.model).options(load_only(*columns),raiseload('*')).offset(skip).limit(limit).all()
     
-
-
+    
     def update(self, session: Session, id: UUID, **kwargs) -> Optional[T]:
         """Update a record"""
         try:

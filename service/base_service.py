@@ -1,4 +1,4 @@
-from typing import Any, Protocol
+from typing import Any, List, Optional, Protocol
 from pydantic import BaseModel
 from sqlalchemy import UUID
 from sqlalchemy.orm import Session
@@ -39,10 +39,10 @@ class BaseService:
         self._repository = repository
 
     #richiede una lista di oggetti filtrati
-    def get_list(self) -> Any:
+    def get_list(self,include_relationships: Optional[List[str]] = None,exclude_fields: Optional[dict] = None) -> Any:
         with db_manager.get_session() as session:
-            return self._repository.get_all(session)
-
+            return self._repository.get_all(session,include_relationships, exclude_fields)
+  
     def get_by_id(self, user_id: UUID) -> Any:
         with db_manager.get_session() as session:
             return self._repository.get_by_id(session,user_id)

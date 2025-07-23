@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel,field_validator,EmailStr
 from uuid import UUID
 
-from schema.user_schema import UserSchema
+from .all_schemas import UserSchema
 
 
 class SignIn(BaseModel):
@@ -29,7 +29,7 @@ class SignIn(BaseModel):
 class SignUp(BaseModel):
     email: EmailStr
     password: str
-    type_user: Literal["costumer", "admin", "marketing"]
+    type_user: Literal["customer", "admin", "marketing"]
 
        #controlli
     @field_validator("email")
@@ -52,7 +52,7 @@ class Payload(BaseModel):
 
     id: str
     email: str
-    type_user: Literal["costumer", "admin", "marketing"]
+    type_user: Literal["customer", "admin", "marketing"]
 
 
 

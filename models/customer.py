@@ -1,20 +1,21 @@
 from typing import List
-from sqlalchemy import VARCHAR, DateTime 
+import uuid
+from sqlalchemy import VARCHAR, DateTime, ForeignKey 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 import datetime
-from models.user import User
+from models.base_model import BaseModel
 
-class Customer(User):
+class Customer(BaseModel):
     __tablename__ = "customers"
+
+    id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
 
     name_customer: Mapped[str] = mapped_column(VARCHAR(100), nullable=False)
     surname: Mapped[str] = mapped_column(VARCHAR(100), nullable=False)
     date_birth: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False)
     address_customer: Mapped[str] = mapped_column(VARCHAR(100), nullable=False)
 
-    __mapper_args__ = {
-        "polymorphic_identity": "Cliente",
-    }
-
+        #relazione one-to-many con >1 reservations
+    # reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="customer",post_update=True)
     #relazione one-to-many con >1 reservations
-    reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="customer")
+    reservations: Mapped[List["Reservation"]] = relationship("Reservation", back_populates="customer",post_update=True,lazy="joined")

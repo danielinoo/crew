@@ -6,6 +6,22 @@ from uuid import uuid4
 from database.database_types import DatabaseType
 from models.base_model import Base
 
+
+
+
+from sqlalchemy.orm import configure_mappers
+import models.ship
+import models.itinerary
+import models.cruise
+import models.user
+import models.customer
+import models.cabins
+import models.reservation
+import models.cab_res
+import models.destination
+import models.iti_des
+import models.dep_arr
+import models.place
 SECRET_KEY: str = os.getenv("SECRET_KEY", "")
 class DatabaseManager:
 
@@ -79,6 +95,9 @@ class DatabaseManager:
             print(f"Engine creation error: {e}")
 
     def create_tables(self):
+
+        configure_mappers() #forzo sqlAlchemy a registrare tutti i mapper
+
         self.Base.metadata.create_all(bind=self.engine)
         #in metadata sono definite gli schemi delle tabelle; usa il database engine scelto. se non esistono già queste tabelle, le crea
 

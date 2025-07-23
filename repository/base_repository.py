@@ -1,9 +1,12 @@
 
+from sqlalchemy.inspection import inspect
 from typing import List, Optional, Type, TypeVar, Generic
 from uuid import UUID
-from sqlalchemy.orm import Session
+
+from sqlalchemy.orm import Session, load_only, raiseload
 from sqlalchemy.exc import SQLAlchemyError
 from uuid import UUID
+from database.database_manager import db_manager
 
 T = TypeVar('T')
 class BaseRepository(Generic[T]):
@@ -16,6 +19,7 @@ class BaseRepository(Generic[T]):
             session.add(db_obj)
             
             session.commit()
+            session.refresh(db_obj)
             return db_obj
         except SQLAlchemyError as e:
 
@@ -26,8 +30,15 @@ class BaseRepository(Generic[T]):
         return session.query(self.model).filter(self.model.id == id).first() 
        
     def get_all(self, session: Session, skip: int = 0, limit: int = 100) -> List[T]:
-        """Get all records with pagination"""
-        return session.query(self.model).offset(skip).limit(limit).all()    
+        #Get all records with pagination
+        #return session.query(self.model).offset(skip).limit(limit).all()    
+       
+        # Prendo solo le colonne del modello principale (esclude relazioni)
+        columns = [getattr(self.model, c.key) for c in inspect(self.model).mapper.column_attrs]
+
+          # raiseload('*') vieta caricamento di qualsiasi relazione  load_only(*columns)-> carica solo le colonne specifiche
+        return session.query(self.model).options(load_only(*columns),raiseload('*')).offset(skip).limit(limit).all()
+    
     
     def update(self, session: Session, id: UUID, **kwargs) -> Optional[T]:
         """Update a record"""
@@ -37,12 +48,19 @@ class BaseRepository(Generic[T]):
                 for key, value in kwargs.items():
                     setattr(db_obj, key, value)
                 session.commit()
+                session.refresh(db_obj)
             return db_obj
         except SQLAlchemyError as e:
             session.rollback()
             raise e    
         
-    def delete(self, session: Session, id: UUID) -> bool:
+    def whole_update(self, session: Session, id: int, schema: T):
+        session.query(self.model).filter(self.model.id == id).update(schema.dict())
+        session.commit()
+        return schema
+
+        
+    def delete_by_id(self, session: Session, id: UUID) -> bool:
         """Delete a record"""
         try:
             db_obj = self.get_by_id(session, id)
@@ -54,3 +72,15 @@ class BaseRepository(Generic[T]):
         except SQLAlchemyError as e:
             session.rollback()
             raise e# Specific repositories
+
+    def deactivate(self, session: Session, id: UUID):
+        try:
+            db_obj = self.get_by_id(session, id)
+            if db_obj:
+                setattr(db_obj, "is_enabled", False)
+                session.commit()
+                session.refresh(db_obj)
+            return db_obj
+        except SQLAlchemyError as e:
+            session.rollback()
+            raise e

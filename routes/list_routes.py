@@ -12,7 +12,7 @@ from routes.destination_routes import router as destination_router
 
 #contenitore principale di router
 
-main_routers = APIRouter()
+main_routers = APIRouter(prefix="/api/v0")
 router_list = [auth_router,
                user_router, 
                cruise_router,

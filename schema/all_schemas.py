@@ -17,7 +17,7 @@ class BaseUser(BaseModel):
 #combina baseUser/con ModelBaseInfo per creare user completo
 class UserSchema(ModelBaseInfo):
     email: EmailStr 
-    password: str
+    password: str | None = None
     type_user: Literal["customer", "admin", "marketing"]
     class Config:
         orm_mode = True

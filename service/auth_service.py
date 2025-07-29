@@ -3,7 +3,7 @@ from typing import List
 
 from schema.auth_schema import SignInResponse
 
-from utility.exceptions import AuthError
+from utility.exceptions import AuthError, Conflict
 from utility.security import create_access_token, get_password_hash, verify_password, ACCESS_TOKEN_EXPIRE_MINUTES
 from models.user import User
 from repository.user_repository import UserRepository
@@ -63,7 +63,9 @@ class AuthService(BaseService):
     def registration(self, user_info: SignUp):
     
         with db_manager.get_session() as session:
-
+            user = self.user_repository.get_by_email(session, user_info.email)
+            if user:
+                raise Conflict("Email already in use")
             hash_password = get_password_hash(user_info.password)
 
             #creazione userSchema (manca id)
@@ -77,7 +79,6 @@ class AuthService(BaseService):
             user_schema = UserSchema(
                 id=created_user.id,
                 email=created_user.email,
-                password=user_info.password,
                 type_user=created_user.type_user,
                 )
             return user_schema

@@ -26,11 +26,17 @@ container.wire(modules=[
     "routes.auth_route",
     "routes.user_route"  # metti i percorsi reali delle tue route qui
 ])
-
+ENVIRONMENT = os.getenv("ENVIRONMENT", "production").lower()
+print(f"\n\n\n\n\n\n ENV TIPO : {ENVIRONMENT}\n\n\n")
+if ENVIRONMENT == "production":
+    allow_origins = ["*"]
+else: 
+    allow_origins = ["http://localhost:3000"]
+print(f"\n\n\n\n\n\n allow origin TIPO : {allow_origins}\n\n\n\n\n")
 app = FastAPI(lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Modifica con gli URL consentiti
+    allow_origins, # Modifica con gli URL consentiti
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

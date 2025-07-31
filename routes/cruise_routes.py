@@ -18,6 +18,10 @@ cruise_service = CruiseService()
 def get_cruise_list():
     return cruise_service.get_list()
 
+@router.get("/summary")
+def cruise_summary():
+    return cruise_service.get_cruise_summary()
+
 #cerca crociera per id
 @router.get("/{cruise_id}", response_model=AllCruiseInfo)  
 def get_cruise(cruise_id: UUID):

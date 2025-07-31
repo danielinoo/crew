@@ -1,3 +1,4 @@
+from schema.all_schemas import ItineraryReservations
 from repository.destination_repository import DestinationRepository
 from repository.itinerary_repository import ItineraryRepository
 from service.base_service import BaseService
@@ -20,4 +21,15 @@ class ItineraryService(BaseService):
             if not destination.id:
                 raise NotFoundError("Destination not found")
             return self.itinerary_repository.add_destination(session, itinerary, destination)
+        
+    def get_itinerary_reservation(self):
+            with db_manager.get_session() as session:
+                res_iti = self.itinerary_repository.get_itinerary_reservation(session)
+                results = []
+                for iti in res_iti:
+                     results.append(ItineraryReservations(
+                        itinerary_name= iti.itinerary_name,
+                        count_reservations = iti.count_reservations
+                     ))
+                return results
             

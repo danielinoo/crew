@@ -13,6 +13,11 @@ router = APIRouter(prefix="/users", tags=["users"],
 
 service = UserService()
 
+@router.get("/count")
+def countUsers():
+    return service.count_user()
+
+
 #prova
 @router.put("/{id_user}")
 def update_user(id_user: str, session : session_user, user : BaseUser):

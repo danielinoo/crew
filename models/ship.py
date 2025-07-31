@@ -3,11 +3,11 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 
 from models.base_model import BaseModel
-from sqlalchemy import Enum
+from sqlalchemy import VARCHAR, Enum
 
 class Ship(BaseModel):
     __tablename__ = "ships"
-
+    name_ship: Mapped[str] = mapped_column(VARCHAR(100), nullable=False)
     gradoconf: Mapped[str] = mapped_column(Enum('1','2','3','4','5', name="voto"),  default=None)
 
     #relazione one-to-many con >1 cruise

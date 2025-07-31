@@ -16,6 +16,7 @@ CREATE TYPE tipoDest AS ENUM('Divertente','Romantica');
 
 create table if not exists ships (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    name_ship VARCHAR(255) NOT NULL,
     gradoConf voto DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
@@ -35,6 +36,7 @@ create table if not exists itineraries (
 create table if not exists  cruises(
 
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    name_cruise VARCHAR(100) NOT NULL,
     date_start TIMESTAMP NOT NULL,
     date_end TIMESTAMP NOT NULL,
     ship_id UUID NOT NULL,

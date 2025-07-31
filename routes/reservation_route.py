@@ -23,6 +23,11 @@ service = ReservationService()
 def get_all_reservations(session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return service.get_list()
 
+@router.get("/summary")
+def get_reservation_summary(session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+    return service.get_reservation_summary()
+            
+
 
 @router.get("/{reservation_id}", response_model=ReservationSchema)
 def get_reservation(session : session_user,reservation_id: UUID):

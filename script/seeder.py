@@ -207,11 +207,16 @@ class CruiseSeeder:
         print("🚢 Seeding ships...")
         
         ships_data = [
-            {"gradoconf": "5"},  # Luxury ship
-            {"gradoconf": "4"},  # Premium ship
-            {"gradoconf": "3"},  # Standard ship
-            {"gradoconf": "4"},  # Premium ship
-            {"gradoconf": "5"},  # Luxury ship
+            {"gradoconf": "5",
+             "name_ship": "Bismarck"},  # Luxury ship
+            {"gradoconf": "4",
+             "name_ship": "Santa Maria"},  # Premium ship
+            {"gradoconf": "3",
+             "name_ship": "Mayflower"},  # Standard ship
+            {"gradoconf": "4",
+             "name_ship": "Queen Mary"},  # Premium ship
+            {"gradoconf": "5",
+             "name_ship": "Titanic"},  # Luxury ship
         ]
         
         for ship_data in ships_data:
@@ -328,6 +333,7 @@ class CruiseSeeder:
         
         cruises_data = [
             {
+                "name_cruise": "Caribbean Getaway",
                 "date_start": base_date + timedelta(days=0),
                 "date_end": base_date + timedelta(days=7),
                 "type_cruise": self.CRUISE_TYPE_FAMILY,
@@ -335,6 +341,7 @@ class CruiseSeeder:
                 "itinerary_id": self.itineraries[0].id
             },
             {
+                "name_cruise": "Mediterranean Odyssey",
                 "date_start": base_date + timedelta(days=10),
                 "date_end": base_date + timedelta(days=20),
                 "type_cruise": self.CRUISE_TYPE_TRADITIONAL_HONEYMOON,
@@ -342,6 +349,7 @@ class CruiseSeeder:
                 "itinerary_id": self.itineraries[1].id
             },
             {
+                "name_cruise": "Northern Lights Adventure",
                 "date_start": base_date + timedelta(days=25),
                 "date_end": base_date + timedelta(days=37),
                 "type_cruise": self.CRUISE_TYPE_FAMILY_GENERAL,
@@ -349,6 +357,7 @@ class CruiseSeeder:
                 "itinerary_id": self.itineraries[2].id
             },
             {
+                "name_cruise": "Hawaiian Escape",
                 "date_start": base_date + timedelta(days=40),
                 "date_end": base_date + timedelta(days=48),
                 "type_cruise": self.CRUISE_TYPE_ALTERNATIVE_HONEYMOON,
@@ -356,6 +365,7 @@ class CruiseSeeder:
                 "itinerary_id": self.itineraries[3].id
             },
             {
+                "name_cruise": "Panama Canal Cruise",
                 "date_start": base_date + timedelta(days=55),
                 "date_end": base_date + timedelta(days=69),
                 "type_cruise": self.CRUISE_TYPE_FAMILY,
@@ -363,6 +373,7 @@ class CruiseSeeder:
                 "itinerary_id": self.itineraries[4].id
             },
             {
+                "name_cruise": "Transatlantic Crossing",
                 "date_start": base_date + timedelta(days=75),
                 "date_end": base_date + timedelta(days=84),
                 "type_cruise": self.CRUISE_TYPE_TRADITIONAL_HONEYMOON,
@@ -457,7 +468,7 @@ class CruiseSeeder:
         for cruise in self.cruises:
             # Get destinations for this cruise's itinerary
             cruise_destinations = []
-            for iti_des in cruise.itinerary.iti_des:
+            for iti_des in cruise.itinerary.destination_associations:
                 cruise_destinations.append(iti_des.destination)
             
             if cruise_destinations:

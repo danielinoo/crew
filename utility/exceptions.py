@@ -25,3 +25,7 @@ class ValidationError(HTTPException):
 class Forbidden(HTTPException):
     def __init__(self, detail: Any = None, headers: Optional[Dict[str, Any]] = None):
         super().__init__(status.HTTP_403_FORBIDDEN, detail, headers)
+
+class Conflict(HTTPException):
+    def __init__(self, detail = None, headers = None):
+        super().__init__(status.HTTP_409_CONFLICT, detail, headers)

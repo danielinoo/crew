@@ -1,5 +1,6 @@
 from dependency_injector.wiring import Provide  #Provide: serve per indicare quale dipendenza (es. un service) dev'essere iniettata automaticamente
 from fastapi import APIRouter, Depends, Response, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
 from utility.middleware import inject
@@ -36,7 +37,9 @@ def sign_in(request: SignIn, response: Response) -> SignInResponse:
 
 @router.post("/sign-up", response_model=UserSchema)
 def sign_up(user_info: SignUp):
-    return auth_service.registration(user_info)
+    user = auth_service.registration(user_info)
+    response = JSONResponse(content=jsonable_encoder(user), status_code=201)
+    return response
 
 
 @router.get("/me")

@@ -155,7 +155,7 @@ class PlaceDB(ModelBaseInfo):
 
 
 class BaseCruiseSchema(ModelBaseInfo):
-
+    name_cruise: str
     date_start: datetime
     date_end: datetime
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
@@ -163,7 +163,7 @@ class BaseCruiseSchema(ModelBaseInfo):
         orm_mode = True
 
 class BaseShipSchema(ModelBaseInfo):
-
+    name_ship: str
     gradoconf: Literal["1", "2", "3", "4", "5"]
     class Config:
         orm_mode = True
@@ -232,7 +232,7 @@ class AllDestinationInfo(BaseDestinationSchema):
 #CREATION SCHEMAS
 
 class CruiseCreationSchema(BaseCruiseSchema):
-
+    
     ship_id: UUID 
     itinerary_id: UUID 
     
@@ -266,6 +266,7 @@ class PlaceCreationSchema(PlaceBaseSchema):
 
 class CruiseUpdateSchema(CruiseCreationSchema):
 
+    name_cruise : Optional[str] = None
     date_start: Optional[datetime] = None
     date_end: Optional[datetime] = None
     type_cruise: Optional[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]] = None
@@ -273,7 +274,7 @@ class CruiseUpdateSchema(CruiseCreationSchema):
     itinerary_id: Optional[UUID] = None
 
 class ShipUpdateSchema(BaseShipSchema):
-    
+    name_ship: Optional[str] = None
     gradoConf: Optional[Literal['1','2','3','4','5']]
 
 class ItineraryUpdateSchema(BaseItinerarySchema):
@@ -293,3 +294,19 @@ class DestinationUpdateSchema(BaseDestinationSchema):
 class AddDestToItinerary[BaseItinerarySchema]:
 
     destination_id: UUID
+
+#frontend schema
+
+class ReservationSummarySchema(BaseModel):
+    reservation_id: UUID
+    customer_email: EmailStr
+    num_place: int
+    cruise_name: str
+
+class CountUser(BaseModel):
+    count: int
+    admin : int
+    marketing : int
+    customer : int
+
+

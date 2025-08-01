@@ -1,6 +1,6 @@
 import datetime
 from typing import List
-from sqlalchemy import DateTime, Enum, ForeignKey
+from sqlalchemy import VARCHAR, DateTime, Enum, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 
@@ -10,11 +10,11 @@ from models.base_model import BaseModel
 
 class Cruise(BaseModel):
     __tablename__ = "cruises"
-
+    name_cruise : Mapped[str] = mapped_column(VARCHAR(100), nullable=False)
     date_start: Mapped[datetime.datetime]  = mapped_column(DateTime, nullable=False)
     date_end: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False)
     type_cruise: Mapped[str] = mapped_column(Enum('Per famiglia e bambini' ,'Luna di miele tradizionale','Per famiglia','Luna di miele alternativa', name="tipocrociera"), nullable=False)
-
+    
     #relazione many-to-one con 1 ship
     ship_id: Mapped[str] = mapped_column(ForeignKey("ships.id"), nullable=False)
     ship: Mapped["Ship"] = relationship("Ship",back_populates="cruises",post_update=True, lazy="joined")

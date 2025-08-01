@@ -2,9 +2,8 @@ from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
-from schema.all_schemas import ReservationOut, UserSchema, ReservationSchema
+from schema.all_schemas import UserSchema, ReservationSchema
 from utility.dependencies import session_user,is_user_authorized
-from utility.container import Container
 
 from .cruise_routes import cruise_service
 from .ship_routes import ship_service
@@ -50,7 +49,7 @@ def create_reservation(reservation: BaseReservationSchema, type_cabins: str):
     #ce ne sono abbastanza?
     #se no, errore
     if len(available_cabins) < reservation.num_places:
-        raise ValidationError(f"Not enough cabins of type {type_cabins}") #va bene validationerror?
+        raise ValidationError(f"Not enough cabins of type {type_cabins}") 
     reservation_obj =  service.add(reservation)
     return service.create_cab_res(reservation_obj.id, available_cabins)
      

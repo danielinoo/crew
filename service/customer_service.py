@@ -12,40 +12,45 @@ user_repository = UserService()
 
 class CustomerService(BaseService):
 
-    def __init__(self): 
-        self.customer_repository = CustomerRepository()
-        super().__init__(self.customer_repository)
-    
-    def create(self,user_id : UUID,NewCustomer : NewCustomerSchema):
-        with db_manager.get_session() as session:
-            try:
-              customer : CustomerDB= CustomerDB (
-                id = user_id,
-                name_customer= NewCustomer.name_customer,
-                surname = NewCustomer.surname,
-                date_birth= NewCustomer.date_birth,
-                address_customer= NewCustomer.address_customer,
+  def __init__(self): 
+      self.customer_repository = CustomerRepository()
+      super().__init__(self.customer_repository)
+  
+  def create(self,user_id : UUID,NewCustomer : NewCustomerSchema):
+      with db_manager.get_session() as session:
+          try:
+            customer : CustomerDB= CustomerDB (
+              id = user_id,
+              name_customer= NewCustomer.name_customer,
+              surname = NewCustomer.surname,
+              date_birth= NewCustomer.date_birth,
+              address_customer= NewCustomer.address_customer,
 
-              )
-            except Exception as e:
-               
-               raise ValueError(f"Error in customer creation{e}")
-            
-           
-            Complete_customer = self.customer_repository.create(session,**customer.model_dump())
-
-           
-            return Complete_customer
-        
-    def query_lite_res(self,id : UUID):
-        with db_manager.get_session() as session:
-            try:
-              customer : Customer = self.customer_repository.get_by_id(session,id)
-            except Exception as e:
-               raise ValueError(f"Customer not found {e}")
-            
-            result = self.customer_repository.query_lite_res(session,id)
+            )
+          except Exception as e:
+              
+              raise ValueError(f"Error in customer creation{e}")
           
-            #conversione in dizionario
-            return [dict(row._mapping) for row in result]
+          
+          Complete_customer = self.customer_repository.create(session,**customer.model_dump())
+
+          
+          return Complete_customer
+      
+  def query_lite_res(self,id : UUID):
+      with db_manager.get_session() as session:
+          try:
+            customer : Customer = self.customer_repository.get_by_id(session,id)
+          except Exception as e:
+              raise ValueError(f"Customer not found {e}")
+          
+          result = self.customer_repository.query_lite_res(session,id)
+        
+          #conversione in dizionario
+          return [dict(row._mapping) for row in result]
+      
+  # def get_reservations_list(self, id: UUID):
+  #   with db_manager.get_session() as session:
+  #     try: 
+  #       return self.user_repository.get_customer_reservations(id) 
 

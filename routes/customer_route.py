@@ -22,6 +22,12 @@ service_user = UserService()
 service_customer = CustomerService()
 
 
+@router.get("/reservations")
+def get_logged_customer_reservation(session: session_user):
+     print(f"SESSION USER ID: {session.id}")
+     id = session.id
+     return service_customer.query_lite_res(id)
+
 @router.get("/{id}/reservations")
 def get_reservations(session : session_user ,id: UUID):
      return service_customer.query_lite_res(id)

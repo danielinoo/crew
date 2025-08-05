@@ -6,7 +6,6 @@ from uuid import UUID
 from sqlalchemy.orm import Session, load_only, raiseload
 from sqlalchemy.exc import SQLAlchemyError
 from uuid import UUID
-from database.database_manager import db_manager
 
 T = TypeVar('T')
 class BaseRepository(Generic[T]):

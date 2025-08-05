@@ -405,7 +405,8 @@ class CruiseSeeder:
                     cabin = Cabin(
                         type_cabin=cabin_type,
                         num_places=cabin_places[cabin_type],
-                        ship_id=ship.id
+                        ship_id=ship.id,
+                        price=random.random() * 100 
                     )
                     self.session.add(cabin)
                     self.cabins.append(cabin)
@@ -511,7 +512,8 @@ class CruiseSeeder:
                     selected_cabin = random.choice(suitable_cabins)
                     cab_res = CabRes(
                         cabin_id=selected_cabin.id,
-                        reservation_id=reservation.id
+                        reservation_id=reservation.id,
+                        price=random.random() * 100 
                     )
                     self.session.add(cab_res)
         

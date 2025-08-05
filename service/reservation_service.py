@@ -1,8 +1,7 @@
 from typing import List
-from repository.customer_repository import CustomerRepository
 
+from sqlalchemy import UUID
 from schema.all_schemas import ReservationSummarySchema
-from models.customer import Customer
 from models.cab_res import CabRes
 from models.cabins import Cabin
 from models.reservation import Reservation
@@ -30,7 +29,8 @@ class ReservationService(BaseService):
             for cabin in selected_cabins:
                 association = CabRes(
                     cabin_id = cabin.id,
-                    reservation_id = reservation.id
+                    reservation_id = reservation.id,
+                    price = cabin.price
                 )
                 session.add(association)
                 
@@ -66,3 +66,7 @@ class ReservationService(BaseService):
             ))
 
         return result
+
+    def cancel_reservation(self, reservation_id: UUID):
+        with db_manager.get_session() as session:
+            return self.reservation_repository.cancel_reservation(session, reservation_id)       

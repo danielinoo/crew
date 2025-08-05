@@ -1,8 +1,9 @@
-from datetime import date, datetime, timezone
+from datetime import date, datetime
+import decimal
 from typing import Any, List, Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr
 
 from schema.base_schema import ModelBaseInfo, SearchOptions
 
@@ -130,18 +131,11 @@ class ReservationSchema(ModelBaseInfo):
 class ReservationOut(ReservationSchema):
     cabin_associations : List[Any]
 
-
-
-
-
-
-
 #PROVA PER EVITARE LOOP
 class CustomerOut (ModelBaseInfo):
     reservation : List[BaseReservationSchema] = []
 
 #BASE SCHEMAS    
-
         
 class PlaceBaseSchema(BaseModel):
 
@@ -150,11 +144,12 @@ class PlaceBaseSchema(BaseModel):
         orm_mode = True
 
 class PlaceDB(ModelBaseInfo):
-        name_place: str
-        destination_id: UUID
+    name_place: str
+    destination_id: UUID
 
 
 class BaseCruiseSchema(ModelBaseInfo):
+
     name_cruise: str
     date_start: datetime
     date_end: datetime
@@ -228,6 +223,16 @@ class AllDestinationInfo(BaseDestinationSchema):
 
     class Config:
         orm_mode = True
+
+class AllReservationInfo(BaseModel):
+
+    id: UUID
+    cruise: BaseCruiseSchema
+    price: decimal.Decimal
+    status: str
+    
+    class Config:
+        orm_mode = True    
 
 #CREATION SCHEMAS
 

@@ -1,15 +1,16 @@
-from sqlalchemy import ForeignKey, Integer
+from datetime import datetime
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer
 from typing import List
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from models.base_model import BaseModel
-# from models.cruise import Cruise
-# from models.customer import Customer
 
 class Reservation(BaseModel):
     __tablename__ = "reservations"
 
     num_places: Mapped[int] = mapped_column(Integer, nullable=False)
+    cancelled: Mapped[bool] = mapped_column(Boolean, nullable=True)
+    cancelled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=None)
     
     #relazione many-to-one con 1 customer
     customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"), nullable=False)

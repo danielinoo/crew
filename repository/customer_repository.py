@@ -1,13 +1,9 @@
-
-from typing import List, Optional
-
 from sqlalchemy.orm import Session
 
 from models.customer import Customer
 from models.reservation import Reservation
 from models.cruise import Cruise
 from repository.base_repository  import BaseRepository
-
 
 class CustomerRepository(BaseRepository[Customer]):
 

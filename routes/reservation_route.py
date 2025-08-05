@@ -38,8 +38,7 @@ def get_reservation(session : session_user,reservation_id: UUID):
 
 @router.delete("/{reservation_id}")
 def delete_reservation(session : session_user,reservation_id: UUID):
-    delRes = service.deactivate(reservation_id)
-    return delRes
+    return service.cancel_reservation(reservation_id)
 
 @router.post("/")
 def create_reservation(reservation: BaseReservationSchema, type_cabins: str):

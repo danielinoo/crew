@@ -1,19 +1,13 @@
-from typing import Annotated
+from typing import Annotated, List
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, Request
-from dependency_injector.wiring import inject, Provide
+from fastapi import APIRouter, Depends, HTTPException
 from models.customer import Customer
-from utility.security import get_password_hash
 from service.user_service import UserService
-from utility.container import Container
 from utility.dependencies import session_user, is_user_authorized
-from schema.all_schemas import NewCustomerSchema,CustomerDB, TotalCustomerSchema ,UserSchema, BaseUser
-
+from schema.all_schemas import AllReservationInfo, NewCustomerSchema,CustomerDB, TotalCustomerSchema ,UserSchema, BaseUser
 
 from service.customer_service import CustomerService
 from models.user import User
-
-
 
 router = APIRouter(prefix="/customers", tags=["customers"],
 )
@@ -22,15 +16,14 @@ service_user = UserService()
 service_customer = CustomerService()
 
 
-@router.get("/reservations")
+@router.get("/reservations", response_model=List[AllReservationInfo])
 def get_logged_customer_reservation(session: session_user):
-     print(f"SESSION USER ID: {session.id}")
-     id = session.id
-     return service_customer.query_lite_res(id)
+    customer_id = session.id
+    return service_customer.get_reservations_list(customer_id)
 
 @router.get("/{id}/reservations")
 def get_reservations(session : session_user ,id: UUID):
-     return service_customer.query_lite_res(id)
+    return service_customer.query_lite_res(id)
 
 @router.get("/")
 def get_customer_list(session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
@@ -68,10 +61,10 @@ def get_ship(custumer_id: UUID, session : session_user ,authorization: Annotated
 
 @router.post("/{user_id}")
 def create_customer(user_id: UUID, customer: NewCustomerSchema):
-            #controllo che esiste l utente
+    #controllo che esiste l utente
     verify_user: User = service_user.get_by_id(user_id)
     if verify_user is None:
-            raise ValueError("User not found")
+        raise ValueError("User not found")
     return service_customer.create(user_id,customer)
 
 
@@ -100,5 +93,5 @@ def update_customer(id_customer: UUID, session : session_user, NewCustomer : New
 
 
 @router.delete("/{customer_id}")
-def delete_cruise(customer_id: UUID):
+def delete_customer(customer_id: UUID):
     return service_user.deactivate(customer_id)

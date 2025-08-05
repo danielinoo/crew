@@ -41,5 +41,5 @@ def update_user(id_user: str, session : session_user, user : BaseUser):
 
 
 @router.delete("/{user_id}")
-def delete_cruise(user_id: UUID):
+def delete_user(user_id: UUID):
     return service.deactivate(user_id)

@@ -101,6 +101,7 @@ create table if not exists cabins (
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
     is_enabled boolean NOT NULL DEFAULT true,
+    price decimal NOT NULL,
 
     FOREIGN KEY (ship_id) REFERENCES ships(id)   
         ON DELETE CASCADE  
@@ -119,6 +120,8 @@ create table if not exists reservations (
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
     is_enabled boolean NOT NULL DEFAULT true,
+    cancelled boolean DEFAULT false,
+    cancelled_at TIMESTAMP DEFAULT NULL,
 
     FOREIGN KEY (customer_id) REFERENCES customers(id)  
         
@@ -139,9 +142,7 @@ create table if not exists cab_res(
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     cabin_id UUID NOT NULL,
     reservation_id UUID NOT NULL,
-    is_enabled boolean NOT NULL DEFAULT true,
-    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    price decimal NOT NULL,
 
     FOREIGN KEY (cabin_id) REFERENCES cabins(id)  
         ON DELETE CASCADE      

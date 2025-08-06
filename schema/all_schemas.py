@@ -265,7 +265,9 @@ class PlaceCreationSchema(PlaceBaseSchema):
 #UPDATE SCHEMAS
 
 class CruiseUpdateSchema(CruiseCreationSchema):
+    
 
+    id : Optional[UUID] = None
     name_cruise : Optional[str] = None
     date_start: Optional[datetime] = None
     date_end: Optional[datetime] = None

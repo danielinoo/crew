@@ -3,7 +3,7 @@ import decimal
 from typing import Any, List, Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 
 from schema.base_schema import ModelBaseInfo, SearchOptions
 
@@ -276,14 +276,31 @@ class PlaceCreationSchema(PlaceBaseSchema):
 
 #UPDATE SCHEMAS
 
-class CruiseUpdateSchema(CruiseCreationSchema):
-
+class CruiseUpdateSchema(BaseModel):
+    id: Optional[UUID] = None
+    created_at: datetime = Field(default_factory=datetime.now)
+    updated_at: datetime = Field(default_factory=datetime.now)
+    
     name_cruise : Optional[str] = None
     date_start: Optional[datetime] = None
     date_end: Optional[datetime] = None
     type_cruise: Optional[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]] = None
     ship_id: Optional[UUID] = None
     itinerary_id: Optional[UUID] = None
+
+class CruiseUpdateResponse(BaseModel):
+    id: UUID
+    created_at: datetime = Field(default_factory=datetime.now)
+    updated_at: datetime = Field(default_factory=datetime.now)
+    
+    name_cruise : str
+    date_start:datetime
+    date_end:  datetime
+    type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
+    ship_id:  UUID
+    itinerary_id: UUID
+
+
 
 class ShipUpdateSchema(BaseShipSchema):
     name_ship: Optional[str] = None
@@ -317,9 +334,28 @@ class ReservationSummarySchema(BaseModel):
 
 class CountUser(BaseModel):
     count: int
-    admin : int
-    marketing : int
-    customer : int
+    count_active: int
+    count_inactive: int
+    admin_total: int
+    admin_active: int
+    admin_inactive: int
+    marketing_total: int
+    marketing_active: int
+    marketing_inactive: int
+    customer_total: int
+    customer_active: int
+    customer_inactive: int
+
+class CruiseSummary(BaseModel):
+    cruise_name: str
+    ship_name: str
+    itinerary_name: str
+    continent : str
+
+class ItineraryReservations(BaseModel):
+    itinerary_name: str
+    count_reservations : int
+
 
 
 class ReservationDetailsSchema(AllReservationInfo):

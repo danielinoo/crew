@@ -1,4 +1,8 @@
 from sqlalchemy.orm import Session, joinedload, selectinload
+from models.destination import Destination
+from models.iti_des import ItiDes
+from models.itinerary import Itinerary
+from models.ship import Ship
 from models.cruise import Cruise
 from models.dep_arr import DepArr
 from repository.base_repository import T, BaseRepository
@@ -17,3 +21,21 @@ class CruiseRepository(BaseRepository[Cruise]):
             joinedload(self.model.reservations),
             selectinload(self.model.destination_associations).joinedload(DepArr.destination)
         ).filter(self.model.id == cruise_id).first()
+    
+
+    def cruise_summary(self, session: Session):
+        return (
+            session.query(
+                Cruise.name_cruise.label("cruise_name"),
+                Itinerary.name_itinerary.label("itinerary_name"),
+                Destination.continent.label("continent"),
+                Ship.name_ship.label("ship_name")
+            )
+            .join(Itinerary, Cruise.itinerary_id == Itinerary.id)
+            .join(ItiDes, ItiDes.itinerary_id == Itinerary.id)
+            .join(Destination, Destination.id == ItiDes.destination_id)
+            .join(Ship, Ship.id == Cruise.ship_id)
+            .filter(Cruise.is_enabled == True)
+                        #.distinct()se più destinazioni hanno lo stesso continente
+            .all()
+        )

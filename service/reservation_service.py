@@ -15,6 +15,7 @@ from database.database_manager import db_manager
 from sqlalchemy.orm import joinedload
 
 user_ser = AuthService()
+reservation_repo = ReservationRepository()
 
 class ReservationService(BaseService):
     def __init__(self):
@@ -46,32 +47,20 @@ class ReservationService(BaseService):
     
     def get_reservation_summary(self):
         with db_manager.get_session() as session:
-          reservations = session.query(Reservation).options(
-            joinedload(Reservation.customer),
-            joinedload(Reservation.cruise),
-            joinedload(Reservation.cabin_associations).joinedload(CabRes.cabin)
-        ).all()
-          
-        result = []
-        for res in reservations:
-            customer = res.customer
-            cruise_name = res.cruise.name_cruise or "N/D"
+            reservations: List[Reservation]= reservation_repo.get_reservation_summary(session)
+            result = []
+            for res in reservations:
+                reservation_id, cabin_places, cruise_name, customer_email = res
 
-            user = user_ser.get_by_id(customer.id)
-            if res.cabin_associations and res.cabin_associations[0].cabin:
-                cabin_places = res.cabin_associations[0].cabin.num_places
-
-            customer_email = user.email if user else "N/D"
+                result.append(ReservationSummarySchema(
+                    reservation_id=reservation_id,
+                    customer_email=customer_email,
+                    num_place=cabin_places,
+                    cruise_name=cruise_name
+                ))
 
 
-            result.append(ReservationSummarySchema(
-                reservation_id=res.id,
-                customer_email=customer_email,
-                num_place=cabin_places,
-                cruise_name=cruise_name
-            ))
-
-        return result
+            return result   
 
     def cancel_reservation(self, reservation_id: UUID):
         with db_manager.get_session() as session:
@@ -85,11 +74,8 @@ class ReservationService(BaseService):
                 status = "Cancelled"
             else:
                 status = "Active"
-            print(f"\n\n\n\n TOTAL PRICE: {total_price} \n\n\n")
         return ReservationDetailsSchema.model_validate({
-
             "id": str(reservation_data.id),
-    
             "cruise": {
                 "id": reservation_data.cruise.id,
                 "name_cruise": reservation_data.cruise.name_cruise,
@@ -97,24 +83,19 @@ class ReservationService(BaseService):
                 "date_end": reservation_data.cruise.date_end,
                 "type_cruise": reservation_data.cruise.type_cruise,
             },
-
             "price": total_price,
             "status": status,
-            
             "ship": {
                 "id": reservation_data.cruise.ship.id,
                 "name_ship": reservation_data.cruise.ship.name_ship,
                 "gradoconf": reservation_data.cruise.ship.gradoconf,
             },
-
-            "itinerary_name": reservation_data.cruise.itinerary.name_itinerary,
-            
+            "itinerary_name": reservation_data.cruise.itinerary.name_itinerary, 
             "cabins": [
                 {
                     "id": str(cabin.id),
                     "type_cabin": cabin.type_cabin
                 }
                 for cabin in reservation_data.cabins
-            ]
-           
+            ] 
         })

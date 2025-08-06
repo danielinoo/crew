@@ -1,3 +1,4 @@
+from schema.all_schemas import CruiseSummary
 from models.dep_arr import DepArr
 from repository.cruise_repository import CruiseRepository
 from repository.destination_repository import DestinationRepository
@@ -38,3 +39,20 @@ class CruiseService(BaseService):
             session.commit() 
             session.refresh(cruise)
             return cruise
+        
+
+    def get_cruise_summary(self):
+        with db_manager.get_session() as session:
+            cruiseSum = self.cruise_repository.cruise_summary(session)
+            results = []
+
+            for row in cruiseSum:
+                summary = CruiseSummary(
+                    cruise_name=row.cruise_name,
+                    itinerary_name=row.itinerary_name,
+                    continent=row.continent,
+                    ship_name=row.ship_name
+                )
+                results.append(summary)
+
+            return results

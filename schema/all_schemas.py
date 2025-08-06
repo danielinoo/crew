@@ -314,8 +314,27 @@ class ReservationSummarySchema(BaseModel):
 
 class CountUser(BaseModel):
     count: int
-    admin : int
-    marketing : int
-    customer : int
+    count_active: int
+    count_inactive: int
+    admin_total: int
+    admin_active: int
+    admin_inactive: int
+    marketing_total: int
+    marketing_active: int
+    marketing_inactive: int
+    customer_total: int
+    customer_active: int
+    customer_inactive: int
+
+class CruiseSummary(BaseModel):
+    cruise_name: str
+    ship_name: str
+    itinerary_name: str
+    continent : str
+
+class ItineraryReservations(BaseModel):
+    itinerary_name: str
+    count_reservations : int
+
 
 

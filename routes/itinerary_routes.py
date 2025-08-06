@@ -19,6 +19,10 @@ itinerary_service = ItineraryService()
 def get_itinerary_list():
     return itinerary_service.get_list()
 
+@router.get("/reservations") 
+def get_reservations():
+    return itinerary_service.get_itinerary_reservation()
+
 @router.get("/{itinerary_id}", response_model=AllItineraryInfo)
 def get_itinerary(itinerary_id: UUID):
     itinerary = itinerary_service.get_by_id(itinerary_id)

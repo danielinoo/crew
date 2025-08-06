@@ -1,8 +1,12 @@
 from datetime import datetime
-from sqlalchemy.orm import Session
+import sqlalchemy
+from sqlalchemy.orm import Session, selectinload, load_only
 from models.cab_res import CabRes
+from models.cabins import Cabin
 from models.cruise import Cruise
+from models.itinerary import Itinerary
 from models.reservation import Reservation
+from models.ship import Ship
 from repository.base_repository import BaseRepository
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -34,3 +38,27 @@ class ReservationRepository(BaseRepository[Reservation]):
         except SQLAlchemyError as e:
             session.rollback()
             raise e
+        
+    def get_total_price(self, session: Session, reservation_id):
+        return session.execute(sqlalchemy.select(sqlalchemy.func.sum(CabRes.price)).where(CabRes.reservation_id == reservation_id)).scalar()
+    
+    def get_reservation_details(self, session: Session, reservation_id):
+        reservation = (
+            session.query(Reservation)
+            .options(
+                selectinload(Reservation.cruise)
+                    .selectinload(Cruise.ship)
+                    .load_only(Ship.id, Ship.name_ship, Ship.gradoconf),
+                selectinload(Reservation.cruise)
+                    .selectinload(Cruise.itinerary)
+                    .load_only(Itinerary.name_itinerary),
+                selectinload(Reservation.cabins)
+                    .load_only(Cabin.id, Cabin.type_cabin),
+                load_only(Reservation.id)
+            )
+            .filter(Reservation.id == reservation_id)
+            .first()
+        )
+        if not reservation:
+            raise ValueError("Reservation not found.")
+        return reservation

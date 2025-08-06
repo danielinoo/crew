@@ -2,7 +2,7 @@ from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
-from schema.all_schemas import UserSchema, ReservationSchema
+from schema.all_schemas import ReservationDetailsSchema, UserSchema, ReservationSchema
 from utility.dependencies import session_user,is_user_authorized
 
 from .cruise_routes import cruise_service
@@ -28,9 +28,9 @@ def get_reservation_summary(session : session_user ,authorization: Annotated[Use
             
 
 
-@router.get("/{reservation_id}", response_model=ReservationSchema)
+@router.get("/{reservation_id}", response_model=ReservationDetailsSchema)
 def get_reservation(session : session_user,reservation_id: UUID):
-    res = service.get_by_id(reservation_id)
+    res = service.get_reservation_details(reservation_id)
     if not res:
         raise HTTPException(status_code=404, detail="Reservation not found")
     return res

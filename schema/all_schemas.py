@@ -170,9 +170,16 @@ class BaseItinerarySchema(ModelBaseInfo):
         orm_mode = True
 
 class BaseDestinationSchema(ModelBaseInfo):
+
     name_destination: str
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
+    class Config:
+            orm_mode = True
+
+class BaseCabinSchema(ModelBaseInfo):
+
+    type_cabin: Literal['singola', 'doppia', 'famigliare']
     class Config:
             orm_mode = True
 
@@ -280,7 +287,7 @@ class CruiseUpdateSchema(CruiseCreationSchema):
 
 class ShipUpdateSchema(BaseShipSchema):
     name_ship: Optional[str] = None
-    gradoConf: Optional[Literal['1','2','3','4','5']]
+    gradoconf: Optional[Literal['1','2','3','4','5']]
 
 class ItineraryUpdateSchema(BaseItinerarySchema):
     
@@ -315,3 +322,11 @@ class CountUser(BaseModel):
     customer : int
 
 
+class ReservationDetailsSchema(AllReservationInfo):
+
+    ship: BaseShipSchema
+    itinerary_name: str
+    cabins: List[BaseCabinSchema]
+
+    class Config:
+        orm_mode = True

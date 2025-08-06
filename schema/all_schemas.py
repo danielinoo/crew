@@ -3,7 +3,7 @@ import decimal
 from typing import Any, List, Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 
 from schema.base_schema import ModelBaseInfo, SearchOptions
 
@@ -269,14 +269,18 @@ class PlaceCreationSchema(PlaceBaseSchema):
 
 #UPDATE SCHEMAS
 
-class CruiseUpdateSchema(CruiseCreationSchema):
-
+class CruiseUpdateSchema(BaseModel):
+    id: Optional[UUID] = None
+    created_at: datetime = Field(default_factory=datetime.now)
+    updated_at: datetime = Field(default_factory=datetime.now)
+    
     name_cruise : Optional[str] = None
     date_start: Optional[datetime] = None
     date_end: Optional[datetime] = None
     type_cruise: Optional[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]] = None
     ship_id: Optional[UUID] = None
     itinerary_id: Optional[UUID] = None
+
 
 class ShipUpdateSchema(BaseShipSchema):
     name_ship: Optional[str] = None

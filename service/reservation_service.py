@@ -12,7 +12,6 @@ from repository.reservation_repository import ReservationRepository
 from service.base_service import BaseService
 from service.auth_service import AuthService
 from database.database_manager import db_manager
-from sqlalchemy.orm import joinedload
 
 user_ser = AuthService()
 reservation_repo = ReservationRepository()

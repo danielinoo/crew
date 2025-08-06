@@ -2,7 +2,7 @@ from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
 from utility.dependencies import is_user_authorized, session_user
-from schema.all_schemas import BaseCruiseSchema, CruiseCreationSchema, AllCruiseInfo, CruiseUpdateSchema, DepArrSchema, UserSchema
+from schema.all_schemas import BaseCruiseSchema, CruiseCreationSchema, AllCruiseInfo, CruiseUpdateResponse, CruiseUpdateSchema, DepArrSchema, UserSchema
 from service.cruise_service import CruiseService
 from utility.exceptions import NotFoundError
 
@@ -41,7 +41,7 @@ def create_cruise(cruise: CruiseCreationSchema, session: session_user, authoriza
 
 #aggiorna un crociera (qualsiasi attr.)
 #middleware autorizzazione
-@router.put("/{cruise_id}", response_model=AllCruiseInfo) 
+@router.put("/{cruise_id}", response_model=CruiseUpdateResponse) 
 def update_cruise(data: CruiseUpdateSchema, cruise_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cruise = cruise_service.get_by_id(cruise_id)
     print(f"\n\n\n\n\n\n\n\n CRUISEUPDATESCHEMA: {data} \n\n\n\n\n\n\n")

@@ -281,6 +281,19 @@ class CruiseUpdateSchema(BaseModel):
     ship_id: Optional[UUID] = None
     itinerary_id: Optional[UUID] = None
 
+class CruiseUpdateResponse(BaseModel):
+    id: UUID
+    created_at: datetime = Field(default_factory=datetime.now)
+    updated_at: datetime = Field(default_factory=datetime.now)
+    
+    name_cruise : str
+    date_start:datetime
+    date_end:  datetime
+    type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
+    ship_id:  UUID
+    itinerary_id: UUID
+
+
 
 class ShipUpdateSchema(BaseShipSchema):
     name_ship: Optional[str] = None

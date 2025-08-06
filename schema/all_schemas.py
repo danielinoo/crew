@@ -238,12 +238,12 @@ class AllReservationInfo(BaseModel):
 
 class CruiseCreationSchema(BaseCruiseSchema):
     
-    ship_id: UUID 
-    itinerary_id: UUID 
-    
-    class Config:
-        orm_mode = True
-
+    ship_id: UUID
+    itinerary_id: UUID
+    name_cruise: str
+    date_start: datetime
+    date_end:  datetime
+    type_cruise:Literal['Per famiglia e bambini', 'Luna di miele tradizionale', 'Per famiglia', 'Luna di miele alternativa']     
 class ShipCreationSchema(BaseShipSchema):
 
     class Config:
@@ -281,7 +281,7 @@ class CruiseUpdateSchema(BaseModel):
     ship_id: Optional[UUID] = None
     itinerary_id: Optional[UUID] = None
 
-class CruiseUpdateResponse(BaseModel):
+class CruiseResponse(BaseModel):
     id: UUID
     created_at: datetime = Field(default_factory=datetime.now)
     updated_at: datetime = Field(default_factory=datetime.now)

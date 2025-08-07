@@ -9,7 +9,7 @@ from routes.place_route import router as place_router
 from routes.ship_routes import router as ship_router
 from routes.itinerary_routes import router as itinerary_router
 from routes.destination_routes import router as destination_router
-
+from routes.file_route import router as file_router
 #contenitore principale di router
 
 main_routers = APIRouter(prefix="/api/v0")
@@ -22,7 +22,8 @@ router_list = [auth_router,
                place_router,
                ship_router,
                itinerary_router,
-               destination_router]
+               destination_router,
+               file_router]
 
 
 

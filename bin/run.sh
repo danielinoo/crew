@@ -19,7 +19,7 @@ cd /home/crociere/crew
 # export ENVIRONMENT=local
 echo "environment : $ENVIRONMENT"
 
-if [[ "$ENVIRONMENT" == "local" ]]; then
+if [[ "$ENVIRONMENT" == "" ]]; then
     RELOAD="--reload" 
 else
     RELOAD=""

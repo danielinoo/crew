@@ -1,3 +1,4 @@
+from uuid import UUID
 from schema.all_schemas import CruiseSummary
 from models.dep_arr import DepArr
 from repository.cruise_repository import CruiseRepository
@@ -56,3 +57,7 @@ class CruiseService(BaseService):
                 results.append(summary)
 
             return results
+
+    def add_img(self, cruise_id: UUID, file_name):
+        with db_manager.get_session() as session:
+            return self.cruise_repository.add_img(session, cruise_id, file_name)

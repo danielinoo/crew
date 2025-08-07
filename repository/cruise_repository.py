@@ -39,3 +39,11 @@ class CruiseRepository(BaseRepository[Cruise]):
                         #.distinct()se più destinazioni hanno lo stesso continente
             .all()
         )
+    
+    def add_img(self, session: Session, cruise_id, filename):
+        cruise = self.get_by_id(session, cruise_id)
+        if cruise:
+            setattr(cruise, "img_url", filename)
+            session.commit()
+            session.refresh(cruise)
+            return cruise

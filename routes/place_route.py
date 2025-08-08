@@ -17,7 +17,7 @@ des_service = DestinationService()
 
 
 @router.get("/")
-def list_cabins():
+def list_place():
     return place_service.get_list()
 
 @router.get("/{place_id}",response_model=PlaceDB)

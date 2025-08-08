@@ -7,6 +7,7 @@ from utility.dependencies import is_user_authorized
 
 from schema.all_schemas import NewCabinSchema, CabinDB, UserSchema
 from service.cabin_service import CabinService
+from utility.exceptions import DuplicatedError
 
 router = APIRouter(prefix="/cabin",tags=["cabin"],
 )
@@ -18,7 +19,6 @@ cabin_service = CabinService()
 def list_cabins():
     return cabin_service.get_list()
 
-
 @router.get("/{cabin_id}",response_model=CabinDB)
 def get_cabin(cabin_id: UUID):
     cabin = cabin_service.get_by_id(cabin_id)
@@ -26,11 +26,10 @@ def get_cabin(cabin_id: UUID):
         raise HTTPException(status_code=404, detail="Cabin not found")
     return cabin
 
-
 @router.post("/")
 def create_cabin(cabin_data: NewCabinSchema):
-    # newCabinDB : CabinDB = CabinDB(**cabin_data.model_dump())
-    # print(f"\n\n\n\n\n New cambin : {newCabinDB.model_dump()}")
+    if cabin_service.check_unique_constr(cabin_data.ship_id, cabin_data.num):
+        raise DuplicatedError("Cabin already exists")
     return cabin_service.add(cabin_data)
 
 @router.delete("/{cabin_id}")
@@ -40,8 +39,6 @@ def delete_cabin(cabin_id: UUID , authorization: Annotated[UserSchema | None, De
     if deleted_cabin == None:
         raise HTTPException(status_code=404, detail="Cabin not found")
     return deleted_cabin
-
-
 
 @router.put("/{cabin_id}")
 def update_cabin(cabin_id: UUID, cabin_data: NewCabinSchema, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):

@@ -31,7 +31,7 @@ def get_customer_list(session : session_user ,authorization: Annotated[UserSchem
 
 # controllo da finio
 @router.get("/{customer_id}")
-def get_ship(custumer_id: UUID, session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+def get_customer(custumer_id: UUID, session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     user : User = service_user.get_by_id(custumer_id)
     customer : Customer  = service_customer.get_by_id(custumer_id)
 

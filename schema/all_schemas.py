@@ -103,16 +103,20 @@ class CustomerDB( ModelBaseInfo):
     
 #per input
 class NewCabinSchema(BaseModel):
+    num: str
     ship_id : UUID
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     num_places: int
+    price: float
 
 
 #collegamento al db
 class CabinDB(ModelBaseInfo):
+    num: str
     ship_id : UUID
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     num_places: int
+    price: float
 
 
 #questo collegato per input
@@ -154,6 +158,8 @@ class BaseCruiseSchema(ModelBaseInfo):
     date_start: datetime
     date_end: datetime
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
+    img_url: str
+
     class Config:
         orm_mode = True
 
@@ -320,7 +326,7 @@ class DestinationUpdateSchema(BaseDestinationSchema):
 
 
 
-class AddDestToItinerary[BaseItinerarySchema]:
+class AddDestToItinerary(BaseItinerarySchema):
 
     destination_id: UUID
 

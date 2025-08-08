@@ -75,6 +75,7 @@ class ReservationService(BaseService):
                 "date_start": reservation_data.cruise.date_start,
                 "date_end": reservation_data.cruise.date_end,
                 "type_cruise": reservation_data.cruise.type_cruise,
+                "img_url": reservation_data.cruise.img_url,
             },
             "price": total_price,
             "status": status,

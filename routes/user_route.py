@@ -12,7 +12,7 @@ router = APIRouter(prefix="/users", tags=["users"],
 service = UserService()
 
 @router.get("/count")
-def countUsers():
+def count_users():
     return service.count_user()
 
 

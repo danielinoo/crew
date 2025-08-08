@@ -18,6 +18,7 @@ This script seeds the database with sample data for all entities:
 """
 
 import os
+import string
 import sys
 from datetime import datetime, date, timedelta
 from uuid import uuid4
@@ -406,7 +407,8 @@ class CruiseSeeder:
                         type_cabin=cabin_type,
                         num_places=cabin_places[cabin_type],
                         ship_id=ship.id,
-                        price=random.random() * 100 
+                        price=random.random() * 100,
+                        num = ''.join(random.choices(string.ascii_uppercase + string.digits, k=5))
                     )
                     self.session.add(cabin)
                     self.cabins.append(cabin)

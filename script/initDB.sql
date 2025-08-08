@@ -96,6 +96,7 @@ create table if not exists  customers(
 create table if not exists cabins (
 
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    num VARCHAR(5) NOT NULL,
     type_cabin tipoCab,
     ship_id UUID NOT NULL,
     num_places INT  NOT NULL,
@@ -107,7 +108,9 @@ create table if not exists cabins (
     FOREIGN KEY (ship_id) REFERENCES ships(id)   
         ON DELETE CASCADE  
         ON UPDATE CASCADE
-        DEFERRABLE 
+        DEFERRABLE,
+
+    UNIQUE (ship_id, num) 
 
 );
 

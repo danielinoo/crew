@@ -5,7 +5,7 @@ from models.itinerary import Itinerary
 from models.ship import Ship
 from models.cruise import Cruise
 from models.dep_arr import DepArr
-from repository.base_repository import T, BaseRepository
+from repository.base_repository import BaseRepository
 
 class CruiseRepository(BaseRepository[Cruise]):
     def __init__(self):

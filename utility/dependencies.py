@@ -5,7 +5,6 @@ from datetime import datetime,timezone
 
 from database.database_manager import SECRET_KEY
 
-
 from utility.exceptions import AuthError, Forbidden
 from utility.security import ALGORITHM
 from schema.auth_schema import UserSchema

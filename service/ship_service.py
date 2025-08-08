@@ -1,4 +1,3 @@
-from models.cabins import Cabin
 from repository.ship_repository import ShipRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager

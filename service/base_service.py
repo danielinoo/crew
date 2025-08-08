@@ -1,4 +1,4 @@
-from typing import Any, List, Optional, Protocol
+from typing import Any, Protocol
 from pydantic import BaseModel
 from sqlalchemy import UUID
 from sqlalchemy.orm import Session

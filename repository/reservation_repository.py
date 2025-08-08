@@ -10,7 +10,6 @@ from  models.user import User
 from models.reservation import Reservation
 from models.ship import Ship
 from repository.base_repository import BaseRepository
-from database.database_manager import db_manager
 from sqlalchemy.exc import SQLAlchemyError
 
 

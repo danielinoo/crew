@@ -1,7 +1,7 @@
 import os
 import shutil
 from uuid import UUID
-from fastapi import APIRouter, HTTPException, Path, UploadFile
+from fastapi import APIRouter, HTTPException, UploadFile
 from service.cruise_service import CruiseService
 
 class DocumentValidator:

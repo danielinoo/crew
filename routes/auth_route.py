@@ -1,11 +1,7 @@
-from dependency_injector.wiring import Provide  #Provide: serve per indicare quale dipendenza (es. un service) dev'essere iniettata automaticamente
-from fastapi import APIRouter, Depends, Response, Request
+from fastapi import APIRouter, Response, Request
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
-
-from utility.middleware import inject
+from fastapi.responses import JSONResponse
 from utility.dependencies import session_user
-from utility.container import Container
 from schema.auth_schema import SignIn, SignInResponse, SignUp
 from schema.all_schemas  import UserSchema
 from service.auth_service import AuthService

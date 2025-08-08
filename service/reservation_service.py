@@ -1,9 +1,6 @@
 from typing import List
 
 from sqlalchemy import UUID
-from repository.cruise_repository import CruiseRepository
-from repository.itinerary_repository import ItineraryRepository
-from repository.ship_repository import ShipRepository
 from schema.all_schemas import ReservationDetailsSchema, ReservationSummarySchema
 from models.cab_res import CabRes
 from models.cabins import Cabin
@@ -19,9 +16,6 @@ reservation_repo = ReservationRepository()
 class ReservationService(BaseService):
     def __init__(self):
         self.reservation_repository = ReservationRepository()
-        self.cruise_repository = CruiseRepository()
-        self.ship_repository = ShipRepository()
-        self.itinerary_repository = ItineraryRepository()
         super().__init__(self.reservation_repository)
 
     def create_cab_res(self, reservation_id, available_cabins: List[Cabin]):

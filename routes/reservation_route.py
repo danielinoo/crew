@@ -2,12 +2,11 @@ from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
-from schema.all_schemas import ReservationDetailsSchema, UserSchema, ReservationSchema
+from schema.all_schemas import ReservationDetailsSchema, UserSchema
 from utility.dependencies import session_user,is_user_authorized
 
 from .cruise_routes import cruise_service
 from .ship_routes import ship_service
-
 
 from schema.all_schemas import BaseReservationSchema
 from service.reservation_service import ReservationService

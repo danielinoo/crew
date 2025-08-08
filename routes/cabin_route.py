@@ -1,11 +1,9 @@
 from typing import Annotated
 from uuid import UUID
-from dependency_injector.wiring import Provide  #Provide: serve per indicare quale dipendenza (es. un service) dev'essere iniettata automaticamente
-from fastapi import APIRouter, Depends, HTTPException, Response, Request #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
+from fastapi import APIRouter, Depends, HTTPException #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
 
-from utility.dependencies import session_user, is_user_authorized
-from utility.container import Container
+from utility.dependencies import is_user_authorized
 
 from schema.all_schemas import NewCabinSchema, CabinDB, UserSchema
 from service.cabin_service import CabinService
@@ -19,7 +17,6 @@ cabin_service = CabinService()
 @router.get("/")
 def list_cabins():
     return cabin_service.get_list()
-
 
 
 @router.get("/{cabin_id}",response_model=CabinDB)

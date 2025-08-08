@@ -1,12 +1,9 @@
 from typing import Annotated
 from uuid import UUID
-from dependency_injector.wiring import Provide  #Provide: serve per indicare quale dipendenza (es. un service) dev'essere iniettata automaticamente
-from fastapi import APIRouter, Depends, HTTPException, Response, Request #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
-
+from fastapi import APIRouter, Depends, HTTPException #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
 from schema.all_schemas import PlaceCreationSchema, PlaceDB, UserSchema,PlaceBaseSchema,DestinationCreationSchema
-from utility.dependencies import is_user_authorized, session_user
-from utility.container import Container
+from utility.dependencies import is_user_authorized
 from schema.all_schemas import PlaceBaseSchema
 from service.place_service import PlaceService
 from service.destination_service import DestinationService

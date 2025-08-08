@@ -1,7 +1,6 @@
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel,field_validator,EmailStr
-from uuid import UUID
 
 from .all_schemas import UserSchema
 

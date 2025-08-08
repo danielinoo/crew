@@ -184,7 +184,7 @@ class BaseDestinationSchema(ModelBaseInfo):
             orm_mode = True
 
 class BaseCabinSchema(ModelBaseInfo):
-
+    num: str
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     class Config:
             orm_mode = True

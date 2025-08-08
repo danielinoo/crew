@@ -69,7 +69,6 @@ class CustomerService(BaseService):
                 break
           if not found:
             distinct_reservations.append([elem[0], elem[1], elem[2], status])
-        print(distinct_reservations)
         return [AllReservationInfo.model_validate({'id': res_id, 'cruise': cruise,  'price': price, 'status': status}, from_attributes=True) for res_id, cruise, price, status in distinct_reservations]
       except Exception as e:
         raise ValueError(f"{e}")    

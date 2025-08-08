@@ -88,6 +88,7 @@ class ReservationService(BaseService):
             "cabins": [
                 {
                     "id": str(cabin.id),
+                    "num": cabin.num,
                     "type_cabin": cabin.type_cabin
                 }
                 for cabin in reservation_data.cabins

@@ -56,7 +56,7 @@ class ReservationRepository(BaseRepository[Reservation]):
                     .selectinload(Cruise.itinerary)
                     .load_only(Itinerary.name_itinerary),
                 selectinload(Reservation.cabins)
-                    .load_only(Cabin.id, Cabin.type_cabin),
+                    .load_only(Cabin.id, Cabin.num, Cabin.type_cabin),
                 load_only(Reservation.id)
             )
             .filter(Reservation.id == reservation_id)

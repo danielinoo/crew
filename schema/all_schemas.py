@@ -158,7 +158,7 @@ class BaseCruiseSchema(ModelBaseInfo):
     date_start: datetime
     date_end: datetime
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
-    img_url: str
+    img_url: Optional[str]
 
     class Config:
         orm_mode = True

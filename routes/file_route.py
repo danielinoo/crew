@@ -35,7 +35,7 @@ async def upload_cruise(file: UploadFile, cruise_id: UUID):
             for file_in_folder in os.listdir(cruise_storage_path):
                 os.remove(os.path.join(cruise_storage_path, file_in_folder))
         os.makedirs(cruise_storage_path, exist_ok=True)
-        file_path = os.path.join(f"/cruises/{cruise_id}", file.filename)
+        file_path = os.path.join(f"cruises/{cruise_id}", file.filename)
         with open(f"{cruise_storage_path}/{file.filename}", "wb") as dest:
             shutil.copyfileobj(file.file, dest)
             cruise_service.add_img(cruise_id, file_path)

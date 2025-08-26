@@ -25,9 +25,7 @@ class ReservationRepository(BaseRepository[Reservation]):
         ).filter(
             self.model.customer_id == customer_id
         ).all()
-        print(f"CUSTOMER RESERVATION QUERY: {records}")
-        return records
-    
+        return records    
 
     def cancel_reservation(self, session: Session, reservation_id):
         try:

@@ -1,5 +1,6 @@
 from uuid import UUID
-from schema.all_schemas import CruiseSummary
+from repository.ship_repository import ShipRepository
+from schema.all_schemas import CruiseListData, CruiseSummary
 from models.dep_arr import DepArr
 from repository.cruise_repository import CruiseRepository
 from repository.destination_repository import DestinationRepository
@@ -14,8 +15,29 @@ class CruiseService(BaseService):
     def __init__(self): 
         self.cruise_repository = cruise_repository
         self.destination_repository = DestinationRepository()
+        self.ship_repository = ShipRepository()
         super().__init__(self.cruise_repository)
         
+    def get_cruise_list(self):
+        with db_manager.get_session() as session:
+            cruises_list = self.cruise_repository.get_all_cruises_data(session)
+            
+            return [CruiseListData.model_validate({
+                'id': str(cruise.id), 
+                'name_cruise': cruise.name_cruise, 
+                'date_start': cruise.date_start, 
+                'date_end': cruise.date_end, 
+                'type_cruise': cruise.type_cruise, 
+                'img_url': cruise.img_url, 
+                'is_enabled': cruise.is_enabled, 
+                'name_itinerary': cruise.name_itinerary, 
+                'ship': {
+                    'name_ship': cruise.name_ship,
+                    'gradoconf': cruise.gradoconf,
+                },
+                'price': self.ship_repository.get_lowest_available_price(session, cruise.ship_id)
+                }, from_attributes=True) for cruise in cruises_list]
+
     def get_by_id(self, cruise_id):
         with db_manager.get_session() as session:
             return self.cruise_repository.get_cruise_with_destination(session, cruise_id)

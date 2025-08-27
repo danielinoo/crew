@@ -37,14 +37,16 @@ def get_cruise(cruise_id: UUID):
     #authorization : è tipo admin
 @router.post("", response_model=CruiseCreationSchema)
 def create_cruise(cruise: CruiseCreationSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
-    return cruise_service.add(cruise)
+    ao = cruise_service.add(cruise)
+    print(f"\n\n\n\n\n\n\nNUOVA CROCIERA {ao} \n\n\n\n\n\n")
+    return ao
 
 #aggiorna un crociera (qualsiasi attr.)
 #middleware autorizzazione
 @router.put("/{cruise_id}", response_model=CruiseResponse) 
 def update_cruise(data: CruiseUpdateSchema, cruise_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cruise = cruise_service.get_by_id(cruise_id)
-    print(f"\n\n\n\n\n\n\n\n CRUISEUPDATESCHEMA: {data} \n\n\n\n\n\n\n")
+    
     if cruise is None:
         raise NotFoundError("Cruise not found")
     return cruise_service.put_update(cruise_id, data)

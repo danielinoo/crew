@@ -236,7 +236,7 @@ class AllReservationInfo(BaseModel):
 
 #CREATION SCHEMAS
 
-class CruiseCreationSchema(BaseCruiseSchema):
+class CruiseCreationSchema(BaseModel):
     
     ship_id: UUID
     itinerary_id: UUID
@@ -244,6 +244,7 @@ class CruiseCreationSchema(BaseCruiseSchema):
     date_start: datetime
     date_end:  datetime
     type_cruise:Literal['Per famiglia e bambini', 'Luna di miele tradizionale', 'Per famiglia', 'Luna di miele alternativa']     
+
 class ShipCreationSchema(BaseShipSchema):
 
     class Config:

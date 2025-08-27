@@ -1,4 +1,5 @@
 from sqlalchemy import select
+import sqlalchemy
 from sqlalchemy.sql import exists
 from sqlalchemy.orm import Session
 from models.cab_res import CabRes
@@ -37,3 +38,9 @@ class ShipRepository(BaseRepository[Ship]):
                 Cabin.type_cabin == type_cabin,
                 ~exists(subquery)
             ).all()
+    
+    def get_lowest_available_price(self, session: Session, ship_id):
+        return session.execute(sqlalchemy.select(sqlalchemy.func.min(Cabin.price)
+            ).outerjoin(CabRes, CabRes.cabin_id == Cabin.id
+            ).where(Cabin.ship_id == ship_id, CabRes.id == None)
+            ).scalar()

@@ -23,13 +23,7 @@ class ItineraryService(BaseService):
             return self.itinerary_repository.add_destination(session, itinerary, destination)
         
     def get_itinerary_reservation(self):
-            with db_manager.get_session() as session:
-                res_iti = self.itinerary_repository.get_itinerary_reservation(session)
-                results = []
-                for iti in res_iti:
-                     results.append(ItineraryReservations(
-                        itinerary_name= iti.itinerary_name,
-                        count_reservations = iti.count_reservations
-                     ))
-                return results
-            
+        with db_manager.get_session() as session:
+            res_iti = self.itinerary_repository.get_itinerary_reservation(session)
+            return [ItineraryReservations.model_validate({"itinerary_name": itinerary.itinerary_name, "count_reservations": itinerary.count_reservations}, from_attributes=True) for itinerary in res_iti]
+

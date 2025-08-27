@@ -14,7 +14,7 @@ class Reservation(BaseModel):
     
     #relazione many-to-one con 1 customer
     customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"), nullable=False)
-    customer: Mapped["Customer"] = relationship("Customer", back_populates="reservations",post_update=True, lazy="joined")
+    customer: Mapped["Customer"] = relationship("Customer", back_populates="reservations",post_update=True)
 
     #relazione many-to-one con 1 cruise
     cruise_id: Mapped[str] = mapped_column(ForeignKey("cruises.id"), nullable=False)

@@ -1,5 +1,4 @@
 from datetime import timedelta
-from typing import List
 
 from schema.auth_schema import SignInResponse
 

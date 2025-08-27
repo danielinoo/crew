@@ -103,16 +103,20 @@ class CustomerDB( ModelBaseInfo):
     
 #per input
 class NewCabinSchema(BaseModel):
+    num: str
     ship_id : UUID
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     num_places: int
+    price: float
 
 
 #collegamento al db
 class CabinDB(ModelBaseInfo):
+    num: str
     ship_id : UUID
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     num_places: int
+    price: float
 
 
 #questo collegato per input
@@ -154,10 +158,13 @@ class BaseCruiseSchema(ModelBaseInfo):
     date_start: datetime
     date_end: datetime
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
+    img_url: Optional[str]
+    is_enabled: bool
+
     class Config:
         orm_mode = True
 
-class BaseShipSchema(ModelBaseInfo):
+class BaseShipSchema(BaseModel):
     name_ship: str
     gradoconf: Literal["1", "2", "3", "4", "5"]
     class Config:
@@ -170,9 +177,16 @@ class BaseItinerarySchema(ModelBaseInfo):
         orm_mode = True
 
 class BaseDestinationSchema(ModelBaseInfo):
+
     name_destination: str
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
+    class Config:
+            orm_mode = True
+
+class BaseCabinSchema(ModelBaseInfo):
+    num: str
+    type_cabin: Literal['singola', 'doppia', 'famigliare']
     class Config:
             orm_mode = True
 
@@ -298,7 +312,7 @@ class CruiseResponse(BaseModel):
 
 class ShipUpdateSchema(BaseShipSchema):
     name_ship: Optional[str] = None
-    gradoConf: Optional[Literal['1','2','3','4','5']]
+    gradoconf: Optional[Literal['1','2','3','4','5']]
 
 class ItineraryUpdateSchema(BaseItinerarySchema):
     
@@ -314,7 +328,7 @@ class DestinationUpdateSchema(BaseDestinationSchema):
 
 
 
-class AddDestToItinerary[BaseItinerarySchema]:
+class AddDestToItinerary(BaseItinerarySchema):
 
     destination_id: UUID
 
@@ -350,5 +364,19 @@ class ItineraryReservations(BaseModel):
     itinerary_name: str
     count_reservations : int
 
+class ReservationDetailsSchema(AllReservationInfo):
 
+    ship: BaseShipSchema
+    itinerary_name: str
+    cabins: List[BaseCabinSchema]
 
+    class Config:
+        orm_mode = True
+
+class CruiseListData(BaseCruiseSchema):
+    name_itinerary: str
+    ship: BaseShipSchema
+    price: Optional[float]
+
+    class Config:
+        orm_mode = True

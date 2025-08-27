@@ -1,7 +1,7 @@
 from typing import List
 
 from sqlalchemy import UUID
-from schema.all_schemas import ReservationSummarySchema
+from schema.all_schemas import ReservationDetailsSchema, ReservationSummarySchema
 from models.cab_res import CabRes
 from models.cabins import Cabin
 from models.reservation import Reservation
@@ -9,7 +9,6 @@ from repository.reservation_repository import ReservationRepository
 from service.base_service import BaseService
 from service.auth_service import AuthService
 from database.database_manager import db_manager
-from sqlalchemy.orm import joinedload
 
 user_ser = AuthService()
 reservation_repo = ReservationRepository()
@@ -54,10 +53,44 @@ class ReservationService(BaseService):
                 ))
 
 
-            return result
-
-        
+            return result   
 
     def cancel_reservation(self, reservation_id: UUID):
         with db_manager.get_session() as session:
             return self.reservation_repository.cancel_reservation(session, reservation_id)       
+        
+    def get_reservation_details(self, reservation_id: UUID):
+        with db_manager.get_session() as session:
+            reservation_data = self.reservation_repository.get_reservation_details(session, reservation_id)
+            total_price = self.reservation_repository.get_total_price(session, reservation_id)
+            if reservation_data.cancelled == True:
+                status = "Cancelled"
+            else:
+                status = "Active"
+        return ReservationDetailsSchema.model_validate({
+            "id": str(reservation_data.id),
+            "cruise": {
+                "id": reservation_data.cruise.id,
+                "name_cruise": reservation_data.cruise.name_cruise,
+                "date_start": reservation_data.cruise.date_start,
+                "date_end": reservation_data.cruise.date_end,
+                "type_cruise": reservation_data.cruise.type_cruise,
+                "img_url": reservation_data.cruise.img_url,
+            },
+            "price": total_price,
+            "status": status,
+            "ship": {
+                "id": reservation_data.cruise.ship.id,
+                "name_ship": reservation_data.cruise.ship.name_ship,
+                "gradoconf": reservation_data.cruise.ship.gradoconf,
+            },
+            "itinerary_name": reservation_data.cruise.itinerary.name_itinerary, 
+            "cabins": [
+                {
+                    "id": str(cabin.id),
+                    "num": cabin.num,
+                    "type_cabin": cabin.type_cabin
+                }
+                for cabin in reservation_data.cabins
+            ] 
+        })

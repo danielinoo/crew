@@ -1,9 +1,7 @@
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, Request
-from dependency_injector.wiring import inject, Provide
+from fastapi import APIRouter, HTTPException
 from utility.security import get_password_hash
 from service.user_service import UserService
-from utility.container import Container
 from utility.dependencies import session_user
 from schema.all_schemas import BaseUser
 
@@ -14,7 +12,7 @@ router = APIRouter(prefix="/users", tags=["users"],
 service = UserService()
 
 @router.get("/count")
-def countUsers():
+def count_users():
     return service.count_user()
 
 

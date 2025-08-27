@@ -35,6 +35,7 @@ services:
       - ./routes:/home/crociere/crew/routes:ro
       - ./models:/home/crociere/crew/models:ro
       - ./database:/home/crociere/crew/database:ro
+      - ./storage:/home/crociere/crew/storage
   proxy:
     container_name: nginx
     image: nginx

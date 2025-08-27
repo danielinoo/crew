@@ -17,7 +17,7 @@ CREATE TYPE tipoDest AS ENUM('Divertente','Romantica');
 create table if not exists ships (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name_ship VARCHAR(255) NOT NULL,
-    gradoConf voto DEFAULT NULL,
+    gradoconf voto DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
     is_enabled boolean NOT NULL DEFAULT true
@@ -42,6 +42,7 @@ create table if not exists  cruises(
     ship_id UUID NOT NULL,
     itinerary_id UUID NOT NULL,
     type_cruise tipocrociera NOT NULL,
+    img_url VARCHAR,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
     is_enabled boolean NOT NULL DEFAULT true,
@@ -95,6 +96,7 @@ create table if not exists  customers(
 create table if not exists cabins (
 
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    num VARCHAR(5) NOT NULL,
     type_cabin tipoCab,
     ship_id UUID NOT NULL,
     num_places INT  NOT NULL,
@@ -106,7 +108,9 @@ create table if not exists cabins (
     FOREIGN KEY (ship_id) REFERENCES ships(id)   
         ON DELETE CASCADE  
         ON UPDATE CASCADE
-        DEFERRABLE 
+        DEFERRABLE,
+
+    UNIQUE (ship_id, num) 
 
 );
 

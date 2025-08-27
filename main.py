@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
+from fastapi.staticfiles import StaticFiles
 from database.database_types import DatabaseType
 from database.database_manager import db_manager
 from routes.list_routes import main_routers
@@ -41,6 +42,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.mount("/static", StaticFiles(directory="./storage"), name="images")
 
 # Aggiungi router
 app.include_router(main_routers)

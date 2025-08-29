@@ -165,14 +165,17 @@ class BaseCruiseSchema(ModelBaseInfo):
         orm_mode = True
 
 class BaseShipSchema(BaseModel):
+    id : UUID
     name_ship: str
     gradoconf: Literal["1", "2", "3", "4", "5"]
     class Config:
         orm_mode = True
 
-class BaseItinerarySchema(ModelBaseInfo):
-    
+# per get_all tabella generale index frontend
+class BaseItinerarySchema(BaseModel):
+    id: UUID
     name_itinerary: str
+    is_enabled: bool
     class Config:
         orm_mode = True
 
@@ -220,9 +223,11 @@ class AllShipInfo(BaseShipSchema):
     class Config:
         orm_mode = True
 
-class AllItineraryInfo(BaseItinerarySchema):
+# per get_id frontend tutte informazioni + count di reservtations collegate all intinerario
+class AllItineraryInfo(BaseModel):
 
     id: UUID
+    name_itinerary : str
     cruises: List[BaseCruiseSchema]
     destinations: List[BaseDestinationSchema]
     
@@ -230,10 +235,13 @@ class AllItineraryInfo(BaseItinerarySchema):
         orm_mode = True
 
 
-class AllDestinationInfo(BaseDestinationSchema):
+class AllDestinationInfo(BaseModel):
 
     id: UUID
     places: List[PlaceBaseSchema]
+    name_destination: str
+    continent: str
+    type_destination: Literal["Divertente", "Romantica"]
 
     class Config:
         orm_mode = True
@@ -270,11 +278,11 @@ class ItineraryCreationSchema(BaseItinerarySchema):
         orm_mode = True
 
 
-class DestinationCreationSchema(BaseDestinationSchema):
+class DestinationCreationSchema(BaseModel):
 
-    class Config:
-        orm_mode = True
-    ...
+    name_destination: str
+    continent: str
+    type_destination: Literal["Divertente", "Romantica"]
 
 class PlaceCreationSchema(PlaceBaseSchema):
 
@@ -319,8 +327,10 @@ class ItineraryUpdateSchema(BaseItinerarySchema):
     name_itinerary: Optional[str]
     
     
-class DestinationUpdateSchema(BaseDestinationSchema):
-
+class DestinationUpdateSchema(BaseModel):
+    id: Optional[UUID] = None
+    created_at: datetime = Field(default_factory=datetime.now)
+    updated_at: datetime = Field(default_factory=datetime.now)
     name_destination: Optional[str]
     continent: Optional[str]
     type_destination: Optional[Literal["Divertente", "Romantica"]]
@@ -333,6 +343,18 @@ class AddDestToItinerary(BaseItinerarySchema):
     destination_id: UUID
 
 #frontend schema
+
+
+
+class placeBase(BaseModel):
+    place_id: UUID
+    place_name : str
+    is_enabled : bool
+
+class DestinationListPlaces(BaseModel):
+    destination_id : UUID
+    places: list[placeBase]
+
 
 class ReservationSummarySchema(BaseModel):
     reservation_id: UUID

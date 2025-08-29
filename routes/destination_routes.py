@@ -2,7 +2,7 @@ from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
 from utility.dependencies import session_user, is_user_authorized
-from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationCreationSchema, DestinationUpdateSchema, UserSchema
+from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationCreationSchema, DestinationListPlaces, DestinationUpdateSchema, UserSchema
 from service.destination_service import DestinationService
 from utility.exceptions import NotFoundError
 
@@ -21,6 +21,13 @@ def get_destination_list():
 @router.get("/{destination_id}", response_model=AllDestinationInfo)  
 def get_destination(destination_id: UUID):
     destination = destination_service.get_by_id(destination_id)
+    if destination is None:
+        raise NotFoundError("Destination not found")
+    return destination
+
+@router.get("/{destination_id}/places", response_model=DestinationListPlaces)  
+def get_list_places(destination_id: UUID):
+    destination = destination_service.list_places(destination_id)
     if destination is None:
         raise NotFoundError("Destination not found")
     return destination

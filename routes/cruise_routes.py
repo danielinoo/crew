@@ -32,9 +32,7 @@ def get_cruise(cruise_id: UUID):
 
 @router.post("", response_model=CruiseCreationSchema)
 def create_cruise(cruise: CruiseCreationSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
-    ao = cruise_service.add(cruise)
-    print(f"\n\n\n\n\n\n\nNUOVA CROCIERA {ao} \n\n\n\n\n\n")
-    return ao
+    return cruise_service.add(cruise)
 
 
 @router.put("/{cruise_id}", response_model=CruiseResponse) 

@@ -14,7 +14,7 @@ class Destination(BaseModel):
     type_destination: Mapped[str] = mapped_column(Enum("Divertente", "Romantica", name="tipoDest"), nullable=False)
 
     #relazione one-to-many con >1 places
-    places: Mapped[List["Place"]] = relationship("Place", back_populates="destination",post_update=True)
+    places: Mapped[List["Place"]] = relationship("Place", back_populates="destination",post_update=True,  lazy="selectin")
 
 
     #relazione one-to-many con >1 cruise, DepArr
@@ -23,6 +23,6 @@ class Destination(BaseModel):
     #cruises: Mapped[List["Cruise"]] = relationship(secondary="dep_arr", primaryjoin="Destination.id == foreign(DepArr.destination_id)",secondaryjoin="Cruise.id == foreign(DepArr.cruise_id)",viewonly=True,lazy="selectin")
 
     #many-to-many itineraries-destinations, iti_des
-    itineraries_associations: Mapped[List["ItiDes"]] = relationship(ItiDes, back_populates="destination", post_update=True)
+    itineraries_associations: Mapped[List["ItiDes"]] = relationship(ItiDes, back_populates="destination", post_update=True,lazy="selectin")
 
-    itineraries: Mapped[List["Itinerary"]] = relationship(secondary="iti_des", back_populates="destinations",post_update=True)
+    itineraries: Mapped[List["Itinerary"]] = relationship(secondary="iti_des", back_populates="destinations",post_update=True,lazy="selectin")

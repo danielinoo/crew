@@ -383,3 +383,12 @@ class CruiseListData(BaseCruiseSchema):
 
     class Config:
         orm_mode = True
+
+class CruiseFiltersSchema():
+    num_guests: int
+    num_cabins: int
+    selected_name_itinerary: Optional[str]
+    selected_date_start: Optional[date]
+    selected_date_end: Optional[date]
+    selected_cruise_type: Optional[List[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]]]
+    selected_gradoconf: Optional[List[Literal["1", "2", "3", "4", "5"]]]

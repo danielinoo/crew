@@ -2,7 +2,7 @@ from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
 from utility.dependencies import is_user_authorized, session_user
-from schema.all_schemas import BaseCruiseSchema, CruiseCreationSchema, AllCruiseInfo, CruiseListData, CruiseUpdateResponse, CruiseUpdateSchema, DepArrSchema, UserSchema
+from schema.all_schemas import BaseCruiseSchema, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersSchema, CruiseListData, CruiseUpdateResponse, CruiseUpdateSchema, DepArrSchema, UserSchema
 from service.cruise_service import CruiseService
 from utility.exceptions import NotFoundError
 
@@ -57,4 +57,11 @@ def add_destinations(cruise_id: UUID, data: DepArrSchema, session: session_user,
     cruise = cruise_service.get_by_id(cruise_id)
     if cruise is None:
         raise NotFoundError("Cruise not found")
-    return cruise_service.add_destination(cruise_id, data.arrive, data.departure, data.destination_id)
+    return cruise_service.add_destination(cruise_id, data.arrive, data.departure, data.id)
+
+@router.get("/filtered_cruises")
+def search_filtered_cruises(data: CruiseFiltersSchema):
+    filtered_cruises = cruise_service.search_filtered_cruises(data.selected_name_itinerary, data.selected_date_start, data.selected_date_end, data.selected_cruise_type, data.selected_gradoconf)
+    #per ogni cruise in filtered_cruises ->
+    # mandatory_filters = cruise_service.cheapest_cabins_options(data.num_guests, data.num_cabins)
+    return 

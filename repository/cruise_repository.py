@@ -56,3 +56,19 @@ class CruiseRepository(BaseRepository[Cruise]):
             session.commit()
             session.refresh(cruise)
             return cruise
+        
+    def search_filtered_cruises(self, session: Session, cruise_id, selected_name_itinerary, selected_date_start, selected_date_end, selected_cruise_type, selected_gradoconf):
+        cruise = self.get_by_id(session, cruise_id)
+        if cruise:
+            return session.query(self.model.id, self.model.name_cruise, self.model.date_start, 
+                self.model.date_end, self.model.type_cruise, self.model.img_url, 
+                self.model.is_enabled, Itinerary.name_itinerary, self.model.ship_id, Ship.name_ship, Ship.gradoconf 
+                ).join(Ship, self.model.ship_id == Ship.id
+                ).join(Itinerary, self.model.itinerary_id == Itinerary.id
+                ).where(
+                    (cruise.is_enabled == True),
+                    (Itinerary.name_itinerary == selected_name_itinerary) if selected_name_itinerary is not None else True(),
+                    (cruise.date_start >= selected_date_start and cruise.date_end <= selected_date_end) if selected_date_start is not None and selected_date_end is not None else True(),
+                    (cruise.type_cruise in selected_cruise_type) if selected_cruise_type is not None else True(),
+                    (Ship.gradoconf in selected_gradoconf) if selected_gradoconf is not None else True()
+                ).all()

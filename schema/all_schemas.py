@@ -151,7 +151,6 @@ class PlaceDB(ModelBaseInfo):
     name_place: str
     destination_id: UUID
 
-
 class BaseCruiseSchema(ModelBaseInfo):
 
     name_cruise: str
@@ -168,6 +167,7 @@ class BaseShipSchema(BaseModel):
     id : UUID
     name_ship: str
     gradoconf: Literal["1", "2", "3", "4", "5"]
+
     class Config:
         orm_mode = True
 
@@ -190,6 +190,7 @@ class BaseDestinationSchema(ModelBaseInfo):
 class BaseCabinSchema(ModelBaseInfo):
     num: str
     type_cabin: Literal['singola', 'doppia', 'famigliare']
+
     class Config:
             orm_mode = True
 
@@ -198,6 +199,7 @@ class DepArrSchema(ModelBaseInfo):
     arrive: datetime
     departure: datetime
     destination: BaseDestinationSchema
+
     class Config:
         orm_mode = True
 

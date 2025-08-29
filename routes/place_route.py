@@ -25,6 +25,8 @@ def get_place(place_id: UUID):
     place = place_service.get_by_id(place_id)
     if not place:
         raise HTTPException(status_code=404, detail="Place not found")
+    
+    print(f"\n\n\n\n\n\n\n\n\n\n\n\n PLACE GET ID : {place}\n\n\n\n\n\n\n\n")
     return place
 
 

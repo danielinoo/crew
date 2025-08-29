@@ -7,7 +7,6 @@ from service.itinerary_service import ItineraryService
 from utility.dependencies import is_user_authorized, session_user
 from utility.exceptions import NotFoundError
 
-
 router = APIRouter(
     prefix="/itinerary",
     tags=["itinerary"]

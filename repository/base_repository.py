@@ -1,7 +1,7 @@
 
 from sqlalchemy.inspection import inspect
 from typing import List, Optional, Type, TypeVar, Generic
-from uuid import UUID
+
 
 from sqlalchemy.orm import Session, load_only, raiseload
 from sqlalchemy.exc import SQLAlchemyError

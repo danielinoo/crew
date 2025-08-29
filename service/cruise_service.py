@@ -31,6 +31,7 @@ class CruiseService(BaseService):
                 'is_enabled': cruise.is_enabled, 
                 'name_itinerary': cruise.name_itinerary, 
                 'ship': {
+                    'id' : cruise.ship_id, 
                     'name_ship': cruise.name_ship,
                     'gradoconf': cruise.gradoconf,
                 },

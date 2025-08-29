@@ -27,3 +27,4 @@ class ItineraryService(BaseService):
             res_iti = self.itinerary_repository.get_itinerary_reservation(session)
             return [ItineraryReservations.model_validate({"itinerary_name": itinerary.itinerary_name, "count_reservations": itinerary.count_reservations}, from_attributes=True) for itinerary in res_iti]
 
+

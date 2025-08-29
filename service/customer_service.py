@@ -55,7 +55,6 @@ class CustomerService(BaseService):
     with db_manager.get_session() as session:
       try:
         reservation_list = self.reservation_repository.get_customer_reservations(session, customer_id)
-        print(json.dumps(reservation_list, default=str))
         distinct_reservations = []
         for elem in reservation_list:
           found = False

@@ -1,3 +1,4 @@
+from collections import Counter
 from uuid import UUID
 from repository.ship_repository import ShipRepository
 from schema.all_schemas import CruiseListData, CruiseSummary
@@ -35,7 +36,8 @@ class CruiseService(BaseService):
                     'name_ship': cruise.name_ship,
                     'gradoconf': cruise.gradoconf,
                 },
-                'price': self.ship_repository.get_lowest_available_price(session, cruise.ship_id)
+                'lowest_price': self.ship_repository.get_lowest_available_price(session, cruise.ship_id),
+                'highest_price': None,
                 }, from_attributes=True) for cruise in cruises_list]
 
     def get_by_id(self, cruise_id):
@@ -83,9 +85,45 @@ class CruiseService(BaseService):
         with db_manager.get_session() as session:
             return self.cruise_repository.add_img(session, cruise_id, file_name)
 
-    def search_filtered_cruises(self, selected_name_itinerary=None, selected_date_start=None, selected_date_end=None, selected_cruise_type=None, selected_gradoconf=None):
+    def partizioni_nonordinate(self, guests: int, cabins: int):
+        result = []
+
+        def rec(pos, residuo, max_val, corrente):
+            if pos == cabins:
+                if residuo == 0:
+                    result.append(corrente.copy())
+                return
+            up_to = min(max_val, residuo)
+            for x in range(up_to, -1, -1): 
+                corrente.append(x)
+                rec(pos + 1, residuo - x, x, corrente)
+                corrente.pop()
+
+        rec(0, guests, guests, [])
+        return result
+
+    def tuple_to_map(self, results):
+        return [dict(Counter(res)) for res in results]
+    
+
+    def search_filtered_cruises(self, num_guests, num_cabins, name_itinerary=None, date_start=None, date_end=None, cruise_type=None, gradoconf=None):
         with db_manager.get_session() as session:
-            unfiltered_cruises = self.cruise_repository.get_all_cruises_data(session)
-            filtered_cruises = []
-            [filtered_cruises.append(self.cruise_repository.search_filtered_cruises(session, elem, selected_name_itinerary, selected_date_start, selected_date_end, selected_cruise_type, selected_gradoconf)) for elem in unfiltered_cruises]
-            return filtered_cruises
+            filtered_cruises = self.cruise_repository.search_filtered_cruises(session, name_itinerary, date_start, date_end, cruise_type, gradoconf) 
+            cruise_cabins = [{"cruise_id": cruise.id, "cabins_options": self.tuple_to_map(self.partizioni_nonordinate(num_guests, num_cabins))} for cruise in filtered_cruises]
+            return [CruiseListData.model_validate({
+                'id': str(cruise.id), 
+                'name_cruise': cruise.name_cruise, 
+                'date_start': cruise.date_start, 
+                'date_end': cruise.date_end, 
+                'type_cruise': cruise.type_cruise, 
+                'img_url': cruise.img_url, 
+                'is_enabled': cruise.is_enabled, 
+                'name_itinerary': cruise.name_itinerary, 
+                'ship': {
+                    'id' : cruise.ship_id, 
+                    'name_ship': cruise.name_ship,
+                    'gradoconf': cruise.gradoconf,
+                },
+                'lowest_price': [self.ship_repository.get_cheapest_option(session, elem["cruise_id"], elem["cabins_options"]) for elem in cruise_cabins if elem["cruise_id"] == cruise.id][0],
+                'highest_price': [self.ship_repository.get_most_exp_option(session, elem["cruise_id"], elem["cabins_options"]) for elem in cruise_cabins if elem["cruise_id"] == cruise.id][0]
+                }, from_attributes=True) for cruise in filtered_cruises]

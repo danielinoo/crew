@@ -1,7 +1,11 @@
+import sqlalchemy
 from sqlalchemy.orm import Session, joinedload, selectinload
+from models.cab_res import CabRes
+from models.cabins import Cabin
 from models.destination import Destination
 from models.iti_des import ItiDes
 from models.itinerary import Itinerary
+from models.reservation import Reservation
 from models.ship import Ship
 from models.cruise import Cruise
 from models.dep_arr import DepArr
@@ -58,18 +62,17 @@ class CruiseRepository(BaseRepository[Cruise]):
             session.refresh(cruise)
             return cruise
         
-    def search_filtered_cruises(self, session: Session, cruise_id, selected_name_itinerary, selected_date_start, selected_date_end, selected_cruise_type, selected_gradoconf):
-        cruise = self.get_by_id(session, cruise_id)
-        if cruise:
-            return session.query(self.model.id, self.model.name_cruise, self.model.date_start, 
-                self.model.date_end, self.model.type_cruise, self.model.img_url, 
-                self.model.is_enabled, Itinerary.name_itinerary, self.model.ship_id, Ship.name_ship, Ship.gradoconf 
-                ).join(Ship, self.model.ship_id == Ship.id
-                ).join(Itinerary, self.model.itinerary_id == Itinerary.id
-                ).where(
-                    (cruise.is_enabled == True),
-                    (Itinerary.name_itinerary == selected_name_itinerary) if selected_name_itinerary is not None else True(),
-                    (cruise.date_start >= selected_date_start and cruise.date_end <= selected_date_end) if selected_date_start is not None and selected_date_end is not None else True(),
-                    (cruise.type_cruise in selected_cruise_type) if selected_cruise_type is not None else True(),
-                    (Ship.gradoconf in selected_gradoconf) if selected_gradoconf is not None else True()
-                ).all()
+    def search_filtered_cruises(self, session: Session, name_itinerary=None, date_start=None, date_end=None, cruise_type=None, gradoconf=None):
+        return session.query(self.model.id, self.model.name_cruise, self.model.date_start, 
+            self.model.date_end, self.model.type_cruise, self.model.img_url, self.model.is_enabled,
+            Itinerary.name_itinerary, self.model.ship_id, Ship.name_ship, Ship.gradoconf 
+            ).join(Ship, self.model.ship_id == Ship.id
+            ).join(Itinerary, self.model.itinerary_id == Itinerary.id
+            ).where(
+                (self.model.is_enabled == True),
+                (Itinerary.name_itinerary == name_itinerary) if name_itinerary is not None else True,
+                (self.model.date_start >= date_start and self.model.date_end <= date_end) if date_start is not None and date_end is not None else True,
+                (self.model.type_cruise in cruise_type) if cruise_type is not None else True,
+                (Ship.gradoconf in gradoconf) if gradoconf is not None else True
+            ).all()
+    

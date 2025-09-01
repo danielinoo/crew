@@ -2,7 +2,7 @@ from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
 from utility.dependencies import is_user_authorized, session_user
-from schema.all_schemas import BaseCruiseSchema, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersSchema, CruiseListData, CruiseUpdateSchema, DepArrSchema, UserSchema, CruiseResponse
+from schema.all_schemas import BaseCruiseSchema, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersInput, CruiseListData, CruiseUpdateSchema, DepArrSchema, UserSchema, CruiseResponse
 from service.cruise_service import CruiseService
 from utility.exceptions import NotFoundError
 
@@ -61,9 +61,8 @@ def add_destinations(cruise_id: UUID, data: DepArrSchema, session: session_user,
         raise NotFoundError("Cruise not found")
     return cruise_service.add_destination(cruise_id, data.arrive, data.departure, data.id)
 
-@router.get("/filtered_cruises")
-def search_filtered_cruises(data: CruiseFiltersSchema):
-    filtered_cruises = cruise_service.search_filtered_cruises(data.selected_name_itinerary, data.selected_date_start, data.selected_date_end, data.selected_cruise_type, data.selected_gradoconf)
-    #per ogni cruise in filtered_cruises ->
-    # mandatory_filters = cruise_service.cheapest_cabins_options(data.num_guests, data.num_cabins)
-    return 
+@router.post("/filtered_cruises", response_model=List[CruiseListData])
+def search_filtered_cruises(data: CruiseFiltersInput):
+    filtered_cruises = cruise_service.search_filtered_cruises(data.num_guests, data.num_cabins, data.name_itinerary, data.date_start, data.date_end, data.cruise_type, data.gradoconf)
+    print(f"FILTERED CRUISES: {filtered_cruises}" )
+    return filtered_cruises

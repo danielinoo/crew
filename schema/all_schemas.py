@@ -158,7 +158,7 @@ class BaseCruiseSchema(ModelBaseInfo):
     date_end: datetime
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
     img_url: Optional[str]
-    is_enabled: bool
+    is_enabled: Optional[bool]
 
     class Config:
         orm_mode = True
@@ -400,16 +400,17 @@ class ReservationDetailsSchema(AllReservationInfo):
 class CruiseListData(BaseCruiseSchema):
     name_itinerary: str
     ship: BaseShipSchema
-    price: Optional[float]
+    lowest_price: Optional[float]
+    highest_price: Optional[float]
 
     class Config:
         orm_mode = True
 
-class CruiseFiltersSchema():
+class CruiseFiltersInput(BaseModel):
     num_guests: int
     num_cabins: int
-    selected_name_itinerary: Optional[str]
-    selected_date_start: Optional[date]
-    selected_date_end: Optional[date]
-    selected_cruise_type: Optional[List[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]]]
-    selected_gradoconf: Optional[List[Literal["1", "2", "3", "4", "5"]]]
+    name_itinerary: Optional[str]
+    date_start: Optional[str]
+    date_end: Optional[str]
+    cruise_type: Optional[List[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]]]
+    gradoconf: Optional[List[Literal["1", "2", "3", "4", "5"]]]

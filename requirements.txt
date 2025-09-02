@@ -10,4 +10,5 @@ pydantic
 jose
 psycopg2-binary
 bcrypt
+python-dateutil
 # psycopg2

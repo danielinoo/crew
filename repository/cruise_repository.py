@@ -71,8 +71,8 @@ class CruiseRepository(BaseRepository[Cruise]):
             ).where(
                 (self.model.is_enabled == True),
                 (Itinerary.name_itinerary == name_itinerary) if name_itinerary is not None else True,
-                (self.model.date_start >= date_start and self.model.date_end <= date_end) if date_start is not None and date_end is not None else True,
-                (self.model.type_cruise in cruise_type) if cruise_type is not None else True,
-                (Ship.gradoconf in gradoconf) if gradoconf is not None else True
+                (sqlalchemy.and_(self.model.date_start >= date_start, self.model.date_end <= date_end)) if date_start is not None and date_end is not None else True,
+                (self.model.type_cruise.in_(cruise_type)) if cruise_type is not None else True,
+                (Ship.gradoconf.in_(gradoconf)) if gradoconf is not None else True
             ).all()
     

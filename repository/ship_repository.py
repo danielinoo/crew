@@ -54,7 +54,7 @@ class ShipRepository(BaseRepository[Ship]):
             sqlalchemy.select(
                 sqlalchemy.func.sum(Cabin.price)).filter
                     (Cabin.num_places == key).filter(Cabin.id.in_([cabin.id for cabin in available_cabins])
-                    ).order_by(asc(Cabin.price)).limit(elem[key])
+                    ).order_by(asc(Cabin.price)).group_by(Cabin.price).limit(elem[key])
             ).scalar() for key in elem] for elem in cabins_options]
         somma_interna = [sum((val if val else float('inf')) for val in elems) for elems in somma_interna]
         lowest = min(somma_interna)
@@ -67,7 +67,7 @@ class ShipRepository(BaseRepository[Ship]):
             sqlalchemy.select(
                 sqlalchemy.func.sum(Cabin.price)).filter
                     (Cabin.num_places == key).filter(Cabin.id.in_([cabin.id for cabin in available_cabins])
-                    ).order_by(desc(Cabin.price)).limit(elem[key])
+                    ).order_by(desc(Cabin.price)).group_by(Cabin.price).limit(elem[key])
             ).scalar() for key in elem] for elem in cabins_options]
         somma_interna = [sum((val if val else 0) for val in elems) for elems in somma_interna]
         max_price = max(somma_interna)

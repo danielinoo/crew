@@ -8,6 +8,7 @@ from repository.destination_repository import DestinationRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
 from utility.exceptions import NotFoundError
+from dateutil import parser
 
 cruise_repository = CruiseRepository()
 
@@ -108,22 +109,28 @@ class CruiseService(BaseService):
 
     def search_filtered_cruises(self, num_guests, num_cabins, name_itinerary=None, date_start=None, date_end=None, cruise_type=None, gradoconf=None):
         with db_manager.get_session() as session:
-            filtered_cruises = self.cruise_repository.search_filtered_cruises(session, name_itinerary, date_start, date_end, cruise_type, gradoconf) 
+            fromatted_date_start = parser.parse(date_start)
+            formatted_date_end = parser.parse(date_end)
+            filtered_cruises = self.cruise_repository.search_filtered_cruises(session, name_itinerary, fromatted_date_start, formatted_date_end, cruise_type, gradoconf) 
             cruise_cabins = [{"cruise_id": cruise.id, "cabins_options": self.tuple_to_map(self.partizioni_nonordinate(num_guests, num_cabins))} for cruise in filtered_cruises]
-            return [CruiseListData.model_validate({
-                'id': str(cruise.id), 
-                'name_cruise': cruise.name_cruise, 
-                'date_start': cruise.date_start, 
-                'date_end': cruise.date_end, 
-                'type_cruise': cruise.type_cruise, 
-                'img_url': cruise.img_url, 
-                'is_enabled': cruise.is_enabled, 
-                'name_itinerary': cruise.name_itinerary, 
-                'ship': {
-                    'id' : cruise.ship_id, 
-                    'name_ship': cruise.name_ship,
-                    'gradoconf': cruise.gradoconf,
-                },
-                'lowest_price': [self.ship_repository.get_cheapest_option(session, elem["cruise_id"], elem["cabins_options"]) for elem in cruise_cabins if elem["cruise_id"] == cruise.id][0],
-                'highest_price': [self.ship_repository.get_most_exp_option(session, elem["cruise_id"], elem["cabins_options"]) for elem in cruise_cabins if elem["cruise_id"] == cruise.id][0]
-                }, from_attributes=True) for cruise in filtered_cruises]
+            print(f"FILTERED CRUISES: {filtered_cruises}")
+            if filtered_cruises:    
+                return [CruiseListData.model_validate({
+                    'id': str(cruise.id), 
+                    'name_cruise': cruise.name_cruise, 
+                    'date_start': cruise.date_start, 
+                    'date_end': cruise.date_end, 
+                    'type_cruise': cruise.type_cruise, 
+                    'img_url': cruise.img_url, 
+                    'is_enabled': cruise.is_enabled, 
+                    'name_itinerary': cruise.name_itinerary, 
+                    'ship': {
+                        'id' : cruise.ship_id, 
+                        'name_ship': cruise.name_ship,
+                        'gradoconf': cruise.gradoconf,
+                    },
+                    'lowest_price': [self.ship_repository.get_cheapest_option(session, elem["cruise_id"], elem["cabins_options"]) for elem in cruise_cabins if elem["cruise_id"] == cruise.id][0],
+                    'highest_price': [self.ship_repository.get_most_exp_option(session, elem["cruise_id"], elem["cabins_options"]) for elem in cruise_cabins if elem["cruise_id"] == cruise.id][0]
+                    }, from_attributes=True) for cruise in filtered_cruises]
+            else:
+                raise NotFoundError("No cruises found")

@@ -63,6 +63,6 @@ def add_destinations(cruise_id: UUID, data: DepArrSchema, session: session_user,
 
 @router.post("/filtered_cruises", response_model=List[CruiseListData])
 def search_filtered_cruises(data: CruiseFiltersInput):
+    print(f"\n\n\n\n\n\n\n TYPE START, END: ", data.date_start, data.date_end)
     filtered_cruises = cruise_service.search_filtered_cruises(data.num_guests, data.num_cabins, data.name_itinerary, data.date_start, data.date_end, data.cruise_type, data.gradoconf)
-    print(f"FILTERED CRUISES: {filtered_cruises}" )
     return filtered_cruises

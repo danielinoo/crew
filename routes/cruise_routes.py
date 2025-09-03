@@ -25,9 +25,10 @@ def cruise_summary():
 
 @router.get("/{cruise_id}", response_model=AllCruiseInfo)  
 def get_cruise(cruise_id: UUID):
-    cruise = cruise_service.get_by_id(cruise_id)
+    cruise = cruise_service.get_cruise_details(cruise_id)
     if cruise is None:
         raise NotFoundError("Cruise not found")
+    print(cruise)
     return cruise
 
 @router.post("", response_model=CruiseCreationSchema)

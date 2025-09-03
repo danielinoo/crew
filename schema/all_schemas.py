@@ -118,6 +118,8 @@ class CabinDB(ModelBaseInfo):
     num_places: int
     price: float
 
+    class Config:
+        orm_mode = True
 
 #questo collegato per input
 class BaseReservationSchema(BaseModel):
@@ -207,10 +209,8 @@ class DepArrSchema(ModelBaseInfo):
 
 class AllCruiseInfo(BaseCruiseSchema):
     
-    id: UUID
     ship: BaseShipSchema 
-    itinerary: BaseItinerarySchema
-    reservations: List[BaseReservationSchema]
+    itinerary_name: str
     destination_associations: List[DepArrSchema]
 
     class Config:

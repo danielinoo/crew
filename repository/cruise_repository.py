@@ -1,11 +1,8 @@
 import sqlalchemy
-from sqlalchemy.orm import Session, joinedload, selectinload
-from models.cab_res import CabRes
-from models.cabins import Cabin
+from sqlalchemy.orm import Session, joinedload, selectinload, load_only
 from models.destination import Destination
 from models.iti_des import ItiDes
 from models.itinerary import Itinerary
-from models.reservation import Reservation
 from models.ship import Ship
 from models.cruise import Cruise
 from models.dep_arr import DepArr
@@ -28,6 +25,26 @@ class CruiseRepository(BaseRepository[Cruise]):
     def get_by_itinerary(self, session: Session, id):
         return session.query(self.model).filter(self.model.itinerary_id == id).first()
 
+    def get_cruise_details(self, session: Session, cruise_id):
+        cruise = ( 
+            session.query(self.model)
+            .options(
+                selectinload(self.model.ship)
+                    .load_only(Ship.id, Ship.name_ship, Ship.gradoconf),
+                selectinload(self.model.itinerary)
+                    .load_only(Itinerary.name_itinerary),
+                selectinload(self.model.destination_associations).options(
+                       joinedload(DepArr.destination)
+                    ),
+                load_only(self.model.id)
+            )
+            .filter(self.model.id == cruise_id)
+            .first()
+        )
+        if not cruise:
+            raise ValueError("Cruise not found.")
+        return cruise
+    
     def get_cruise_with_destination(self, session: Session, cruise_id):
         return session.query(self.model).options(
             joinedload(self.model.ship),
@@ -36,7 +53,6 @@ class CruiseRepository(BaseRepository[Cruise]):
             selectinload(self.model.destination_associations).joinedload(DepArr.destination)
         ).filter(self.model.id == cruise_id).first()
     
-
     def cruise_summary(self, session: Session):
         return (
             session.query(

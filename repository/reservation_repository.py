@@ -5,8 +5,8 @@ from models.cab_res import CabRes
 from models.cabins import Cabin
 from models.cruise import Cruise
 from models.itinerary import Itinerary
-from  models.customer import Customer
-from  models.user import User
+from models.customer import Customer
+from models.user import User
 from models.reservation import Reservation
 from models.ship import Ship
 from repository.base_repository import BaseRepository

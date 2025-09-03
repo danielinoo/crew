@@ -1,7 +1,7 @@
 from collections import Counter
 from uuid import UUID
 from repository.ship_repository import ShipRepository
-from schema.all_schemas import CruiseListData, CruiseSummary
+from schema.all_schemas import AllCruiseInfo, CruiseListData, CruiseSummary
 from models.dep_arr import DepArr
 from repository.cruise_repository import CruiseRepository
 from repository.destination_repository import DestinationRepository
@@ -40,6 +40,47 @@ class CruiseService(BaseService):
                 'lowest_price': self.ship_repository.get_lowest_available_price(session, cruise.ship_id),
                 'highest_price': None,
                 }, from_attributes=True) for cruise in cruises_list]
+
+    def get_cruise_details(self, cruise_id):
+        with db_manager.get_session() as session:
+            # 1) cruise, ship, itinerary, destination_associations query1
+            cruise_data = self.cruise_repository.get_cruise_details(session, cruise_id)
+            # 2) available_cabins query2 in base a cruise_data.ship_id
+           # available_cabins = self.ship_repository.get_available_cabins(session, cruise_data.ship.id, cruise_id)
+            return AllCruiseInfo.model_validate({
+                "id": cruise_data.id,
+                "name_cruise": cruise_data.name_cruise,
+                "date_start": cruise_data.date_start,
+                "date_end": cruise_data.date_end,
+                "type_cruise": cruise_data.type_cruise,
+                "img_url": cruise_data.img_url,
+                "is_enabled": cruise_data.is_enabled,
+                "ship": {
+                    "id": cruise_data.ship.id,
+                    "name_ship": cruise_data.ship.name_ship,
+                    "gradoconf": cruise_data.ship.gradoconf,
+                },
+                "itinerary_name": cruise_data.itinerary.name_itinerary,
+                "destination_associations": [{
+                    "id": deparr.id,
+                    "arrive": deparr.arrive,
+                    "departure": deparr.departure,
+                    "destination": {
+                        "id": deparr.destination.id,
+                        "name_destination": deparr.destination.name_destination,
+                        "continent": deparr.destination.continent,
+                        "type_destination": deparr.destination.type_destination, 
+                    },
+                } for deparr in cruise_data.destination_associations],
+                # "available_cabins": [{
+                #     "id": cabin.id,
+                #     "num": cabin.num,
+                #     "ship_id": cabin.ship_id,
+                #     "type_cabin": cabin.type_cabin,
+                #     "num_places": cabin.num_places,
+                #     "price": cabin.price,
+                # } for cabin in available_cabins]
+            })
 
     def get_by_id(self, cruise_id):
         with db_manager.get_session() as session:

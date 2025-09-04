@@ -14,3 +14,12 @@ class CabinService(BaseService):
             if self.cabins_repository.check_unique_constr(session, ship_id, num_cabin):
                 return True
             return False
+        
+    def get_list_cabin(self, ship):
+        with db_manager.get_session() as session:
+            cabins = self.cabins_repository.list_cabin(session, ship.id)
+            return {
+                "ship_id": ship.id,
+                "ship_name": ship.name_ship,
+                "cabins": cabins
+            }

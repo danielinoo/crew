@@ -11,8 +11,8 @@ class Ship(BaseModel):
     gradoconf: Mapped[str] = mapped_column(Enum('1','2','3','4','5', name="voto"),  default=None)
 
     #relazione one-to-many con >1 cruise
-    cruises: Mapped[List["Cruise"]] = relationship("Cruise", back_populates="ship", post_update=True)
+    cruises: Mapped[List["Cruise"]] = relationship("Cruise", back_populates="ship", post_update=True, lazy="selectin")
 
     #relazione one-to-many con >1 cabin
-    cabins: Mapped[List["Cabin"]] = relationship(back_populates="ship", post_update=True) #)  --> si blocca qua
+    cabins: Mapped[List["Cabin"]] = relationship(back_populates="ship", post_update=True, lazy="selectin")
     

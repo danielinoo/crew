@@ -118,6 +118,8 @@ class UpdateCabinSchema(BaseModel):
     num_places: int
     price: float
 
+    class Config:
+        orm_mode = True
 
 #collegamento al db
 # class CabinAllInfo(BaseModel):
@@ -173,7 +175,7 @@ class BaseCruiseSchema(ModelBaseInfo):
     date_end: datetime
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
     img_url: Optional[str]
-    is_enabled: bool
+    is_enabled: Optional[bool]
 
     class Config:
         orm_mode = True
@@ -224,10 +226,8 @@ class DepArrSchema(ModelBaseInfo):
 
 class AllCruiseInfo(BaseCruiseSchema):
     
-    id: UUID
     ship: BaseShipSchema 
-    itinerary: BaseItinerarySchema
-    reservations: List[BaseReservationSchema]
+    itinerary_name: str
     destination_associations: List[DepArrSchema]
 
     class Config:
@@ -448,7 +448,8 @@ class ReservationDetailsSchema(AllReservationInfo):
 class CruiseListData(BaseCruiseSchema):
     name_itinerary: str
     ship: BaseShipSchema
-    price: Optional[float]
+    lowest_price: Optional[float]
+    highest_price: Optional[float]
 
     class Config:
         orm_mode = True
@@ -485,3 +486,11 @@ class CustomerReservationInfo(BaseModel):
         
     class Config:
         orm_mode = True 
+class CruiseFiltersInput(BaseModel):
+    num_guests: int
+    num_cabins: int
+    name_itinerary: Optional[str]
+    date_start: Optional[str]
+    date_end: Optional[str]
+    cruise_type: Optional[List[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]]]
+    gradoconf: Optional[List[Literal["1", "2", "3", "4", "5"]]]

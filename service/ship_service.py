@@ -29,7 +29,7 @@ class ShipService(BaseService):
             #cerco tra le cabine associate alla nave quelle che:
             # -corrispondono per tipo
             # -non sono prenotate
-            available_cabins = self.ship_repository.get_available_cabins(session, ship_id, type_cabins, cruise_id)
+            available_cabins = self.ship_repository.get_available_cabins(session, ship_id, cruise_id, type_cabins)
             #se non esistono errore
             if not available_cabins:
                 raise NotFoundError(f"No cabins of type {type_cabins} available for this cruise")

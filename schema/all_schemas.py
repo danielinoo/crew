@@ -414,3 +414,19 @@ class CruiseFiltersInput(BaseModel):
     date_end: Optional[str]
     cruise_type: Optional[List[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]]]
     gradoconf: Optional[List[Literal["1", "2", "3", "4", "5"]]]
+
+class CabinsFiltersInput(BaseModel):
+    num_guests: int
+    singola: int
+    doppia: int
+    famigliare: int
+    min_price: Optional[int]
+    max_price: Optional[int]
+   
+class CabinsListData(BaseModel):
+    lowest_price: float
+    highest_price: float
+    cabins: List[CabinDB]
+
+    class Config:
+        orm_mode = True

@@ -42,11 +42,19 @@ class ShipRepository(BaseRepository[Ship]):
             ).all()
     
     def get_lowest_available_price(self, session: Session, ship_id):
-        return session.execute(sqlalchemy.select(sqlalchemy.func.min(Cabin.price)
+        lowest = session.execute(sqlalchemy.select(sqlalchemy.func.min(Cabin.price)
             ).outerjoin(CabRes, CabRes.cabin_id == Cabin.id
             ).where(Cabin.ship_id == ship_id, CabRes.id == None)
             ).scalar()
+        return round(lowest, 2)
     
+    def get_highest_available_price(self, session: Session, ship_id):
+        highest = session.execute(sqlalchemy.select(sqlalchemy.func.max(Cabin.price)
+            ).outerjoin(CabRes, CabRes.cabin_id == Cabin.id
+            ).where(Cabin.ship_id == ship_id, CabRes.id == None)
+            ).scalar()
+        return round(highest, 2)
+
     def get_cheapest_option(self, session: Session, cruise_id, cabins_options):
         cruise = self.cruise_repository.get_by_id(session, cruise_id)
         available_cabins = self.get_available_cabins(session, cruise.ship_id, cruise_id)
@@ -72,3 +80,24 @@ class ShipRepository(BaseRepository[Ship]):
         somma_interna = [sum((val if val else 0) for val in elems) for elems in somma_interna]
         max_price = max(somma_interna)
         return round(max_price, 2)
+
+    def get_filtered_cabins(self, session: Session, ship_id, cruise_id, singola, doppia, famigliare, min_price=None, max_price=None):
+        subquery = select(1).select_from(CabRes).join(Reservation, CabRes.reservation_id == Reservation.id).where(
+                CabRes.cabin_id == Cabin.id,
+                Reservation.cruise_id == cruise_id
+            )
+        cabin_type_filters = []
+        if singola > 0:
+            cabin_type_filters.append(Cabin.type_cabin == 'singola')
+        if doppia > 0:
+            cabin_type_filters.append(Cabin.type_cabin == 'doppia')
+        if famigliare > 0:
+            cabin_type_filters.append(Cabin.type_cabin == 'famigliare')
+        available_cabins = session.query(Cabin).where(
+                Cabin.ship_id == ship_id,
+                *cabin_type_filters,
+                (Cabin.price >= min_price) if min_price is not None else True,
+                (Cabin.price <= max_price) if max_price is not None else True,
+                ~exists(subquery)
+            ).all()
+        return available_cabins

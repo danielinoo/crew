@@ -43,7 +43,7 @@ def create_reservation(reservation: BaseReservationSchema, type_cabins: str):
     cruise = cruise_service.get_by_id(reservation.cruise_id)
     if not cruise:
         raise NotFoundError("Cruise not found")
-    available_cabins = ship_service.get_cabins(cruise.ship.id, type_cabins, cruise.id)
+    available_cabins = ship_service.get_cabins(cruise.ship.id, cruise.id, type_cabins)
     if len(available_cabins) < reservation.num_places:
         raise ValidationError(f"Not enough cabins of type {type_cabins}") 
     reservation_obj =  service.add(reservation)

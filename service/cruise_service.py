@@ -43,10 +43,7 @@ class CruiseService(BaseService):
 
     def get_cruise_details(self, cruise_id):
         with db_manager.get_session() as session:
-            # 1) cruise, ship, itinerary, destination_associations query1
             cruise_data = self.cruise_repository.get_cruise_details(session, cruise_id)
-            # 2) available_cabins query2 in base a cruise_data.ship_id
-           # available_cabins = self.ship_repository.get_available_cabins(session, cruise_data.ship.id, cruise_id)
             return AllCruiseInfo.model_validate({
                 "id": cruise_data.id,
                 "name_cruise": cruise_data.name_cruise,
@@ -72,14 +69,6 @@ class CruiseService(BaseService):
                         "type_destination": deparr.destination.type_destination, 
                     },
                 } for deparr in cruise_data.destination_associations],
-                # "available_cabins": [{
-                #     "id": cabin.id,
-                #     "num": cabin.num,
-                #     "ship_id": cabin.ship_id,
-                #     "type_cabin": cabin.type_cabin,
-                #     "num_places": cabin.num_places,
-                #     "price": cabin.price,
-                # } for cabin in available_cabins]
             })
 
     def get_by_id(self, cruise_id):

@@ -1,5 +1,5 @@
 from repository.ship_repository import ShipRepository
-from schema.all_schemas import CabinsListData
+from schema.all_schemas import CabinDB, CabinsListData
 from service.base_service import BaseService
 from database.database_manager import db_manager
 from utility.exceptions import NotFoundError, ValidationError
@@ -45,7 +45,16 @@ class ShipService(BaseService):
         with db_manager.get_session() as session:
             if not self.ship_repository.get_by_id(session, ship_id):
                 raise NotFoundError("Ship not found")
-            available_cabins = self.ship_repository.get_filtered_cabins(session, ship_id, cruise_id, singola, doppia, famigliare, min_price, max_price)
+            selected_types = {"singola": singola, "doppia": doppia, "famigliare": famigliare}
+            available_cabins = self.ship_repository.get_filtered_cabins(session, ship_id, cruise_id, min_price, max_price, selected_types)
             if not available_cabins:
                 raise NotFoundError(f"No cabins available for this cruise")
-            return available_cabins
+            return [CabinDB.model_validate({
+                    "id": str(cabin.id),
+                    "num": cabin.num,
+                    "ship_id": cabin.ship_id,
+                    "type_cabin": cabin.type_cabin,
+                    "num_places": cabin.num_places,
+                    "price": cabin.price 
+                }, from_attributes=True )for cabin in available_cabins]
+            

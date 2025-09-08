@@ -420,8 +420,8 @@ class CabinsFiltersInput(BaseModel):
     singola: int
     doppia: int
     famigliare: int
-    min_price: Optional[int]
-    max_price: Optional[int]
+    min_price: Optional[float]
+    max_price: Optional[float]
    
 class CabinsListData(BaseModel):
     lowest_price: float

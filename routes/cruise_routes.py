@@ -74,19 +74,13 @@ def get_cabins_by_cruiseId(cruise_id: UUID):
     cruise = cruise_service.get_by_id(cruise_id)
     if not cruise: 
         raise NotFoundError("Cruise not found")
-    available_cabins = ship_service.get_cabins(cruise.ship_id, cruise_id)
+    available_cabins = ship_service.get_cabins(cruise.ship_id, cruise_id)    
     return available_cabins
 
-@router.post("/filtered_cabins/{cruise_id}", response_model=CabinsListData)
+@router.post("/filtered_cabins/{cruise_id}", response_model=List[CabinDB])
 def get_filtered_cabins(cruise_id: UUID, data: CabinsFiltersInput):
     cruise = cruise_service.get_by_id(cruise_id)
     if not cruise: 
         raise NotFoundError("Cruise not found")
     available_cabins = ship_service.get_filtered_cabins(cruise.ship_id, cruise_id, data.singola, data.doppia, data.famigliare, data.min_price, data.max_price)
     return available_cabins
-
-@router.get("/get_price_range/{cruise_id}")
-def get_price_range(cruise_id: UUID):
-    cruise = cruise_service.get_by_id(cruise_id)
-    if not cruise: 
-        raise NotFoundError("Cruise not found")

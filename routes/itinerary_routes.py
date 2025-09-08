@@ -2,7 +2,7 @@ from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
 
-from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, ItineraryCreationSchema, ItineraryUpdateSchema, UserSchema
+from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, ItineraryCreationSchema, ItineraryUpdateSchema, UserSchema, newItinerany
 from service.itinerary_service import ItineraryService
 from utility.dependencies import is_user_authorized, session_user
 from utility.exceptions import NotFoundError
@@ -30,7 +30,7 @@ def get_itinerary(itinerary_id: UUID):
     return itinerary
 
 @router.post("", response_model=ItineraryCreationSchema)
-def create_itinerary(itinerary: ItineraryCreationSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+def create_itinerary(itinerary: newItinerany , session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return itinerary_service.add(itinerary)
 
 @router.put("/{itinerary_id}", response_model=AllItineraryInfo)

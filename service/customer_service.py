@@ -5,7 +5,7 @@ from repository.customer_repository import CustomerRepository
 from repository.reservation_repository import ReservationRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
-from schema.all_schemas import AllReservationInfo, NewCustomerSchema, CustomerDB
+from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, NewCustomerSchema, CustomerDB
 
 from service.user_service import UserService
 
@@ -47,9 +47,7 @@ class CustomerService(BaseService):
             raise ValueError(f"Customer not found {e}")
         
         result = self.customer_repository.query_lite_res(session,id)
-      
-        #conversione in dizionario
-        return [dict(row._mapping) for row in result]
+        return result
       
   def get_reservations_list(self, customer_id: UUID):
     with db_manager.get_session() as session:

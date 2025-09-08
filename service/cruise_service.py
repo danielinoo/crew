@@ -36,6 +36,7 @@ class CruiseService(BaseService):
                     'id' : cruise.ship_id, 
                     'name_ship': cruise.name_ship,
                     'gradoconf': cruise.gradoconf,
+                    'is_enabled': cruise.ship_is_enabled,
                 },
                 'lowest_price': self.ship_repository.get_lowest_available_price(session, cruise.ship_id),
                 'highest_price': None,

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from models.customer import Customer
 from service.user_service import UserService
 from utility.dependencies import session_user, is_user_authorized
-from schema.all_schemas import AllReservationInfo, NewCustomerSchema,CustomerDB, TotalCustomerSchema ,UserSchema, BaseUser
+from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, NewCustomerSchema,CustomerDB, TotalCustomerSchema ,UserSchema, BaseUser
 
 from service.customer_service import CustomerService
 from models.user import User
@@ -21,7 +21,7 @@ def get_logged_customer_reservation(session: session_user):
     customer_id = session.id
     return service_customer.get_reservations_list(customer_id)
 
-@router.get("/{id}/reservations")
+@router.get("/{id}/reservations",response_model=List[CustomerReservationInfo])
 def get_reservations(session : session_user ,id: UUID):
     return service_customer.query_lite_res(id)
 
@@ -31,9 +31,9 @@ def get_customer_list(session : session_user ,authorization: Annotated[UserSchem
 
 # controllo da finio
 @router.get("/{customer_id}")
-def get_customer(custumer_id: UUID, session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
-    user : User = service_user.get_by_id(custumer_id)
-    customer : Customer  = service_customer.get_by_id(custumer_id)
+def get_customer(customer_id: UUID, session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+    user : User = service_user.get_by_id(customer_id)
+    customer : Customer  = service_customer.get_by_id(customer_id)
 
 
     schema_us = BaseUser(
@@ -50,12 +50,14 @@ def get_customer(custumer_id: UUID, session : session_user ,authorization: Annot
                         surname= customer.surname,
                         date_birth= customer.date_birth,
                         address_customer= customer.address_customer,
+                        is_enabled = customer.is_enabled,
                         )
     user_data = schema_us.model_dump()
     customer_data = schema_cu.model_dump()
     combined_data = {**user_data, **customer_data}
     
     total_customer = TotalCustomerSchema(**combined_data)
+    print(total_customer)
 
     return total_customer
 

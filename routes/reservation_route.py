@@ -33,8 +33,11 @@ def get_reservation(session : session_user,reservation_id: UUID):
     return res
 
 @router.delete("/{reservation_id}")
-def delete_reservation(session : session_user,reservation_id: UUID):
-    return service.cancel_reservation(reservation_id)
+def delete_reservation(session: session_user, reservation_id: UUID):
+    success = service.cancel_reservation( reservation_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="Reservation not found or could not be cancelled")
+    return {"success": True}
 
 @router.post("/")
 def create_reservation(reservation: BaseReservationSchema, type_cabins: str):

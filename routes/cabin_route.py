@@ -3,28 +3,38 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
 
 
+from service.ship_service import ShipService
 from utility.dependencies import is_user_authorized
 
-from schema.all_schemas import NewCabinSchema, CabinDB, UserSchema
+from schema.all_schemas import ListCabinShip, NewCabinSchema, CabinAllInfo, UserSchema
 from service.cabin_service import CabinService
-from utility.exceptions import DuplicatedError
+from utility.exceptions import DuplicatedError, NotFoundError
 
 router = APIRouter(prefix="/cabin",tags=["cabin"],
 )
 
 cabin_service = CabinService()
-
+ship_service = ShipService()
 
 @router.get("/")
 def list_cabins():
     return cabin_service.get_list()
 
-@router.get("/{cabin_id}",response_model=CabinDB)
+@router.get("/{cabin_id}",response_model=CabinAllInfo)
 def get_cabin(cabin_id: UUID):
     cabin = cabin_service.get_by_id(cabin_id)
     if not cabin:
         raise HTTPException(status_code=404, detail="Cabin not found")
     return cabin
+
+# lista cabine per id ship
+@router.get("/ship/{ship_id}/cabins",response_model=ListCabinShip)
+def get_list_cabin(ship_id: UUID):
+    ship = ship_service.get_by_id(ship_id)
+    if ship is None:
+        raise NotFoundError("Ship not found")
+    cabinList = cabin_service.get_list_cabin(ship)
+    return cabinList
 
 @router.post("/")
 def create_cabin(cabin_data: NewCabinSchema):

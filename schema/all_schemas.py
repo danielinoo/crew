@@ -52,6 +52,7 @@ class TotalCustomerSchema(UserSchema):
     surname : str
     date_birth : date
     address_customer: str
+    is_enabled: bool
     
 
     
@@ -100,6 +101,7 @@ class CustomerDB( ModelBaseInfo):
     surname : str
     date_birth : date
     address_customer: str
+    is_enabled: bool
     
 #per input
 class NewCabinSchema(BaseModel):
@@ -109,9 +111,7 @@ class NewCabinSchema(BaseModel):
     num_places: int
     price: float
 
-
-#collegamento al db
-class CabinDB(ModelBaseInfo):
+class UpdateCabinSchema(BaseModel):
     num: str
     ship_id : UUID
     type_cabin: Literal['singola', 'doppia', 'famigliare']
@@ -225,7 +225,7 @@ class AllShipInfo(BaseShipSchema):
     class Config:
         orm_mode = True
 
-# per get_id frontend tutte informazioni + count di reservtations collegate all intinerario
+# per get_id frontend tutte informazioni 
 class AllItineraryInfo(BaseModel):
 
     id: UUID
@@ -269,7 +269,10 @@ class CruiseCreationSchema(BaseModel):
     date_end:  datetime
     type_cruise:Literal['Per famiglia e bambini', 'Luna di miele tradizionale', 'Per famiglia', 'Luna di miele alternativa']     
 
-class ShipCreationSchema(BaseShipSchema):
+class ShipCreationSchema(BaseModel):
+    name_ship: str
+    gradoconf: Literal["1", "2", "3", "4", "5"]
+
 
     class Config:
         orm_mode = True
@@ -319,15 +322,27 @@ class CruiseResponse(BaseModel):
     itinerary_id: UUID
 
 
+# class ShipUpdateSchema(BaseShipSchema):
 
-class ShipUpdateSchema(BaseShipSchema):
+
+class ShipUpdateSchema(BaseModel):
     name_ship: Optional[str] = None
     gradoconf: Optional[Literal['1','2','3','4','5']]
 
-class ItineraryUpdateSchema(BaseItinerarySchema):
+
+class CruiseUpdateItinerary(BaseModel):
+    id: Optional[UUID] = None
+    name: Optional[str]
+class DestinationUpdateItinerary(BaseModel):
+    id: Optional[UUID] = None
+    name : Optional[str]
+
+class ItineraryUpdateSchema(BaseModel):
     
+
+    id: Optional[UUID] = None
     name_itinerary: Optional[str]
-    
+
     
 class DestinationUpdateSchema(BaseModel):
     id: Optional[UUID] = None
@@ -346,6 +361,20 @@ class AddDestToItinerary(BaseItinerarySchema):
 
 #frontend schema
 
+#lista di destination per create Itinerary
+class destinationItinerary(BaseModel):
+    id: UUID
+
+class newItinerany (BaseModel):
+    name_itinerary: str
+
+class ListCabinShip(BaseModel):
+    ship_id: UUID
+    ship_name: str
+    cabins: List[CabinAllInfo]
+    class Config:
+        orm_mode = True
+
 
 
 class placeBase(BaseModel):
@@ -359,7 +388,8 @@ class DestinationListPlaces(BaseModel):
 
 
 class ReservationSummarySchema(BaseModel):
-    reservation_id: UUID
+    cruise_id: UUID
+    customer_id: UUID
     customer_email: EmailStr
     num_place: int
     cruise_name: str
@@ -406,6 +436,38 @@ class CruiseListData(BaseCruiseSchema):
     class Config:
         orm_mode = True
 
+class UserInfo(BaseModel):
+    id: UUID
+    email: EmailStr 
+    password: str
+    type_user: Literal["customer", "admin", "marketing"]
+    is_enabled: bool
+
+
+
+class UserDetails(BaseModel):
+    id: UUID
+    email: EmailStr 
+    type_user: Literal["customer", "admin", "marketing"]
+    is_enabled: bool
+    created_at : datetime = Field(default_factory=datetime.now)
+    updated_at  : datetime = Field(default_factory=datetime.now)
+    is_enabled: bool
+
+class CustomerReservationInfo(BaseModel):
+    customer_id: UUID
+    name_customer: str
+    reservation_id: UUID
+    name_cruise: str
+    cruise_id: UUID
+    cabin_name: str
+    cabin_id : UUID
+    num_place: int
+    cancelled: bool | None
+    cancelled_at: Optional[datetime] = None
+        
+    class Config:
+        orm_mode = True 
 class CruiseFiltersInput(BaseModel):
     num_guests: int
     num_cabins: int
@@ -414,6 +476,7 @@ class CruiseFiltersInput(BaseModel):
     date_end: Optional[str]
     cruise_type: Optional[List[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]]]
     gradoconf: Optional[List[Literal["1", "2", "3", "4", "5"]]]
+
 
 class CabinsFiltersInput(BaseModel):
     num_guests: int

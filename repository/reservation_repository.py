@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import List
 import sqlalchemy
 from sqlalchemy.orm import Session, selectinload, load_only
 from models.cab_res import CabRes
@@ -10,6 +11,12 @@ from models.user import User
 from models.reservation import Reservation
 from models.ship import Ship
 from repository.base_repository import BaseRepository
+from sqlalchemy.exc import SQLAlchemyError
+
+from schema.all_schemas import CustomerReservationInfo
+
+from datetime import datetime
+from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
 
@@ -27,18 +34,21 @@ class ReservationRepository(BaseRepository[Reservation]):
         ).all()
         return records    
 
-    def cancel_reservation(self, session: Session, reservation_id):
+    def cancel_reservation(self, session: Session, reservation_id) -> bool:
         try:
             db_obj = self.get_by_id(session, reservation_id)
             if db_obj:
-                setattr(db_obj, "cancelled", True)
-                setattr(db_obj, "cancelled_at", datetime.now())
+                db_obj.cancelled = True
+                db_obj.cancelled_at = datetime.now()
                 session.commit()
                 session.refresh(db_obj)
-            return db_obj
-        except SQLAlchemyError as e:
+                return True
+            else:
+                return False  
+        except SQLAlchemyError:
             session.rollback()
-            raise e
+            return False  
+
         
     def get_total_price(self, session: Session, reservation_id):
         return session.execute(sqlalchemy.select(sqlalchemy.func.sum(CabRes.price)).where(CabRes.reservation_id == reservation_id)).scalar()
@@ -67,11 +77,13 @@ class ReservationRepository(BaseRepository[Reservation]):
     def get_reservation_summary(self, session: Session):
         results = (
             session.query(
-                Reservation.id.label("reservation_id"),
+                Cruise.id.label("cruise_id"),
                 Cabin.num_places.label("cabin_places"),
                 Cruise.name_cruise,
+                Customer.id.label("customer_id"),
                 User.email
             )
+            .select_from(Reservation)
             .join(CabRes, CabRes.reservation_id == Reservation.id)
             .join(Cabin, Cabin.id == CabRes.cabin_id)
             .join(Cruise, Cruise.id == Reservation.cruise_id)

@@ -1,9 +1,11 @@
+from typing import List
 from uuid import UUID
 from fastapi import APIRouter, HTTPException
+from utility.exceptions import NotFoundError
 from utility.security import get_password_hash
 from service.user_service import UserService
 from utility.dependencies import session_user
-from schema.all_schemas import BaseUser
+from schema.all_schemas import BaseUser, UserDetails, UserInfo
 
 
 router = APIRouter(prefix="/users", tags=["users"],
@@ -16,7 +18,29 @@ def count_users():
     return service.count_user()
 
 
-#prova
+@router.get("/", response_model=List[UserInfo])
+def get_ship_list():
+    return service.get_list()
+
+@router.get("/{id}", response_model= UserDetails)
+def get_ship(id: UUID):
+    ship = service.get_by_id(id)
+    if ship is None:
+        raise NotFoundError("User not found")
+    return ship
+@router.post("/")
+def create_user(user: BaseUser):
+    try:
+        validated_user : BaseUser = BaseUser.model_validate(user)
+    
+    except Exception as e:
+    
+        raise HTTPException(status_code=400, detail="Errore di validazione")
+    validated_user.password= get_password_hash(validated_user.password)
+    return service.add(validated_user)
+
+
+
 @router.put("/{id_user}")
 def update_user(id_user: str, session : session_user, user : BaseUser):
         

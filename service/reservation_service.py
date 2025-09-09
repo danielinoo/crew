@@ -42,14 +42,15 @@ class ReservationService(BaseService):
         with db_manager.get_session() as session:
             reservations: List[Reservation]= reservation_repo.get_reservation_summary(session)
             result = []
-            for res in reservations:
-                reservation_id, cabin_places, cruise_name, customer_email = res
+            for res in reservations: 
+                cruise_id, cabin_places, cruise_name,  customer_id, customer_email = res
 
                 result.append(ReservationSummarySchema(
-                    reservation_id=reservation_id,
+                    cruise_id=cruise_id,
                     customer_email=customer_email,
                     num_place=cabin_places,
-                    cruise_name=cruise_name
+                    cruise_name=cruise_name,
+                    customer_id=customer_id
                 ))
 
 
@@ -85,6 +86,7 @@ class ReservationService(BaseService):
                 "name_ship": reservation_data.cruise.ship.name_ship,
                 "gradoconf": reservation_data.cruise.ship.gradoconf,
             },
+            "itinerary_id": reservation_data.cruise.itinerary.id,
             "itinerary_name": reservation_data.cruise.itinerary.name_itinerary, 
             "cabins": [
                 {

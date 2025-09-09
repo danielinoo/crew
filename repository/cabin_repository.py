@@ -8,3 +8,7 @@ class CabinRepository(BaseRepository[Cabin]):
 
     def check_unique_constr(self, session: Session, ship_id, num_cabin):
         return session.query(self.model).filter(self.model.num == num_cabin, self.model.ship_id == ship_id).first()
+    
+    def list_cabin(self, session: Session, ship_id):
+        return session.query(self.model).filter(self.model.ship_id == ship_id).all()
+        

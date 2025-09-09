@@ -425,6 +425,7 @@ class ReservationDetailsSchema(AllReservationInfo):
         orm_mode = True
 
 class CruiseListData(BaseCruiseSchema):
+    itinerary_id: UUID
     name_itinerary: str
     ship: BaseShipSchema
     lowest_price: Optional[float]

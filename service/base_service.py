@@ -1,8 +1,9 @@
-from typing import Any, Protocol
+from typing import Any, Optional, Protocol
 from pydantic import BaseModel
 from sqlalchemy import UUID
 from sqlalchemy.orm import Session
 from database.database_manager import db_manager
+from schema.all_schemas import FilterInput
 from schema.base_schema import BaseModel
 
 #any--> qualsiasi tipo .. protocol --> funzione di typing avanzato per definire due interfacce strutturali
@@ -32,7 +33,8 @@ class RepositoryProtocol(Protocol):
 
 
     def deactivate(self, id: UUID): ...
-    
+
+    def filter_all(self, filters: FilterInput): ...
 class BaseService:
     #collegamento repository
     def __init__(self, repository: RepositoryProtocol) -> None:
@@ -42,6 +44,7 @@ class BaseService:
     def get_list(self) -> Any:
         with db_manager.get_session() as session:
             return self._repository.get_all(session)
+    
 
     def get_by_id(self, id: UUID) -> Any:
         with db_manager.get_session() as session:
@@ -73,4 +76,8 @@ class BaseService:
 
     def deactivate(self, id: UUID):
         with db_manager.get_session() as session:
-            return self._repository.deactivate(session, id)        
+            return self._repository.deactivate(session, id)       
+
+    def filter_all(self,filters: FilterInput):
+        with db_manager.get_session() as session:
+            return self._repository.filter_all(session, column_sort = filters.column_sort, ascending = filters.order, columns_search = filters.column_search, text = filters.text)

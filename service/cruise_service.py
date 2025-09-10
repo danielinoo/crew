@@ -1,7 +1,8 @@
 from collections import Counter
+from typing import List
 from uuid import UUID
 from repository.ship_repository import ShipRepository
-from schema.all_schemas import AllCruiseInfo, CruiseListData, CruiseSummary
+from schema.all_schemas import AllCruiseInfo, CruiseListData, CruiseSummary, FilterInput
 from models.dep_arr import DepArr
 from repository.cruise_repository import CruiseRepository
 from repository.destination_repository import DestinationRepository
@@ -42,6 +43,8 @@ class CruiseService(BaseService):
                 'highest_price': None,
                 }, from_attributes=True) for cruise in cruises_list]
 
+
+
     def get_cruise_details(self, cruise_id):
         with db_manager.get_session() as session:
             # 1) cruise, ship, itinerary, destination_associations query1
@@ -59,9 +62,11 @@ class CruiseService(BaseService):
                 "ship": {
                     "id": cruise_data.ship.id,
                     "name_ship": cruise_data.ship.name_ship,
+                    "is_enabled": cruise_data.ship.is_enabled,
                     "gradoconf": cruise_data.ship.gradoconf,
                 },
                 "itinerary_name": cruise_data.itinerary.name_itinerary,
+                "itinerary_id" : cruise_data.itinerary.id,
                 "destination_associations": [{
                     "id": deparr.id,
                     "arrive": deparr.arrive,
@@ -71,6 +76,7 @@ class CruiseService(BaseService):
                         "name_destination": deparr.destination.name_destination,
                         "continent": deparr.destination.continent,
                         "type_destination": deparr.destination.type_destination, 
+                        "is_enabled" : None
                     },
                 } for deparr in cruise_data.destination_associations],
                 # "available_cabins": [{
@@ -151,9 +157,9 @@ class CruiseService(BaseService):
 
     def search_filtered_cruises(self, num_guests, num_cabins, name_itinerary=None, date_start=None, date_end=None, cruise_type=None, gradoconf=None):
         with db_manager.get_session() as session:
-            fromatted_date_start = parser.parse(date_start)
+            formatted_date_start = parser.parse(date_start)
             formatted_date_end = parser.parse(date_end)
-            filtered_cruises = self.cruise_repository.search_filtered_cruises(session, name_itinerary, fromatted_date_start, formatted_date_end, cruise_type, gradoconf) 
+            filtered_cruises = self.cruise_repository.search_filtered_cruises(session, name_itinerary, formatted_date_start, formatted_date_end, cruise_type, gradoconf) 
             cruise_cabins = [{"cruise_id": cruise.id, "cabins_options": self.tuple_to_map(self.partizioni_nonordinate(num_guests, num_cabins))} for cruise in filtered_cruises]
             print(f"FILTERED CRUISES: {filtered_cruises}")
             if filtered_cruises:    
@@ -176,3 +182,42 @@ class CruiseService(BaseService):
                     }, from_attributes=True) for cruise in filtered_cruises]
             else:
                 raise NotFoundError("No cruises found")
+
+    def filter_cruises(self, filters: FilterInput) -> List[CruiseListData]:
+        with db_manager.get_session() as session:
+            ascending = True if filters.order != "desc" else False
+
+            cruises = self.cruise_repository.filter_all( session=session, column_sort=filters.column_sort, ascending=ascending, columns_search=filters.column_search, text=filters.text)
+
+            if not cruises:
+                raise NotFoundError("No cruises found with given filters")
+           
+            result = [
+                CruiseListData.model_validate(
+                    {
+                        "id": str(cruise.id),
+                        "name_cruise": cruise.name_cruise,
+                        "date_start": cruise.date_start,
+                        "date_end": cruise.date_end,
+                        "type_cruise": cruise.type_cruise,
+                        "img_url": cruise.img_url,
+                        "is_enabled": cruise.is_enabled,
+                        "name_itinerary": cruise.itinerary.name_itinerary if cruise.itinerary else None,
+                        "ship": {
+                            "id": cruise.ship.id if cruise.ship else None,
+                            "name_ship": cruise.ship.name_ship if cruise.ship else None,
+                            "gradoconf": cruise.ship.gradoconf if cruise.ship else None,
+                            "is_enabled": cruise.ship.is_enabled if cruise.ship else None,
+                        },
+                        "lowest_price": self.ship_repository.get_lowest_available_price(
+                            session, cruise.ship.id
+                        ) if cruise.ship else None,
+                        "highest_price": None,
+                    },
+                    from_attributes=True,
+                )
+                for cruise in cruises
+            ]
+
+
+            return result

@@ -6,6 +6,7 @@ from typing import List, Optional, Type, TypeVar, Generic
 from sqlalchemy.orm import Session, load_only, raiseload
 from sqlalchemy.exc import SQLAlchemyError
 from uuid import UUID
+from sqlalchemy import inspect, asc, desc
 
 T = TypeVar('T')
 class BaseRepository(Generic[T]):
@@ -37,7 +38,8 @@ class BaseRepository(Generic[T]):
 
           # raiseload('*') vieta caricamento di qualsiasi relazione  load_only(*columns)-> carica solo le colonne specifiche
         return session.query(self.model).options(load_only(*columns),raiseload('*')).offset(skip).limit(limit).all()
-    
+
+
     
     def update(self, session: Session, id: UUID, **kwargs) -> Optional[T]:
         """Update a record"""
@@ -83,3 +85,28 @@ class BaseRepository(Generic[T]):
         except SQLAlchemyError as e:
             session.rollback()
             raise e
+
+    def filter_all( self, session: Session, column_sort: Optional[str] = None, ascending: bool = True, columns_search: Optional[str] = None, text: Optional[str] = None, skip: int = 0, limit: int = 100 ):
+        columns = [getattr(self.model, c.key) for c in inspect(self.model).mapper.column_attrs]
+        query = session.query(self.model).options(load_only(*columns))
+        
+        # Filtra per testo
+        if columns_search and text is not None:
+            if not hasattr(self.model, columns_search):
+                raise ValueError(f"Model {self.model.__name__} has no column '{columns_search}'")
+            column_attr = getattr(self.model, columns_search)
+            search_pattern = f"%{text}%"
+            query = query.filter(column_attr.ilike(search_pattern))
+        
+        # Ordina colonne
+        if column_sort:
+            if not hasattr(self.model, column_sort):
+                raise ValueError(f"Model {self.model.__name__} has no column '{column_sort}'")
+            sort_attr = getattr(self.model, column_sort)
+            order_func = asc if ascending else desc
+            query = query.order_by(order_func(sort_attr))
+        
+        # Applica offset e limit
+        query = query.offset(skip).limit(limit)
+        
+        return query.all()

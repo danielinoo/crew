@@ -2,7 +2,7 @@ from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException 
 
-from schema.all_schemas import ReservationDetailsSchema, UserSchema
+from schema.all_schemas import  FilterInput, ReservationDetailsSchema, ReservationSummarySchema, UserSchema
 from utility.dependencies import session_user, is_user_authorized
 
 from .cruise_routes import cruise_service
@@ -24,6 +24,7 @@ def get_all_reservations(session : session_user ,authorization: Annotated[UserSc
 @router.get("/summary")
 def get_reservation_summary(session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return service.get_reservation_summary()
+
 
 @router.get("/{reservation_id}", response_model=ReservationDetailsSchema)
 def get_reservation(session : session_user,reservation_id: UUID):
@@ -56,3 +57,6 @@ def create_reservation(reservation: BaseReservationSchema, type_cabins: str):
 def update_reservation(session : session_user,reservation_id: str, updated_data: BaseReservationSchema):
     return service.put_update(reservation_id, updated_data)
 
+@router.post("/summary/filter" )
+def search_reservations(data: FilterInput):
+    return service.filter_summary(data)

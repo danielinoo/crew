@@ -2,7 +2,7 @@ from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
 
-from schema.all_schemas import AllShipInfo, BaseShipSchema, ShipCreationSchema, ShipUpdateSchema, UserSchema
+from schema.all_schemas import AllShipInfo, BaseShipSchema, FilterInput, ShipCreationSchema, ShipUpdateSchema, UserSchema
 from service.ship_service import ShipService
 from utility.dependencies import is_user_authorized, session_user
 from utility.exceptions import NotFoundError
@@ -17,8 +17,10 @@ ship_service = ShipService()
 
 #lista di navi 
 @router.get("", response_model=List[BaseShipSchema])
+
 def get_ship_list():
     return ship_service.get_list()
+
 
 #get by id
 @router.get("/{ship_id}", response_model=AllShipInfo)
@@ -48,3 +50,7 @@ def delete_ship(ship_id: UUID, session: session_user, authorization: Annotated[U
     if ship is None:
         raise NotFoundError("Ship not found")
     return ship_service.deactivate(ship_id)
+
+@router.post("/filter", response_model=List[BaseShipSchema])
+def filter_ship(data: FilterInput):
+    return ship_service.filter_all(filters=data)

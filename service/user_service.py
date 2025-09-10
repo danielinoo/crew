@@ -1,4 +1,4 @@
-from schema.all_schemas import CountUser
+from schema.all_schemas import CountUser, FilterUser
 from repository.user_repository import UserRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
@@ -28,7 +28,11 @@ class UserService(BaseService):
                 customer_inactive=stats.inactive_customers
             )
             return result
-
+        
+    def filter_user(self, filters: FilterUser) :
+        with db_manager.get_session() as session:
+            users = self.user_repository.filter_user(session, user_type=filters.type_user,column_search=filters.column_search, text=filters.text, column_sort=filters.column_sort, ascending=filters.order)
+            return users
 
 
 

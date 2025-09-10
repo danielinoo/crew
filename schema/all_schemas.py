@@ -60,22 +60,6 @@ class TotalCustomerSchema(UserSchema):
         orm_mode = True
     ...
 
-#questo collegato al DB
-class ReservationDB(ModelBaseInfo):
-    
-    num_places : int
-    cruise_id: UUID
-    customer_id: UUID
-
-
-#per input
-class ReservationSchema(BaseModel):
-    
-    num_places : int
-    cruise_id: UUID
-    customer_id: UUID
-    
-
 class CustomerUpdateSchema(UserSchema):
     
     name_customer: Optional[str]
@@ -120,28 +104,24 @@ class UpdateCabinSchema(BaseModel):
     class Config:
         orm_mode = True
 
-#collegamento al db
-# class CabinAllInfo(BaseModel):
 class CabinAllInfo(ModelBaseInfo):
     id: UUID
     num: str
-    ship_id : UUID
-    # ship_name: str
+    ship_id: UUID
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     num_places: int
     price: float
-    is_enabled: bool
+
     class Config:
         orm_mode = True
 
 
-#questo collegato per input
 class BaseReservationSchema(BaseModel):
     num_places : int
     cruise_id: UUID
     customer_id: UUID
+    cabins: List[UUID]
 
-#per collegamneto al model
 class ReservationSchema(ModelBaseInfo):
 
     num_places : int
@@ -192,8 +172,6 @@ class BaseItinerarySchema(BaseModel):
     id: UUID
     name_itinerary: str
     is_enabled: bool
-    created_at: datetime
-    updated_at: datetime
     class Config:
         orm_mode = True
 
@@ -227,6 +205,7 @@ class DepArrSchema(ModelBaseInfo):
 class AllCruiseInfo(BaseCruiseSchema):
     
     ship: BaseShipSchema 
+    itinerary_id: UUID
     itinerary_name: str
     itinerary_id: UUID
     destination_associations: List[DepArrSchema]
@@ -248,7 +227,6 @@ class AllItineraryInfo(BaseModel):
 
     id: UUID
     name_itinerary : str
-    is_enabled: bool
     cruises: List[BaseCruiseSchema]
     destinations: List[BaseDestinationSchema]
     
@@ -440,6 +418,7 @@ class ItineraryReservations(BaseModel):
 class ReservationDetailsSchema(AllReservationInfo):
 
     ship: BaseShipSchema
+    itinerary_id: UUID
     itinerary_name: str
     cabins: List[BaseCabinSchema]
 
@@ -447,6 +426,7 @@ class ReservationDetailsSchema(AllReservationInfo):
         orm_mode = True
 
 class CruiseListData(BaseCruiseSchema):
+    itinerary_id: UUID
     name_itinerary: str
     ship: BaseShipSchema
     lowest_price: Optional[float] = None
@@ -508,3 +488,27 @@ class FilterInput(BaseModel):
 
 class FilterUser(FilterInput):
     type_user: Optional[str] = None
+class CabinsFiltersInput(BaseModel):
+    num_guests: int
+    singola: int
+    doppia: int
+    famigliare: int
+    min_price: Optional[float]
+    max_price: Optional[float]
+   
+class CabinDB(BaseModel):
+    id: UUID
+    num: str
+    ship_id: UUID
+    type_cabin: Literal['singola', 'doppia', 'famigliare']
+    num_places: int
+    price: float
+
+
+class CabinsListData(BaseModel):
+    lowest_price: float
+    highest_price: float
+    cabins: List[CabinDB]
+
+    class Config:
+        orm_mode = True

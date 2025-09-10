@@ -1,8 +1,9 @@
 from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
+from service.ship_service import ShipService
 from utility.dependencies import is_user_authorized, session_user
-from schema.all_schemas import BaseCruiseSchema, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersInput, CruiseListData, CruiseUpdateSchema, DepArrSchema, FilterInput, UserSchema, CruiseResponse
+from schema.all_schemas import BaseCruiseSchema, CabinDB, CabinsFiltersInput, CabinsListData, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersInput, CruiseListData, CruiseUpdateSchema, DepArrSchema, FilterInput, UserSchema, CruiseResponse
 from service.cruise_service import CruiseService
 from utility.exceptions import NotFoundError
 
@@ -12,6 +13,7 @@ router = APIRouter(
 )
 
 cruise_service = CruiseService()
+ship_service = ShipService()
 
 @router.get("", response_model=List[CruiseListData] )
 def get_cruise_list():
@@ -72,3 +74,20 @@ def search_filtered_cruises(data: CruiseFiltersInput):
 @router.post("/filter", response_model=List[CruiseListData])
 def search_cruises(data: FilterInput):
     return cruise_service.filter_cruises(filters= data)
+
+
+@router.get("/get_available_cabins/{cruise_id}", response_model=CabinsListData)
+def get_cabins_by_cruiseId(cruise_id: UUID):
+    cruise = cruise_service.get_by_id(cruise_id)
+    if not cruise: 
+        raise NotFoundError("Cruise not found")
+    available_cabins = ship_service.get_cabins(cruise.ship_id, cruise_id)    
+    return available_cabins
+
+@router.post("/filtered_cabins/{cruise_id}", response_model=List[CabinDB])
+def get_filtered_cabins(cruise_id: UUID, data: CabinsFiltersInput):
+    cruise = cruise_service.get_by_id(cruise_id)
+    if not cruise: 
+        raise NotFoundError("Cruise not found")
+    available_cabins = ship_service.get_filtered_cabins(cruise.ship_id, cruise_id, data.singola, data.doppia, data.famigliare, data.min_price, data.max_price)
+    return available_cabins

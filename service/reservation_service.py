@@ -86,6 +86,7 @@ class ReservationService(BaseService):
                 "name_ship": reservation_data.cruise.ship.name_ship,
                 "gradoconf": reservation_data.cruise.ship.gradoconf,
             },
+            "itinerary_id": reservation_data.cruise.itinerary.id,
             "itinerary_name": reservation_data.cruise.itinerary.name_itinerary, 
             "cabins": [
                 {

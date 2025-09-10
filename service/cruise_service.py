@@ -9,7 +9,6 @@ from repository.destination_repository import DestinationRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
 from utility.exceptions import NotFoundError
-from dateutil import parser
 
 cruise_repository = CruiseRepository()
 
@@ -32,6 +31,7 @@ class CruiseService(BaseService):
                 'type_cruise': cruise.type_cruise, 
                 'img_url': cruise.img_url, 
                 'is_enabled': cruise.is_enabled, 
+                'itinerary_id': cruise.itinerary_id,
                 'name_itinerary': cruise.name_itinerary, 
                 'ship': {
                     'id' : cruise.ship_id, 
@@ -47,10 +47,7 @@ class CruiseService(BaseService):
 
     def get_cruise_details(self, cruise_id):
         with db_manager.get_session() as session:
-            # 1) cruise, ship, itinerary, destination_associations query1
             cruise_data = self.cruise_repository.get_cruise_details(session, cruise_id)
-            # 2) available_cabins query2 in base a cruise_data.ship_id
-           # available_cabins = self.ship_repository.get_available_cabins(session, cruise_data.ship.id, cruise_id)
             return AllCruiseInfo.model_validate({
                 "id": cruise_data.id,
                 "name_cruise": cruise_data.name_cruise,
@@ -65,6 +62,7 @@ class CruiseService(BaseService):
                     "is_enabled": cruise_data.ship.is_enabled,
                     "gradoconf": cruise_data.ship.gradoconf,
                 },
+                "itinerary_id": cruise_data.itinerary.id,
                 "itinerary_name": cruise_data.itinerary.name_itinerary,
                 "itinerary_id" : cruise_data.itinerary.id,
                 "destination_associations": [{
@@ -79,14 +77,6 @@ class CruiseService(BaseService):
                         "is_enabled" : None
                     },
                 } for deparr in cruise_data.destination_associations],
-                # "available_cabins": [{
-                #     "id": cabin.id,
-                #     "num": cabin.num,
-                #     "ship_id": cabin.ship_id,
-                #     "type_cabin": cabin.type_cabin,
-                #     "num_places": cabin.num_places,
-                #     "price": cabin.price,
-                # } for cabin in available_cabins]
             })
 
     def get_by_id(self, cruise_id):
@@ -157,9 +147,11 @@ class CruiseService(BaseService):
 
     def search_filtered_cruises(self, num_guests, num_cabins, name_itinerary=None, date_start=None, date_end=None, cruise_type=None, gradoconf=None):
         with db_manager.get_session() as session:
-            formatted_date_start = parser.parse(date_start)
-            formatted_date_end = parser.parse(date_end)
-            filtered_cruises = self.cruise_repository.search_filtered_cruises(session, name_itinerary, formatted_date_start, formatted_date_end, cruise_type, gradoconf) 
+            if date_start:
+                date_start = parser.parse(date_start)
+            if date_end:
+                date_end = parser.parse(date_end)
+            filtered_cruises = self.cruise_repository.search_filtered_cruises(session, name_itinerary, date_start, date_end, cruise_type, gradoconf) 
             cruise_cabins = [{"cruise_id": cruise.id, "cabins_options": self.tuple_to_map(self.partizioni_nonordinate(num_guests, num_cabins))} for cruise in filtered_cruises]
             print(f"FILTERED CRUISES: {filtered_cruises}")
             if filtered_cruises:    
@@ -171,6 +163,7 @@ class CruiseService(BaseService):
                     'type_cruise': cruise.type_cruise, 
                     'img_url': cruise.img_url, 
                     'is_enabled': cruise.is_enabled, 
+                    'itinerary_id': cruise.itinerary_id,
                     'name_itinerary': cruise.name_itinerary, 
                     'ship': {
                         'id' : cruise.ship_id, 

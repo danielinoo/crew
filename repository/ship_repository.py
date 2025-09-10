@@ -110,5 +110,4 @@ class ShipRepository(BaseRepository[Ship]):
                         return NotFoundError("Not enough cabins available")
         if type_conditions:
             query = query.where(or_(*type_conditions))
-        print("\n\n\n\n\n\n QUERY EXECUTION")
         return query

@@ -138,7 +138,6 @@ class CruiseService(BaseService):
 
     def tuple_to_map(self, results):
         return [dict(Counter(res)) for res in results]
-    
 
     def search_filtered_cruises(self, num_guests, num_cabins, name_itinerary=None, date_start=None, date_end=None, cruise_type=None, gradoconf=None):
         with db_manager.get_session() as session:
@@ -148,7 +147,6 @@ class CruiseService(BaseService):
                 date_end = parser.parse(date_end)
             filtered_cruises = self.cruise_repository.search_filtered_cruises(session, name_itinerary, date_start, date_end, cruise_type, gradoconf) 
             cruise_cabins = [{"cruise_id": cruise.id, "cabins_options": self.tuple_to_map(self.partizioni_nonordinate(num_guests, num_cabins))} for cruise in filtered_cruises]
-            print(f"FILTERED CRUISES: {filtered_cruises}")
             if filtered_cruises:    
                 return [CruiseListData.model_validate({
                     'id': str(cruise.id), 

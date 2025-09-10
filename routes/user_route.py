@@ -5,7 +5,7 @@ from utility.exceptions import NotFoundError
 from utility.security import get_password_hash
 from service.user_service import UserService
 from utility.dependencies import session_user
-from schema.all_schemas import BaseUser, UserDetails, UserInfo
+from schema.all_schemas import BaseUser, FilterInput, FilterUser , TypeUserFilter, UserDetails, UserInfo
 
 
 router = APIRouter(prefix="/users", tags=["users"],
@@ -21,6 +21,7 @@ def count_users():
 @router.get("/", response_model=List[UserInfo])
 def get_ship_list():
     return service.get_list()
+
 
 @router.get("/{id}", response_model= UserDetails)
 def get_ship(id: UUID):
@@ -65,3 +66,8 @@ def update_user(id_user: str, session : session_user, user : BaseUser):
 @router.delete("/{user_id}")
 def delete_user(user_id: UUID):
     return service.deactivate(user_id)
+
+@router.post("/filter", response_model=List[UserInfo])
+def filter_user(data: FilterUser):
+    return service.filter_user(filters=data)
+    

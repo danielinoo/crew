@@ -3,7 +3,7 @@ import decimal
 from typing import Any, List, Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from schema.base_schema import ModelBaseInfo, SearchOptions
 
@@ -101,7 +101,6 @@ class UpdateCabinSchema(BaseModel):
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     num_places: int
     price: float
-
     class Config:
         orm_mode = True
 
@@ -157,16 +156,16 @@ class BaseCruiseSchema(ModelBaseInfo):
     img_url: Optional[str]
     is_enabled: Optional[bool]
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
+
 
 class BaseShipSchema(BaseModel):
     id : UUID
     name_ship: str
     gradoconf: Literal["1", "2", "3", "4", "5"]
+    is_enabled: bool
+    model_config = ConfigDict(from_attributes=True)
 
-    class Config:
-        orm_mode = True
 
 # per get_all tabella generale index frontend
 class BaseItinerarySchema(BaseModel):
@@ -181,6 +180,7 @@ class BaseDestinationSchema(ModelBaseInfo):
     name_destination: str
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
+    is_enabled: Optional[bool] = None
     class Config:
             orm_mode = True
 
@@ -207,6 +207,7 @@ class AllCruiseInfo(BaseCruiseSchema):
     ship: BaseShipSchema 
     itinerary_id: UUID
     itinerary_name: str
+    itinerary_id: UUID
     destination_associations: List[DepArrSchema]
 
     class Config:
@@ -428,11 +429,11 @@ class CruiseListData(BaseCruiseSchema):
     itinerary_id: UUID
     name_itinerary: str
     ship: BaseShipSchema
-    lowest_price: Optional[float]
-    highest_price: Optional[float]
+    lowest_price: Optional[float] = None
+    highest_price: Optional[float] = None
 
-    class Config:
-        orm_mode = True
+
+    model_config = ConfigDict(from_attributes=True)
 
 class UserInfo(BaseModel):
     id: UUID
@@ -441,6 +442,9 @@ class UserInfo(BaseModel):
     type_user: Literal["customer", "admin", "marketing"]
     is_enabled: bool
 
+# per chiamata post filtro user per tipo
+class TypeUserFilter(BaseModel):
+    type_user: str
 
 
 class UserDetails(BaseModel):
@@ -476,6 +480,14 @@ class CruiseFiltersInput(BaseModel):
     gradoconf: Optional[List[Literal["1", "2", "3", "4", "5"]]]
 
 
+class FilterInput(BaseModel):
+    column_search: Optional[str] = None
+    text: Optional[str] = None
+    column_sort: Optional[str] = None
+    order: Optional[Literal["asc", "desc"]] = None
+
+class FilterUser(FilterInput):
+    type_user: Optional[str] = None
 class CabinsFiltersInput(BaseModel):
     num_guests: int
     singola: int

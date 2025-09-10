@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List
+from typing import Optional
 import sqlalchemy
 from sqlalchemy.orm import Session, selectinload, load_only
 from models.cab_res import CabRes
@@ -12,6 +12,8 @@ from models.reservation import Reservation
 from models.ship import Ship
 from repository.base_repository import BaseRepository
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import asc, desc
+
 
 from schema.all_schemas import CustomerReservationInfo
 
@@ -93,3 +95,60 @@ class ReservationRepository(BaseRepository[Reservation]):
             .all()
         )
         return results
+    
+
+
+    def filter_summary(
+        self,
+        session: Session,
+        column_sort: Optional[str] = None,
+        ascending: bool = True,
+        column_search: Optional[str] = None,
+        text: Optional[str] = None,
+        skip: int = 0,
+        limit: int = 100
+    ):
+        
+        query = (
+            session.query(
+                Cruise.id.label("cruise_id"),
+                Cabin.num_places.label("cabin_places"),
+                Cruise.name_cruise,
+                Customer.id.label("customer_id"),
+                User.email.label("customer_email")
+            )
+            .select_from(Reservation)
+            .join(CabRes, CabRes.reservation_id == Reservation.id)
+            .join(Cabin, Cabin.id == CabRes.cabin_id)
+            .join(Cruise, Cruise.id == Reservation.cruise_id)
+            .join(Customer, Customer.id == Reservation.customer_id)
+            .join(User, User.id == Customer.id)
+            .filter(Reservation.is_enabled == True)
+        )
+        if column_search and text is not None:
+            search_pattern = f"%{text}%"
+            if column_search == "customer_email":
+                query = query.filter(User.email.ilike(search_pattern))
+            elif hasattr(Reservation, column_search):
+                query = query.filter(getattr(Reservation, column_search).ilike(search_pattern))
+            else:
+                raise ValueError(f"Column '{column_search}' not found for search")
+
+    
+        if column_sort:
+            if column_sort == "customer_email":
+                sort_attr = User.email
+            elif hasattr(Reservation, column_sort):
+                sort_attr = getattr(Reservation, column_sort)
+            elif hasattr(Cruise, column_sort):
+                sort_attr = getattr(Cruise, column_sort)
+            else:
+                raise ValueError(f"Cannot sort by column '{column_sort}'")
+            order_func = asc if ascending else desc
+            query = query.order_by(order_func(sort_attr))
+
+        
+        query = query.offset(skip).limit(limit)
+
+        return query.all()
+

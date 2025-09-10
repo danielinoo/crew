@@ -1,3 +1,5 @@
+from typing import Optional
+from sqlalchemy import asc, desc
 import sqlalchemy
 from sqlalchemy.orm import Session, joinedload, selectinload, load_only
 from models.destination import Destination
@@ -92,3 +94,48 @@ class CruiseRepository(BaseRepository[Cruise]):
                 (Ship.gradoconf.in_(gradoconf)) if gradoconf is not None else True
             ).all()
     
+    def filter_all(
+        self,
+        session: Session,
+        column_sort: Optional[str] = None,
+        ascending: bool = True,
+        columns_search: Optional[str] = None,
+        text: Optional[str] = None,
+        skip: int = 0,
+        limit: int = 100,
+    ):
+        
+        query = (
+            session.query(self.model)
+            .join(self.model.ship)       
+            .join(self.model.itinerary)   
+            .options(
+                selectinload(self.model.ship),       
+                selectinload(self.model.itinerary)   
+            )
+        )
+
+        
+        if columns_search and text is not None:
+            if not hasattr(self.model, columns_search):
+                raise ValueError(
+                    f"Model {self.model.__name__} has no column '{columns_search}'"
+                )
+            column_attr = getattr(self.model, columns_search)
+            search_pattern = f"%{text}%"
+            query = query.filter(column_attr.ilike(search_pattern))
+
+        
+        if column_sort:
+            if not hasattr(self.model, column_sort):
+                raise ValueError(
+                    f"Model {self.model.__name__} has no column '{column_sort}'"
+                )
+            sort_attr = getattr(self.model, column_sort)
+            order_func = asc if ascending else desc
+            query = query.order_by(order_func(sort_attr))
+
+       
+        query = query.offset(skip).limit(limit)
+
+        return query.all()

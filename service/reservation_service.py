@@ -1,7 +1,7 @@
 from typing import List
 
 from sqlalchemy import UUID
-from schema.all_schemas import ReservationDetailsSchema, ReservationSummarySchema
+from schema.all_schemas import FilterInput, ReservationDetailsSchema, ReservationSummarySchema
 from models.cab_res import CabRes
 from models.cabins import Cabin
 from models.reservation import Reservation
@@ -97,3 +97,24 @@ class ReservationService(BaseService):
                 for cabin in reservation_data.cabins
             ] 
         })
+    
+    def filter_summary(self, filters : FilterInput) -> List[ReservationSummarySchema]:
+        with db_manager.get_session() as session:
+            reservations = self.reservation_repository.filter_summary(session=session,column_search= filters.column_search,text= filters.text, column_sort = filters.column_sort, ascending = filters.order)
+            result: List[ReservationSummarySchema] = []
+
+            for res in reservations:
+                cruise_id, cabin_places, cruise_name, customer_id, customer_email = res
+
+                result.append(
+                    ReservationSummarySchema(
+                        cruise_id=cruise_id,
+                        customer_email=customer_email,
+                        num_place=cabin_places,
+                        cruise_name=cruise_name,
+                        customer_id=customer_id
+                    )
+                )
+
+            return result
+

@@ -37,7 +37,7 @@ class ShipService(BaseService):
                     "ship_id": cabin.ship_id,
                     "type_cabin": cabin.type_cabin,
                     "num_places": cabin.num_places,
-                    "price": cabin.price 
+                    "price": round(cabin.price, 2) 
                 } for cabin in available_cabins]
             })
 
@@ -55,6 +55,6 @@ class ShipService(BaseService):
                     "ship_id": cabin.ship_id,
                     "type_cabin": cabin.type_cabin,
                     "num_places": cabin.num_places,
-                    "price": cabin.price 
+                    "price": round(cabin.price, 2)
                 }, from_attributes=True )for cabin in available_cabins]
             

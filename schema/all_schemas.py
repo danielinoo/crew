@@ -207,7 +207,6 @@ class AllCruiseInfo(BaseCruiseSchema):
     ship: BaseShipSchema 
     itinerary_id: UUID
     itinerary_name: str
-    itinerary_id: UUID
     destination_associations: List[DepArrSchema]
 
     class Config:

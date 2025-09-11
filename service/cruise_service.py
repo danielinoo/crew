@@ -168,6 +168,7 @@ class CruiseService(BaseService):
                         'id' : cruise.ship_id, 
                         'name_ship': cruise.name_ship,
                         'gradoconf': cruise.gradoconf,
+                        'is_enabled': cruise.ship_is_enabled
                     },
                     'lowest_price': [self.ship_repository.get_cheapest_option(session, elem["cruise_id"], elem["cabins_options"]) for elem in cruise_cabins if elem["cruise_id"] == cruise.id][0],
                     'highest_price': [self.ship_repository.get_most_exp_option(session, elem["cruise_id"], elem["cabins_options"]) for elem in cruise_cabins if elem["cruise_id"] == cruise.id][0]

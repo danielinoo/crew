@@ -469,6 +469,7 @@ class CustomerReservationInfo(BaseModel):
         
     class Config:
         orm_mode = True 
+
 class CruiseFiltersInput(BaseModel):
     num_guests: int
     num_cabins: int
@@ -477,7 +478,6 @@ class CruiseFiltersInput(BaseModel):
     date_end: Optional[str]
     cruise_type: Optional[List[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]]]
     gradoconf: Optional[List[Literal["1", "2", "3", "4", "5"]]]
-
 
 class FilterInput(BaseModel):
     column_search: Optional[str] = None

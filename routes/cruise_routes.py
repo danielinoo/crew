@@ -15,12 +15,10 @@ router = APIRouter(
 cruise_service = CruiseService()
 ship_service = ShipService()
 
-@router.get("", response_model=List[CruiseListData] )
+@router.get("", response_model=List[CruiseListData])
 def get_cruise_list():
     cruise_list = cruise_service.get_cruise_list()
-    print(cruise_list[0])
     return cruise_list
-
 
 @router.get("/summary")
 def cruise_summary():

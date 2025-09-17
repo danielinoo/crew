@@ -164,8 +164,8 @@ class BaseShipSchema(BaseModel):
     name_ship: str
     gradoconf: Literal["1", "2", "3", "4", "5"]
     is_enabled: bool
+    
     model_config = ConfigDict(from_attributes=True)
-
 
 # per get_all tabella generale index frontend
 class BaseItinerarySchema(BaseModel):
@@ -430,7 +430,6 @@ class CruiseListData(BaseCruiseSchema):
     ship: BaseShipSchema
     lowest_price: Optional[float] = None
     highest_price: Optional[float] = None
-
 
     model_config = ConfigDict(from_attributes=True)
 

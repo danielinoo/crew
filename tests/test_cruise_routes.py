@@ -2,13 +2,11 @@ from datetime import datetime
 from unittest.mock import patch
 from uuid import uuid4
 from fastapi import FastAPI
-from fastapi.exceptions import RequestValidationError, ResponseValidationError
+from fastapi.exceptions import ResponseValidationError
 from fastapi.testclient import TestClient
 import pytest
-
 from routes.list_routes import main_routers
-from schema.all_schemas import AllCruiseInfo, BaseDestinationSchema, BaseShipSchema, CruiseCreationSchema, CruiseListData, CruiseSummary, DepArrSchema, UserSchema
-from utility.exceptions import NotFoundError
+from schema.all_schemas import AllCruiseInfo, BaseDestinationSchema, BaseShipSchema, CruiseListData, CruiseSummary, DepArrSchema
 
 app = FastAPI()
 app.include_router(main_routers)
@@ -167,24 +165,3 @@ def test_get_cruise_validation_error(mock_service):
     with pytest.raises(ResponseValidationError):
         client.get(f"{base_url}/{cruise_id}")
     mock_service.get_cruise_details.assert_called_once()
-
-@patch('routes.cruise_routes.cruise_service')
-def test_create_cruise_successful(mock_service):
-    """ Should return 200 OK and a CruiseCreationSchema obj """
-    authorized_user = UserSchema(
-        id=str(uuid4()),
-        email="ciao@ciao.it",
-        password="ciaociao",
-        type_user="admin"
-    )
-    mocked_schema = CruiseCreationSchema(
-        ship_id=str(uuid4()),
-        itinerary_id=str(uuid4()),
-        name_cruise="Sunset Mediterranean",
-        date_start=datetime(2025, 10, 1, 15, 0),
-        date_end=datetime(2025, 10, 1, 15, 0),
-        type_cruise="Per famiglia e bambini"
-    )
-    mock_service.add.return_value = mocked_schema
-    response = client.post(base_url, headers={"session": authorized_user, "authorization": authorized_user}, json=mocked_schema.model_dump_json())
-    assert response.status_code == 200

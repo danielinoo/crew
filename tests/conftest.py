@@ -1,4 +1,11 @@
+from fastapi import FastAPI, Request
 import pytest
+from uuid import uuid4
+from fastapi.testclient import TestClient
+from schema.all_schemas import UserSchema
+from utility.dependencies import get_current_user, is_user_authorized
+from routes.list_routes import main_routers
+from utility.exceptions import AuthError
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
@@ -9,3 +16,67 @@ def pytest_runtest_makereport(item, call):
     docstring = getattr(test_fn, '__doc__')
     if docstring:
         report.nodeid = docstring
+
+@pytest.fixture
+def fake_user():
+    return UserSchema(
+        id = str(uuid4()),
+        email = "admin@email.it",
+        password = "ciaociao",
+        type_user = "admin"
+    )
+
+@pytest.fixture
+def fake_user_customer():
+    return UserSchema(
+        id = str(uuid4()),
+        email = "admin@email.it",
+        password = "ciaociao",
+        type_user = "customer"
+    )
+
+app = FastAPI()
+app.include_router(main_routers)
+
+# 1) user exists and is authorized
+@pytest.fixture
+def client_mocked_session_user(fake_user):
+
+    async def override_get_current_user(request: Request, session=None):
+        request.state.user = fake_user
+        return fake_user
+
+    def override_is_user_authorized(role: str):
+        async def dependency(*args, **kwargs):
+            return fake_user
+        return dependency
+
+    app.dependency_overrides[get_current_user] = override_get_current_user
+    app.dependency_overrides[is_user_authorized("admin")] = override_is_user_authorized("admin")
+    return TestClient(app)
+
+# 2) user exists but is not authorized
+@pytest.fixture
+def client_mocked_session_user_unauthorized(fake_user_customer):
+
+    async def override_get_current_user(request: Request, session=None):
+        request.state.user = fake_user_customer
+        return fake_user_customer
+
+    def override_is_user_authorized(role: str):
+        async def dependency(*args, **kwargs):
+            return fake_user_customer
+        return dependency
+
+    app.dependency_overrides[get_current_user] = override_get_current_user
+    app.dependency_overrides[is_user_authorized("admin")] = override_is_user_authorized("admin")
+    return TestClient(app)
+
+# 3) user does not exist
+@pytest.fixture
+def client_mocked_session_user_error():
+    async def override_get_current_user(request: Request, session=None):
+        raise AuthError("Token non presente")
+    
+    app.dependency_overrides[get_current_user] = override_get_current_user
+    return TestClient(app)

@@ -5,8 +5,10 @@ from fastapi import FastAPI
 from fastapi.exceptions import ResponseValidationError
 from fastapi.testclient import TestClient
 import pytest
+from models.cruise import Cruise
 from routes.list_routes import main_routers
-from schema.all_schemas import AllCruiseInfo, BaseDestinationSchema, BaseShipSchema, CruiseListData, CruiseSummary, DepArrSchema
+from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, BaseDestinationSchema, BaseShipSchema, CabinDB, CabinsListData, CruiseCreationSchema, CruiseFiltersInput, CruiseListData, CruiseResponse, CruiseSummary, CruiseUpdateSchema, DepArrSchema, FilterInput
+from utility.exceptions import NotFoundError
 
 app = FastAPI()
 app.include_router(main_routers)
@@ -15,17 +17,17 @@ client = TestClient(app)
 base_url = "/api/v0/cruise"
 
 mocked_cruiselistdata = [CruiseListData(
-    id= str(uuid4()),
+    id= uuid4(),
     name_cruise= "Sunset Mediterranean",
     date_start= datetime(2025, 10, 1, 15, 0),
     date_end= datetime(2025, 10, 8, 9, 0),
     type_cruise= "Per famiglia",
     img_url= "http://example.com/cruise.jpg",
     is_enabled= True,
-    itinerary_id= str(uuid4()),
+    itinerary_id= uuid4(),
     name_itinerary= "Mediterranean Escape",
     ship= BaseShipSchema(
-        id= str(uuid4()),
+        id= uuid4(),
         name_ship= "Ocean Explorer",
         gradoconf= "5",
         is_enabled= True
@@ -35,7 +37,7 @@ mocked_cruiselistdata = [CruiseListData(
 )]
 
 mocked_allcruiseinfo = AllCruiseInfo(
-    id= str(uuid4()),
+    id= uuid4(),
     name_cruise= "Sunset Mediterranean",
     date_start= datetime(2025, 10, 1, 15, 0),
     date_end= datetime(2025, 10, 8, 9, 0),
@@ -43,25 +45,95 @@ mocked_allcruiseinfo = AllCruiseInfo(
     img_url= "http://example.com/cruise.jpg",
     is_enabled= True,
     ship= BaseShipSchema(
-        id= str(uuid4()),
+        id= uuid4(),
         name_ship= "Ocean Explorer",
         gradoconf= "5",
         is_enabled= True
     ),
-    itinerary_id= str(uuid4()),
+    itinerary_id= uuid4(),
     itinerary_name= "Mediterranean Escape",
     destination_associations=[DepArrSchema(
-        id=str(uuid4()),
+        id=uuid4(),
         arrive=datetime(2025, 10, 1, 15, 0),
         departure=datetime(2025, 10, 1, 15, 0),
         destination=BaseDestinationSchema(
-            id=str(uuid4()),
+            id=uuid4(),
             name_destination="Ostia",
             continent="Europe",
             type_destination="Divertente",
             is_enabled=True
         )
     )]
+)
+
+
+mocked_cruisecreationschema = CruiseCreationSchema(
+    ship_id=uuid4(),
+    itinerary_id=uuid4(),
+    name_cruise="Sunset Mediterranean",
+    date_start=datetime(2025, 10, 1, 15, 0),
+    date_end=datetime(2025, 10, 1, 15, 0),
+    type_cruise="Per famiglia e bambini"
+)
+
+mocked_cruiseupdateschema = CruiseUpdateSchema(
+    ship_id=uuid4(),
+    itinerary_id=uuid4(),
+    name_cruise="Sunset Mediterranean",
+    date_start=datetime(2025, 10, 1, 15, 0),
+    date_end=datetime(2025, 10, 1, 15, 0),
+    type_cruise="Luna di miele tradizionale"
+)
+
+mocked_cruiseresponse = CruiseResponse(
+    id=uuid4(),
+    created_at=datetime.now(), 
+    updated_at=datetime.now(),
+    name_cruise="Sunset Mediterranean",
+    date_start=datetime(2025, 10, 1, 15, 0),
+    date_end=datetime(2025, 10, 1, 15, 0),
+    type_cruise="Luna di miele tradizionale",
+    ship_id=uuid4(),
+    itinerary_id=uuid4(),
+    is_enabled=True
+)
+
+mocked_deparr = DepArrSchema(
+    id=uuid4(),
+    arrive=datetime(2025, 10, 1, 15, 0),
+    departure=datetime(2025, 10, 1, 15, 0),
+    destination=BaseDestinationSchema(
+        id=uuid4(),
+        name_destination="Ostia",
+        continent="Europe",
+        type_destination="Divertente",
+        is_enabled=True
+    )
+)
+
+mocked_basecruiseschema = BaseCruiseSchema(
+    id=uuid4(),
+    name_cruise= "Sunset Mediterranean",
+    date_start= datetime(2025, 10, 1, 15, 0),
+    date_end= datetime(2025, 10, 8, 9, 0),
+    type_cruise= "Per famiglia",
+    img_url= "http://example.com/cruise.jpg",
+    is_enabled= True
+)
+
+mocked_cabindb = CabinDB(
+    id=uuid4(),
+    num="ab45",
+    ship_id=uuid4(),
+    type_cabin="singola",
+    num_places=1,
+    price=50
+)
+
+mocked_cabinslistdata = CabinsListData(
+    lowest_price=50,
+    highest_price=50,
+    cabins=[mocked_cabindb]
 )
 
 cruise_id = uuid4()
@@ -143,7 +215,7 @@ def test_get_cruise_successful(mock_service):
 
 @patch('routes.cruise_routes.cruise_service')
 def test_get_cruise_invalid_cruiseid(mock_service):
-    """ Should return status_code 422 Unprocessable Entity """
+    """ Should return 422 Unprocessable Entity """
     cruise_id = "1"
     mock_service.get_cruise_details.return_value = mocked_allcruiseinfo
     response = client.get(f"{base_url}/{cruise_id}")
@@ -165,3 +237,374 @@ def test_get_cruise_validation_error(mock_service):
     with pytest.raises(ResponseValidationError):
         client.get(f"{base_url}/{cruise_id}")
     mock_service.get_cruise_details.assert_called_once()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_create_cruise_successful(mock_service, client_mocked_session_user):
+    """ Should return 200 OK and a CruiseCreationSchema obj """
+    mock_service.add.return_value = mocked_cruisecreationschema
+    response = client_mocked_session_user.post(base_url, json=mocked_cruisecreationschema.model_dump(mode="json"))
+    assert response.status_code == 200
+
+@patch('routes.cruise_routes.cruise_service')
+def test_create_cruise_unauthorized(mock_service, client_mocked_session_user_unauthorized):
+    """ Should return 403 Forbidden and message Utente non autorizzato """
+    response = client_mocked_session_user_unauthorized.post(base_url, json=mocked_cruisecreationschema.model_dump(mode="json"))
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Utente non autorizzato"
+
+@patch('routes.cruise_routes.cruise_service')
+def test_create_cruise_no_user(mock_service, client_mocked_session_user_error):
+    """ Should return 401 AuthError and message Token non presente """
+    response = client_mocked_session_user_error.post(base_url, json=mocked_cruisecreationschema.model_dump(mode="json"))
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Token non presente"
+
+@patch('routes.cruise_routes.cruise_service')
+def test_create_cruise_invalid_body(mock_service, client_mocked_session_user):
+    """ Should return 422 UnprocessableEntity """
+    mocked_schema = [{"id": "1", "name": "Cruise 1"}]
+    response = client_mocked_session_user.post(base_url, json=mocked_schema)
+    assert response.status_code == 422
+    mock_service.add.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_create_cruise_response_validation(mock_service, client_mocked_session_user):
+    """ Should raise ResponseValidationError """
+    mock_service.add.return_value = [{"id": "1", "name": "Cruise 1"}]
+    with pytest.raises(ResponseValidationError):
+        client_mocked_session_user.post(base_url, json=mocked_cruisecreationschema.model_dump(mode="json"))
+    mock_service.add.assert_called_once()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_update_cruise_no_user(mock_service, client_mocked_session_user_error):
+    """ Should return 401 AuthError and message Token non presente """
+    response = client_mocked_session_user_error.put(f"{base_url}/{cruise_id}", json=mocked_cruiseupdateschema.model_dump(mode="json"))
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Token non presente"
+
+@patch('routes.cruise_routes.cruise_service')
+def test_update_cruise_unauthorized(mock_service, client_mocked_session_user_unauthorized):
+    """ Should return 403 Forbidden and message Utente non autorizzato """
+    response = client_mocked_session_user_unauthorized.put(f"{base_url}/{cruise_id}", json=mocked_cruiseupdateschema.model_dump(mode="json"))
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Utente non autorizzato"
+
+@patch('routes.cruise_routes.cruise_service')
+def test_update_cruise_successful(mock_service, client_mocked_session_user):
+    """ Should return 200 OK and CruiseResponse obj """
+    mock_service.get_by_id.return_value = Cruise()
+    mock_service.put_update.return_value = mocked_cruiseresponse
+    response = client_mocked_session_user.put(f"{base_url}/{cruise_id}", json=mocked_cruiseupdateschema.model_dump(mode="json"))
+    assert response.status_code == 200
+
+@patch('routes.cruise_routes.cruise_service')
+def test_update_cruise_invalid_id(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity when cruise_id is invalid type """
+    cruise_id = "1"
+    response = client_mocked_session_user.put(f"{base_url}/{cruise_id}", json=mocked_cruiseupdateschema.model_dump(mode="json"))
+    assert response.status_code == 422
+    mock_service.get_by_id.assert_not_called()
+    mock_service.put_update.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_update_cruise_invalid_body(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity when request body is invalid """
+    mocked_cruiseupdateschema = [{"id": "1", "name": "Cruise 1"}]
+    response = client_mocked_session_user.put(f"{base_url}/{cruise_id}", json=mocked_cruiseupdateschema)
+    assert response.status_code == 422
+    mock_service.get_by_id.assert_not_called()
+    mock_service.put_update.assert_not_called()
+    
+@patch('routes.cruise_routes.cruise_service')
+def test_update_cruise_invalid_cruise_response(mock_service, client_mocked_session_user):
+    """ Should raise ResponseValidationError on cruise = get_by_id() """
+    mock_service.get_by_id.return_value = [{"id": "1", "name": "Cruise 1"}]
+    with pytest.raises(TypeError):
+        client_mocked_session_user.put(f"{base_url}/{cruise_id}", json=mocked_cruiseupdateschema.model_dump(mode="json"))
+    mock_service.get_by_id.assert_called_once()
+    mock_service.put_update.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_update_cruise_isnone(mock_service, client_mocked_session_user):
+    """ Should raise NotFoundError with message Cruise not found """
+    mock_service.get_by_id.return_value = None
+    response = client_mocked_session_user.put(f"{base_url}/{cruise_id}", json=mocked_cruiseupdateschema.model_dump(mode="json"))
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Cruise not found"
+    mock_service.get_by_id.assert_called_once()
+    mock_service.put_update.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_update_cruise_invalid_update_response(mock_service, client_mocked_session_user):
+    """ Should raise ResponseValidationError """
+    mock_service.get_by_id.return_value = Cruise()
+    mock_service.put_update.return_value = [{"id": "1", "name": "Cruise 1"}]
+    with pytest.raises(ResponseValidationError):
+        client_mocked_session_user.put(f"{base_url}/{cruise_id}", json=mocked_cruiseupdateschema.model_dump(mode="json"))
+    mock_service.get_by_id.assert_called_once()
+    mock_service.put_update.assert_called_once()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_delete_cruise_no_user(mock_service, client_mocked_session_user_error):
+    """ Should return 401 AuthError and message Token non presente """
+    response = client_mocked_session_user_error.delete(f"{base_url}/{cruise_id}")
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Token non presente"
+
+@patch('routes.cruise_routes.cruise_service')
+def test_delete_cruise_unauthorized(mock_service, client_mocked_session_user_unauthorized):
+    """ Should return 403 Forbidden and message Utente non autorizzato """
+    response = client_mocked_session_user_unauthorized.delete(f"{base_url}/{cruise_id}")
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Utente non autorizzato"
+
+@patch('routes.cruise_routes.cruise_service')
+def test_delete_cruise_successful(mock_service, client_mocked_session_user):
+    """ Should return 200 OK and CruiseResponse obj """
+    mock_service.get_by_id.return_value = Cruise()
+    mock_service.deactivate.return_value = mocked_cruiseresponse
+    response = client_mocked_session_user.delete(f"{base_url}/{cruise_id}")
+    assert response.status_code == 200
+
+@patch('routes.cruise_routes.cruise_service')
+def test_delete_cruise_invalid_id(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity """
+    cruise_id = "1"
+    response = client_mocked_session_user.delete(f"{base_url}/{cruise_id}")
+    assert response.status_code == 422
+    mock_service.get_by_id.assert_not_called()
+    mock_service.deactivate.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_delete_cruise_invalid_cruise_response(mock_service, client_mocked_session_user):
+    """ Should raise ResponseValidationError on get_by_id """
+    mock_service.get_by_id.return_value = [{"id": "1", "name": "Cruise 1"}]
+    with pytest.raises(TypeError):
+        client_mocked_session_user.delete(f"{base_url}/{cruise_id}")
+    mock_service.get_by_id.assert_called_once()
+    mock_service.deactivate.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_delete_cruise_isnone(mock_service, client_mocked_session_user):
+    """ Should raise NotFoundError with message Cruise not found """
+    mock_service.get_by_id.return_value = None
+    response = client_mocked_session_user.delete(f"{base_url}/{cruise_id}")
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Cruise not found"
+    mock_service.get_by_id.assert_called_once()
+    mock_service.deactivate.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_delete_cruise_invalid_delete_response(mock_service, client_mocked_session_user):
+    """ Should raise ResponseValidationError on delete """
+    mock_service.get_by_id.return_value = Cruise()
+    mock_service.deactivate.return_value = [{"id": "1", "name": "Cruise 1"}]
+    with pytest.raises(ResponseValidationError):
+        client_mocked_session_user.delete(f"{base_url}/{cruise_id}")
+    mock_service.get_by_id.assert_called_once()
+    mock_service.deactivate.assert_called_once()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_add_destinations_no_user(mock_service, client_mocked_session_user_error):
+    """ Should return 401 AuthError and message Token non presente """
+    response = client_mocked_session_user_error.put(f"{base_url}/add_destinations/{cruise_id}", json=mocked_deparr.model_dump(mode="json"))
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Token non presente"
+
+@patch('routes.cruise_routes.cruise_service')
+def test_add_destinations_unauthorized(mock_service, client_mocked_session_user_unauthorized):
+    """ Should return 403 Forbidden and message Utente non autorizzato """
+    response = client_mocked_session_user_unauthorized.put(f"{base_url}/add_destinations/{cruise_id}", json=mocked_deparr.model_dump(mode="json"))
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Utente non autorizzato"
+
+@patch('routes.cruise_routes.cruise_service')
+def test_add_destinations_successful(mock_service, client_mocked_session_user):
+    """ Should return 200 OK and a BaseCruiseSchema obj """
+    mock_service.get_by_id.return_value = Cruise()
+    mock_service.add_destination.return_value = mocked_basecruiseschema
+    response = client_mocked_session_user.put(f"{base_url}/add_destinations/{cruise_id}", json=mocked_deparr.model_dump(mode="json"))
+    assert response.status_code == 200
+
+@patch('routes.cruise_routes.cruise_service')
+def test_add_destinations_invalid_id(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity when invalid id """
+    cruise_id = "1"
+    response = client_mocked_session_user.put(f"{base_url}/add_destinations/{cruise_id}", json=mocked_deparr.model_dump(mode="json"))
+    assert response.status_code == 422
+    mock_service.get_by_id.assert_not_called()
+    mock_service.add_destination.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_add_destinations_invalid_body(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity when invalid body """
+    mocked_deparr = [{"id": "1", "name": "Cruise 1"}]
+    response = client_mocked_session_user.put(f"{base_url}/add_destinations/{cruise_id}", json=mocked_deparr)
+    assert response.status_code == 422
+    mock_service.get_by_id.assert_not_called()
+    mock_service.add_destination.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_add_destinations_invalid_cruise_response(mock_service, client_mocked_session_user):
+    """ Should raise ResponseValidationError on get_by_id """
+    mock_service.get_by_id.return_value = [{"id": "1", "name": "Cruise 1"}]
+    with pytest.raises(TypeError):
+        client_mocked_session_user.put(f"{base_url}/add_destinations/{cruise_id}", json=mocked_deparr.model_dump(mode="json"))
+    mock_service.get_by_id.assert_called_once()
+    mock_service.add_destination.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_add_destinations_invalid_add_response(mock_service, client_mocked_session_user):
+    """ Should raise ResponseValidationError on add_destination """
+    mock_service.get_by_id.return_value = Cruise()
+    mock_service.add_destination.return_value = [{"id": "1", "name": "Cruise 1"}]
+    with pytest.raises(ResponseValidationError):
+        client_mocked_session_user.put(f"{base_url}/add_destinations/{cruise_id}", json=mocked_deparr.model_dump(mode="json"))
+    mock_service.get_by_id.assert_called_once()
+    mock_service.add_destination.assert_called_once()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_add_destinations_cruise_isnone(mock_service, client_mocked_session_user):
+    """ Should raise 404 NotFoundError with message Cruise not found """
+    mock_service.get_by_id.return_value = None
+    response = client_mocked_session_user.put(f"{base_url}/add_destinations/{cruise_id}", json=mocked_deparr.model_dump(mode="json"))
+    assert response.status_code == 404
+    mock_service.get_by_id.assert_called_once()
+    mock_service.add_destination.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_filtered_cruises_successful(mock_service):
+    """ Should return 200 OK and a list of cruiselistdata """
+    mocked_input = CruiseFiltersInput(
+        num_guests= 1,
+        num_cabins= 1,
+        name_itinerary= "Mediterranean Escape",
+        date_start= datetime.now().isoformat(),
+        date_end= datetime.now().isoformat(),
+        cruise_type= ["Per famiglia e bambini"],
+        gradoconf= ["5"]
+    )
+    mock_service.search_filtered_cruises.return_value = mocked_cruiselistdata
+    response = client.post(f"{base_url}/filtered_cruises", json=mocked_input.model_dump(mode="json"))
+    assert response.status_code == 200
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_filtered_cruises_empty_list(mock_service):
+    """ Should return 200 OK and an empty list """
+    mocked_input = CruiseFiltersInput(
+        num_guests= 1,
+        num_cabins= 1,
+        name_itinerary= "Mediterranean Escape",
+        date_start= datetime.now().isoformat(),
+        date_end= datetime.now().isoformat(),
+        cruise_type= ["Per famiglia e bambini"],
+        gradoconf= ["5"]
+    )
+    mock_service.search_filtered_cruises.return_value = []
+    response = client.post(f"{base_url}/filtered_cruises", json=mocked_input.model_dump(mode="json"))
+    assert response.status_code == 200
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_filtered_cruises_invalid_body(mock_service):
+    """ Should return 422 Unprocessable Entity """
+    mocked_input = [{"id": "1", "name": "Cruise 1"}]
+    response = client.post(f"{base_url}/filtered_cruises", json=mocked_input)
+    assert response.status_code == 422
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_filtered_cruises_invalid_response(mock_service):
+    """ Should raise ResponseValidationError """
+    mocked_input = CruiseFiltersInput(
+        num_guests= 1,
+        num_cabins= 1,
+        name_itinerary= "Mediterranean Escape",
+        date_start= datetime.now().isoformat(),
+        date_end= datetime.now().isoformat(),
+        cruise_type= ["Per famiglia e bambini"],
+        gradoconf= ["5"]
+    )
+    mock_service.search_filtered_cruises.return_value = [{"id": "1", "name": "Cruise 1"}]
+    with pytest.raises(ResponseValidationError):
+        client.post(f"{base_url}/filtered_cruises", json=mocked_input.model_dump(mode="json"))
+    mock_service.search_filtered_cruises.assert_called_once()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_cruises_successful(mock_service):
+    """ Should return 200 OK and a list of cruiselistdata """
+    mocked_input = FilterInput()
+    mock_service.filter_cruises.return_value = mocked_cruiselistdata
+    response = client.post(f"{base_url}/filter", json=mocked_input.model_dump(mode="json"))
+    assert response.status_code == 200
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_cruises_empty_list(mock_service):
+    """ Should return 200 OK and an empty list """
+    mocked_input = FilterInput()
+    mock_service.filter_cruises.return_value = []
+    response = client.post(f"{base_url}/filter", json=mocked_input.model_dump(mode="json"))
+    assert response.status_code == 200
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_cruises_invalid_body(mock_service):
+    """ Should return 422 Unprocessable Entity """
+    mocked_input = [{"id": "1", "name": "Cruise 1"}]
+    response = client.post(f"{base_url}/filter", json=mocked_input)
+    assert response.status_code == 422
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_cruises_invalid_response(mock_service):
+    """ Should raise ResponseValidationError """
+    mocked_input = FilterInput()
+    mock_service.filter_cruises.return_value = [{"id": "1", "name": "Cruise 1"}]
+    with pytest.raises(ResponseValidationError):
+        client.post(f"{base_url}/filter", json=mocked_input.model_dump(mode="json"))
+    mock_service.filter_cruises.assert_called_once()
+
+@patch('routes.cruise_routes.ship_service')
+@patch('routes.cruise_routes.cruise_service')
+def test_get_cabins_by_cruiseId_successful(mock_cruise_service, mock_ship_service):
+    """ Should return 200 OK with CabinsListData obj """
+    mock_cruise_service.get_by_id.return_value = Cruise()
+    mock_ship_service.get_cabins.return_value = mocked_cabinslistdata
+    response = client.get(f"{base_url}/get_available_cabins/{cruise_id}")
+    assert response.status_code == 200
+
+@patch('routes.cruise_routes.ship_service')
+@patch('routes.cruise_routes.cruise_service')
+def test_get_cabins_by_cruiseId_invalid_id(mock_cruise_service, mock_ship_service):
+    """ Should return 422 Unprocessable Entity """
+    cruise_id = "1"
+    response = client.get(f"{base_url}/get_available_cabins/{cruise_id}")
+    assert response.status_code == 422
+
+@patch('routes.cruise_routes.ship_service')
+@patch('routes.cruise_routes.cruise_service')
+def test_get_cabins_by_cruiseId_cruise_isnone(mock_cruise_service, mock_ship_service):
+    """ Should raise 404 NotFoundError """
+    mock_cruise_service.get_by_id.return_value = None
+    response = client.get(f"{base_url}/get_available_cabins/{cruise_id}")
+    assert response.status_code == 404
+    mock_cruise_service.get_by_id.assert_called_once()
+    mock_ship_service.get_cabins.assert_not_called()
+
+@patch('routes.cruise_routes.ship_service')
+@patch('routes.cruise_routes.cruise_service')
+def test_get_cabins_by_cruiseId_invalid_getbyid_response(mock_cruise_service, mock_ship_service):
+    """ Should raise TypeError on get_by_id """
+    mock_cruise_service.get_by_id.return_value = [{"id": "1", "name": "Cruise 1"}]
+    with pytest.raises(TypeError):
+        client.get(f"{base_url}/get_available_cabins/{cruise_id}")
+    mock_cruise_service.get_by_id.assert_called_once()
+    mock_ship_service.get_cabins.assert_not_called()
+
+@patch('routes.cruise_routes.ship_service')
+@patch('routes.cruise_routes.cruise_service')
+def test_get_cabins_by_cruiseId_invalid_getcabins_response(mock_cruise_service, mock_ship_service):
+    """ Should raise ResponseValidationError on get_cabins """
+    mock_cruise_service.get_by_id.return_value = Cruise()
+    mock_ship_service.get_cabins.return_value = [{"id": "1", "name": "Cruise 1"}]
+    with pytest.raises(ResponseValidationError):
+        client.get(f"{base_url}/get_available_cabins/{cruise_id}")
+    mock_cruise_service.get_by_id.assert_called_once()
+    mock_ship_service.get_cabins.assert_called_once()
+

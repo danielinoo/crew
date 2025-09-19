@@ -164,8 +164,8 @@ class BaseShipSchema(BaseModel):
     name_ship: str
     gradoconf: Literal["1", "2", "3", "4", "5"]
     is_enabled: bool
-    model_config = ConfigDict(from_attributes=True)
 
+    model_config = ConfigDict(from_attributes=True)
 
 # per get_all tabella generale index frontend
 class BaseItinerarySchema(BaseModel):
@@ -294,10 +294,6 @@ class PlaceCreationSchema(PlaceBaseSchema):
 #UPDATE SCHEMAS
 
 class CruiseUpdateSchema(BaseModel):
-    id: Optional[UUID] = None
-    created_at: datetime = Field(default_factory=datetime.now)
-    updated_at: datetime = Field(default_factory=datetime.now)
-    
     name_cruise : Optional[str] = None
     date_start: Optional[datetime] = None
     date_end: Optional[datetime] = None
@@ -305,18 +301,14 @@ class CruiseUpdateSchema(BaseModel):
     ship_id: Optional[UUID] = None
     itinerary_id: Optional[UUID] = None
 
-class CruiseResponse(BaseModel):
-    id: UUID
-    created_at: datetime = Field(default_factory=datetime.now)
-    updated_at: datetime = Field(default_factory=datetime.now)
-    
+class CruiseResponse(ModelBaseInfo):
     name_cruise : str
     date_start:datetime
     date_end:  datetime
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
     ship_id:  UUID
     itinerary_id: UUID
-
+    is_enabled: bool
 
 # class ShipUpdateSchema(BaseShipSchema):
 
@@ -431,7 +423,6 @@ class CruiseListData(BaseCruiseSchema):
     lowest_price: Optional[float] = None
     highest_price: Optional[float] = None
 
-
     model_config = ConfigDict(from_attributes=True)
 
 class UserInfo(BaseModel):
@@ -502,7 +493,6 @@ class CabinDB(BaseModel):
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     num_places: int
     price: float
-
 
 class CabinsListData(BaseModel):
     lowest_price: float

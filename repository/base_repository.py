@@ -1,4 +1,5 @@
 
+from datetime import datetime
 from sqlalchemy.inspection import inspect
 from typing import List, Optional, Type, TypeVar, Generic
 
@@ -48,6 +49,7 @@ class BaseRepository(Generic[T]):
             if db_obj:
                 for key, value in kwargs.items():
                     setattr(db_obj, key, value)
+                setattr(db_obj, "updated_at", datetime.now())
                 session.commit()
                 session.refresh(db_obj)
             return db_obj

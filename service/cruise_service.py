@@ -1,6 +1,8 @@
 from collections import Counter
 from typing import List
 from uuid import UUID
+
+from fastapi import HTTPException
 from repository.ship_repository import ShipRepository
 from schema.all_schemas import AllCruiseInfo, CruiseListData, CruiseSummary, FilterInput
 from models.dep_arr import DepArr
@@ -23,28 +25,29 @@ class CruiseService(BaseService):
         
     def get_cruise_list(self):
         with db_manager.get_session() as session:
-            cruises_list = self.cruise_repository.get_all_cruises_data(session)
-            return [CruiseListData.model_validate({
-                'id': str(cruise.id), 
-                'name_cruise': cruise.name_cruise, 
-                'date_start': cruise.date_start, 
-                'date_end': cruise.date_end, 
-                'type_cruise': cruise.type_cruise, 
-                'img_url': cruise.img_url, 
-                'is_enabled': cruise.is_enabled, 
-                'itinerary_id': cruise.itinerary_id,
-                'name_itinerary': cruise.name_itinerary, 
-                'ship': {
-                    'id' : cruise.ship_id, 
-                    'name_ship': cruise.name_ship,
-                    'gradoconf': cruise.gradoconf,
-                    'is_enabled': cruise.ship_is_enabled,
-                },
-                'lowest_price': self.ship_repository.get_lowest_available_price(session, cruise.ship_id),
-                'highest_price': None,
-                }, from_attributes=True) for cruise in cruises_list]
-
-
+            try: 
+                cruises_list = self.cruise_repository.get_all_cruises_data(session)
+                return [CruiseListData.model_validate({
+                    'id': str(cruise.id), 
+                    'name_cruise': cruise.name_cruise, 
+                    'date_start': cruise.date_start, 
+                    'date_end': cruise.date_end, 
+                    'type_cruise': cruise.type_cruise, 
+                    'img_url': cruise.img_url, 
+                    'is_enabled': cruise.is_enabled, 
+                    'itinerary_id': cruise.itinerary_id,
+                    'name_itinerary': cruise.name_itinerary, 
+                    'ship': {
+                        'id' : cruise.ship_id, 
+                        'name_ship': cruise.name_ship,
+                        'gradoconf': cruise.gradoconf,
+                        'is_enabled': cruise.ship_is_enabled,
+                    },
+                    'lowest_price': self.ship_repository.get_lowest_available_price(session, cruise.ship_id),
+                    'highest_price': None,
+                    }, from_attributes=True) for cruise in cruises_list]
+            except:
+                return HTTPException(status_code=500) 
 
     def get_cruise_details(self, cruise_id):
         with db_manager.get_session() as session:
@@ -107,19 +110,16 @@ class CruiseService(BaseService):
 
     def get_cruise_summary(self):
         with db_manager.get_session() as session:
-            cruiseSum = self.cruise_repository.cruise_summary(session)
-            results = []
-
-            for row in cruiseSum:
-                summary = CruiseSummary(
-                    cruise_name=row.cruise_name,
-                    itinerary_name=row.itinerary_name,
-                    continent=row.continent,
-                    ship_name=row.ship_name
-                )
-                results.append(summary)
-
-            return results
+            try: 
+                cruiseSum = self.cruise_repository.cruise_summary(session)
+                return [CruiseSummary.model_validate({
+                    "cruise_name": row.cruise_name,
+                    "ship_name": row.ship_name,
+                    "itinerary_name": row.itinerary_name,
+                    "continent": row.continent
+                }, from_attributes=True) for row in cruiseSum]
+            except:
+                return HTTPException(status_code=500)
 
     def add_img(self, cruise_id: UUID, file_name):
         with db_manager.get_session() as session:

@@ -1,13 +1,16 @@
 import json
 from uuid import UUID
 from models.customer import Customer
+from models.user import User
 from repository.customer_repository import CustomerRepository
 from repository.reservation_repository import ReservationRepository
+from repository.user_repository import UserRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
-from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, NewCustomerSchema, CustomerDB
+from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, NewCustomerSchema, CustomerDB, TotalCustomerSchema
 
 from service.user_service import UserService
+from utility.exceptions import NotFoundError
 
 user_repository = UserService()
 
@@ -16,6 +19,7 @@ class CustomerService(BaseService):
   def __init__(self): 
       self.customer_repository = CustomerRepository()
       self.reservation_repository = ReservationRepository()
+      self.user_repository = UserRepository()
       super().__init__(self.customer_repository)
   
   def create(self,user_id : UUID,NewCustomer : NewCustomerSchema):
@@ -70,3 +74,25 @@ class CustomerService(BaseService):
       except Exception as e:
         raise ValueError(f"{e}")    
 
+  def get_customer_details(self, customer_id: UUID):
+    with db_manager.get_session() as session:
+      user = self.user_repository.get_by_id(customer_id)
+      if not user:
+        raise NotFoundError("User not found")
+      if not isinstance(user, User):
+        raise TypeError("Invalid response")
+      customer = self.customer_repository.get_by_id(customer_id)
+      if not customer:
+        raise NotFoundError("Customer not found")
+      if not isinstance(customer, Customer):
+        raise TypeError("Invalid response")
+      return TotalCustomerSchema.model_validate({
+        "id": user.id,
+        "email": user.email,
+        "type_user": user.type_user,
+        "name_customer": customer.name_customer,
+        "surname": customer.surname,
+        "date_birth": customer.date_birth,
+        "address_customer": customer.address_customer,
+        "is_enabled": customer.is_enabled
+      })

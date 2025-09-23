@@ -21,7 +21,7 @@ def get_cruise_list():
     return cruise_service.get_cruise_list()
 
 @router.get("/summary", response_model=List[CruiseSummary])
-def cruise_summary():
+def cruise_summary(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return cruise_service.get_cruise_summary()
 
 @router.get("/{cruise_id}", response_model=AllCruiseInfo)  
@@ -86,5 +86,5 @@ def get_filtered_cabins(cruise_id: UUID, data: CabinsFiltersInput):
         raise NotFoundError("Cruise not found")
     if not isinstance(cruise, Cruise):
         raise TypeError("Invalid response")
-    available_cabins = ship_service.get_filtered_cabins(cruise.ship_id, cruise_id, data.singola, data.doppia, data.famigliare, data.min_price, data.max_price)
-    return available_cabins
+    return ship_service.get_filtered_cabins(cruise.ship_id, cruise_id, data.singola, data.doppia, data.famigliare, data.min_price, data.max_price)
+

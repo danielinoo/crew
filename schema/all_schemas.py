@@ -224,14 +224,8 @@ class AllItineraryInfo(BaseModel):
         orm_mode = True
 
 
-class AllDestinationInfo(BaseModel):
-
-    id: UUID
+class AllDestinationInfo(BaseDestinationSchema):
     places: List[PlaceBaseSchema]
-    name_destination: str
-    continent: str
-    type_destination: Literal["Divertente", "Romantica"]
-
     class Config:
         orm_mode = True
 
@@ -264,7 +258,6 @@ class ShipCreationSchema(BaseModel):
         orm_mode = True
 
 class DestinationCreationSchema(BaseModel):
-
     name_destination: str
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
@@ -320,9 +313,6 @@ class ItineraryUpdateSchema(BaseModel):
         extra = "forbid"
 
 class DestinationUpdateSchema(BaseModel):
-    id: Optional[UUID] = None
-    created_at: datetime = Field(default_factory=datetime.now)
-    updated_at: datetime = Field(default_factory=datetime.now)
     name_destination: Optional[str]
     continent: Optional[str]
     type_destination: Optional[Literal["Divertente", "Romantica"]]
@@ -330,7 +320,6 @@ class DestinationUpdateSchema(BaseModel):
         extra = "forbid"
 
 class AddDestToItinerary(BaseItinerarySchema):
-
     destination_id: UUID
 
 #frontend schema

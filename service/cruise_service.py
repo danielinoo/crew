@@ -1,8 +1,8 @@
 from collections import Counter
 from typing import List
 from uuid import UUID
-
 from fastapi import HTTPException
+from pydantic import ValidationError
 from repository.ship_repository import ShipRepository
 from schema.all_schemas import AllCruiseInfo, CruiseListData, CruiseSummary, FilterInput
 from models.dep_arr import DepArr
@@ -45,11 +45,13 @@ class CruiseService(BaseService):
                     },
                     'lowest_price': self.ship_repository.get_lowest_available_price(session, cruise.ship_id),
                     'highest_price': None,
-                    }, from_attributes=True) for cruise in cruises_list]
-            except:
-                return HTTPException(status_code=500) 
+                }, from_attributes=True) for cruise in cruises_list]
+            except (ValidationError, TypeError, AttributeError) as e:
+                raise HTTPException(status_code=422)
+            except Exception as e:
+                raise HTTPException(status_code=500) 
 
-    def get_cruise_details(self, cruise_id):
+    def get_cruise_details(self, cruise_id: UUID):
         with db_manager.get_session() as session:
             cruise_data = self.cruise_repository.get_cruise_details(session, cruise_id)
             return AllCruiseInfo.model_validate({
@@ -68,7 +70,6 @@ class CruiseService(BaseService):
                 },
                 "itinerary_id": cruise_data.itinerary.id,
                 "itinerary_name": cruise_data.itinerary.name_itinerary,
-                "itinerary_id" : cruise_data.itinerary.id,
                 "destination_associations": [{
                     "id": deparr.id,
                     "arrive": deparr.arrive,

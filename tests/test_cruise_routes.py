@@ -102,8 +102,8 @@ mocked_depArr = DepArrSchema(
     departure=datetime(2025, 10, 1, 15, 0),
     destination=BaseDestinationSchema(
         id=uuid4(),
-        name_destination="Ostia",
-        continent="Europe",
+        name_destination="Caraibi",
+        continent="America",
         type_destination="Divertente",
         is_enabled=True
     )
@@ -246,6 +246,7 @@ def test_get_cruise_isnone(mock_service):
     mock_service.get_cruise_details.return_value = None
     response = client.get(f"{base_url}/{cruise_id}")
     assert response.status_code == 404
+    assert response.json()["detail"] == "Cruise not found"
     mock_service.get_cruise_details.assert_called_once()
 
 @patch('routes.cruise_routes.cruise_service')
@@ -593,6 +594,7 @@ def test_search_cruises_invalid_body(mock_service):
     mocked_input = [{"id": "1", "name": "Cruise 1"}]
     response = client.post(f"{base_url}/filter", json=mocked_input)
     assert response.status_code == 422
+    mock_service.filter_cruises.assert_not_called()
 
 @patch('routes.cruise_routes.cruise_service')
 def test_search_cruises_invalid_response(mock_service):

@@ -76,12 +76,12 @@ class CustomerService(BaseService):
 
   def get_customer_details(self, customer_id: UUID):
     with db_manager.get_session() as session:
-      user = self.user_repository.get_by_id(customer_id)
+      user = self.user_repository.get_by_id(session, customer_id)
       if not user:
         raise NotFoundError("User not found")
       if not isinstance(user, User):
         raise TypeError("Invalid response")
-      customer = self.customer_repository.get_by_id(customer_id)
+      customer = self.customer_repository.get_by_id(session, customer_id)
       if not customer:
         raise NotFoundError("Customer not found")
       if not isinstance(customer, Customer):

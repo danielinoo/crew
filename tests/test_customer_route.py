@@ -209,50 +209,49 @@ def test_get_customer_unauthorized(mock_service, client_mocked_session_user_unau
     mock_service.get_customer_details.assert_not_called()
 
 @patch("routes.customer_route.service_customer")
-def test_get_customer_successful(mock_service, client_mocked_session_user):
+def test_get_customer_successful(mock_service, client_mocked_session_user_marketing):
     """ Should return 200 OK """
     mock_service.get_by_id.return_value = Customer()
-    mock_service.get_customer_details = mocked_totalCustomerSchema
-    response = client_mocked_session_user.get(f"{base_url}/{customer_id}")
+    mock_service.get_customer_details.return_value = mocked_totalCustomerSchema
+    response = client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
     assert response.status_code == 200 
     mock_service.get_by_id.assert_called_once()   
     mock_service.get_customer_details.assert_called_once()
 
-# @patch("routes.customer_route.service_customer")
-# def test_get_customer_invalid_id(mock_user_service, mock_customer_service, client_mocked_session_user):
-#     """ Should return 422 Unprocessable Entity """
-#     customer_id = "1"
-#     response = client_mocked_session_user.get(f"{base_url}/{customer_id}")
-#     assert response.status_code == 422
-#     mock_user_service.get_by_id.assert_not_called()   
-#     mock_customer_service.get_by_id.assert_not_called()
+@patch("routes.customer_route.service_customer")
+def test_get_customer_invalid_id(mock_service, client_mocked_session_user_marketing):
+    """ Should return 422 Unprocessable Entity """
+    customer_id = "1"
+    response = client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
+    assert response.status_code == 422
+    mock_service.get_by_id.assert_not_called()
+    mock_service.get_customer_details.assert_not_called()
 
-# @patch("routes.customer_route.service_customer")
-# @patch("routes.customer_route.service_user")
-# def test_get_customer_invalid_user(mock_user_service, mock_customer_service, client_mocked_session_user):
-#     """ Should raise  TypeError on user = get_by_id """
-#     mock_user_service.get_by_id.return_value = {"id": None}
-#     with pytest.raises(TypeError): 
-#         client_mocked_session_user.get(f"{base_url}/{customer_id}")
-#     mock_user_service.get_by_id.assert_called_once()   
-#     mock_customer_service.get_by_id.assert_not_called()  
+@patch("routes.customer_route.service_customer")
+def test_get_customer_invalid_customer(mock_service, client_mocked_session_user_marketing):
+    """ Should raise  TypeError on  get_by_id """
+    mock_service.get_by_id.return_value = {"id": None}
+    with pytest.raises(TypeError): 
+        client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
+    mock_service.get_by_id.assert_called_once()   
+    mock_service.get_customer_details.assert_not_called()  
 
-# @patch("routes.customer_route.service_customer")
-# @patch("routes.customer_route.service_user")
-# def test_get_customer_user_isnone(mock_user_service, mock_customer_service, client_mocked_session_user):
-#     """ Should return 404 NotFoundError on user = get_by_id """
-#     mock_user_service.get_by_id.return_value = None
-#     response = client_mocked_session_user.get(f"{base_url}/{customer_id}")
-#     assert response.status_code == 404
-#     assert response.json()["detail"] == "User not found"
-#     mock_user_service.get_by_id.assert_called_once()   
-#     mock_customer_service.get_by_id.assert_not_called()  
+@patch("routes.customer_route.service_customer")
+def test_get_customer_isnone(mock_service, client_mocked_session_user_marketing):
+    """ Should return 404 NotFoundError on get_by_id """
+    mock_service.get_by_id.return_value = None
+    response = client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Customer not found"
+    mock_service.get_by_id.assert_called_once()   
+    mock_service.get_customer_details.assert_not_called()  
 
-# @patch("routes.customer_route.service_customer")
-# @patch("routes.customer_route.service_user")
-
-# @patch("routes.customer_route.service_customer")
-# @patch("routes.customer_route.service_user")
-
-# @patch("routes.customer_route.service_customer")
-# @patch("routes.customer_route.service_user")
+@patch("routes.customer_route.service_customer")
+def test_get_customer_invalid_response(mock_service, client_mocked_session_user_marketing):
+    """ Should raise ResponseValidationError """
+    mock_service.get_by_id.return_value = Customer()
+    mock_service.get_customer_details.return_value = mocked_allReservationInfo
+    with pytest.raises(ResponseValidationError):
+        client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
+    mock_service.get_by_id.assert_called_once()   
+    mock_service.get_customer_details.assert_called_once()

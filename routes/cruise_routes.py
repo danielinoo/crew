@@ -55,18 +55,13 @@ def delete_cruise(cruise_id: UUID, session: session_user, authorization: Annotat
 
 @router.put("/add_destinations/{cruise_id}", response_model=BaseCruiseSchema) 
 def add_destinations(cruise_id: UUID, data: DepArrSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
-    cruise = cruise_service.get_by_id(cruise_id)
-    if cruise is None:
-        raise NotFoundError("Cruise not found")
-    if not isinstance(cruise, Cruise):
-        raise TypeError
     return cruise_service.add_destination(cruise_id, data.arrive, data.departure, data.id)
 
 @router.post("/filtered_cruises", response_model=List[CruiseListData])
 def search_filtered_cruises(data: CruiseFiltersInput):
     return cruise_service.search_filtered_cruises(data.num_guests, data.num_cabins, data.name_itinerary, data.date_start, data.date_end, data.cruise_type, data.gradoconf)
 
-@router.post("/filter", response_model=List[CruiseListData])
+@router.post("/filter", response_model=List[BaseCruiseSchema])
 def search_cruises(data: FilterInput):
     return cruise_service.filter_cruises(filters= data)
 

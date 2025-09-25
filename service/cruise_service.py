@@ -3,8 +3,10 @@ from typing import List
 from uuid import UUID
 from fastapi import HTTPException
 from pydantic import ValidationError
+from models.cruise import Cruise
+from models.destination import Destination
 from repository.ship_repository import ShipRepository
-from schema.all_schemas import AllCruiseInfo, CruiseListData, CruiseSummary, FilterInput
+from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseListData, CruiseSummary, FilterInput
 from models.dep_arr import DepArr
 from repository.cruise_repository import CruiseRepository
 from repository.destination_repository import DestinationRepository
@@ -53,61 +55,79 @@ class CruiseService(BaseService):
 
     def get_cruise_details(self, cruise_id: UUID):
         with db_manager.get_session() as session:
-            cruise_data = self.cruise_repository.get_cruise_details(session, cruise_id)
-            return AllCruiseInfo.model_validate({
-                "id": cruise_data.id,
-                "name_cruise": cruise_data.name_cruise,
-                "date_start": cruise_data.date_start,
-                "date_end": cruise_data.date_end,
-                "type_cruise": cruise_data.type_cruise,
-                "img_url": cruise_data.img_url,
-                "is_enabled": cruise_data.is_enabled,
-                "ship": {
-                    "id": cruise_data.ship.id,
-                    "name_ship": cruise_data.ship.name_ship,
-                    "is_enabled": cruise_data.ship.is_enabled,
-                    "gradoconf": cruise_data.ship.gradoconf,
-                },
-                "itinerary_id": cruise_data.itinerary.id,
-                "itinerary_name": cruise_data.itinerary.name_itinerary,
-                "destination_associations": [{
-                    "id": deparr.id,
-                    "arrive": deparr.arrive,
-                    "departure": deparr.departure,
-                    "destination": {
-                        "id": deparr.destination.id,
-                        "name_destination": deparr.destination.name_destination,
-                        "continent": deparr.destination.continent,
-                        "type_destination": deparr.destination.type_destination, 
-                        "is_enabled" : None
+            try: 
+                cruise_data = self.cruise_repository.get_cruise_details(session, cruise_id)
+                return AllCruiseInfo.model_validate({
+                    "id": cruise_data.id,
+                    "name_cruise": cruise_data.name_cruise,
+                    "date_start": cruise_data.date_start,
+                    "date_end": cruise_data.date_end,
+                    "type_cruise": cruise_data.type_cruise,
+                    "img_url": cruise_data.img_url,
+                    "is_enabled": cruise_data.is_enabled,
+                    "ship": {
+                        "id": cruise_data.ship.id,
+                        "name_ship": cruise_data.ship.name_ship,
+                        "is_enabled": cruise_data.ship.is_enabled,
+                        "gradoconf": cruise_data.ship.gradoconf,
                     },
-                } for deparr in cruise_data.destination_associations],
-            })
+                    "itinerary_id": cruise_data.itinerary.id,
+                    "itinerary_name": cruise_data.itinerary.name_itinerary,
+                    "destination_associations": [{
+                        "id": deparr.id,
+                        "arrive": deparr.arrive,
+                        "departure": deparr.departure,
+                        "destination": {
+                            "id": deparr.destination.id,
+                            "name_destination": deparr.destination.name_destination,
+                            "continent": deparr.destination.continent,
+                            "type_destination": deparr.destination.type_destination, 
+                            "is_enabled" : None
+                        },
+                    } for deparr in cruise_data.destination_associations],
+                })
+            except (ValidationError, TypeError, AttributeError) as e:
+                raise HTTPException(status_code=422)
+            except Exception as e:
+                raise HTTPException(status_code=500) 
+       
+    # def get_by_id(self, cruise_id):
+    #     with db_manager.get_session() as session:
+    #         return self.cruise_repository.get_cruise_with_destination(session, cruise_id)
 
-    def get_by_id(self, cruise_id):
-        with db_manager.get_session() as session:
-            return self.cruise_repository.get_cruise_with_destination(session, cruise_id)
-
-    def get_by_itinerary(self, itinerary_name):
-        with db_manager.get_session() as session:
-            return self.cruise_repository.get_by_itinerary(session, itinerary_name)
+    # def get_by_itinerary(self, itinerary_name):
+    #     with db_manager.get_session() as session:
+    #         return self.cruise_repository.get_by_itinerary(session, itinerary_name)
 
     def add_destination(self, cruise_id, arrive, departure, destination_id):
         with db_manager.get_session() as session:
-            cruise = self.cruise_repository.get_by_id(session, cruise_id)
-            destination = self.destination_repository.get_by_id(session, destination_id)
-            if not destination:
-                raise NotFoundError("Destination not found")
-            association = DepArr(
-                cruise_id=cruise_id,
-                destination_id=destination_id,
-                arrive=arrive,
-                departure=departure
-            )
-            session.add(association)
-            session.commit() 
-            session.refresh(cruise)
-            return cruise 
+            try:
+                cruise = self.cruise_repository.get_by_id(session, cruise_id)
+                if cruise is None:
+                    raise NotFoundError("Cruise not found")
+                if not isinstance(cruise, Cruise):
+                    raise TypeError
+                destination = self.destination_repository.get_by_id(session, destination_id)
+                if not destination:
+                    raise NotFoundError("Destination not found")
+                if not isinstance(destination, Destination):
+                    raise TypeError
+                association = DepArr(
+                        cruise_id=cruise.id,
+                        destination_id=destination.id,
+                        arrive=arrive,
+                        departure=departure
+                    )
+                session.add(association)
+                session.commit() 
+                session.refresh(cruise)
+                return cruise 
+            except NotFoundError as e:
+                raise e 
+            except TypeError as e:
+                raise e
+            except Exception as e:
+                raise HTTPException(status_code=500)
 
     def get_cruise_summary(self):
         with db_manager.get_session() as session:
@@ -119,16 +139,25 @@ class CruiseService(BaseService):
                     "itinerary_name": row.itinerary_name,
                     "continent": row.continent
                 }, from_attributes=True) for row in cruiseSum]
-            except:
-                return HTTPException(status_code=500)
+            except (ValidationError, TypeError, AttributeError) as e:
+                raise HTTPException(status_code=422)
+            except Exception as e:
+                raise HTTPException(status_code=500)
 
     def add_img(self, cruise_id: UUID, file_name):
+        if not isinstance(file_name, str):
+            raise TypeError
         with db_manager.get_session() as session:
-            return self.cruise_repository.add_img(session, cruise_id, file_name)
+            try: 
+                result = self.cruise_repository.add_img(session, cruise_id, file_name)
+                if not isinstance(result, Cruise):
+                    raise HTTPException(status_code=422)
+                return result
+            except Exception as e:
+                raise HTTPException(status_code=422)
 
     def partizioni_nonordinate(self, guests: int, cabins: int):
         result = []
-
         def rec(pos, residuo, max_val, corrente):
             if pos == cabins:
                 if residuo == 0:
@@ -139,7 +168,6 @@ class CruiseService(BaseService):
                 corrente.append(x)
                 rec(pos + 1, residuo - x, x, corrente)
                 corrente.pop()
-
         rec(0, guests, guests, [])
         return result
 
@@ -177,41 +205,23 @@ class CruiseService(BaseService):
             else:
                 raise NotFoundError("No cruises found")
 
-    def filter_cruises(self, filters: FilterInput) -> List[CruiseListData]:
+    def filter_cruises(self, filters: FilterInput) -> List[BaseCruiseSchema]:
         with db_manager.get_session() as session:
-            ascending = True if filters.order != "desc" else False
-
-            cruises = self.cruise_repository.filter_all( session=session, column_sort=filters.column_sort, ascending=ascending, columns_search=filters.column_search, text=filters.text)
-
-            if not cruises:
-                raise NotFoundError("No cruises found with given filters")
-           
-            result = [
-                CruiseListData.model_validate(
-                    {
-                        "id": str(cruise.id),
-                        "name_cruise": cruise.name_cruise,
-                        "date_start": cruise.date_start,
-                        "date_end": cruise.date_end,
-                        "type_cruise": cruise.type_cruise,
-                        "img_url": cruise.img_url,
-                        "is_enabled": cruise.is_enabled,
-                        "name_itinerary": cruise.itinerary.name_itinerary if cruise.itinerary else None,
-                        "ship": {
-                            "id": cruise.ship.id if cruise.ship else None,
-                            "name_ship": cruise.ship.name_ship if cruise.ship else None,
-                            "gradoconf": cruise.ship.gradoconf if cruise.ship else None,
-                            "is_enabled": cruise.ship.is_enabled if cruise.ship else None,
-                        },
-                        "lowest_price": self.ship_repository.get_lowest_available_price(
-                            session, cruise.ship.id
-                        ) if cruise.ship else None,
-                        "highest_price": None,
-                    },
-                    from_attributes=True,
-                )
-                for cruise in cruises
-            ]
-
-
-            return result
+            try: 
+                ascending = True if filters.order != "desc" else False
+                cruises = self.cruise_repository.filter_all(session=session, column_sort=filters.column_sort, ascending=ascending, columns_search=filters.column_search, text=filters.text)
+                if not cruises:
+                    raise NotFoundError("No cruises found with given filters")
+                return [BaseCruiseSchema.model_validate({
+                    "id": str(cruise.id),
+                    "name_cruise": cruise.name_cruise,
+                    "date_start": cruise.date_start,
+                    "date_end": cruise.date_end,
+                    "type_cruise": cruise.type_cruise,
+                    "img_url": cruise.img_url,
+                    "is_enabled": cruise.is_enabled 
+                }, from_attributes=True) for cruise in cruises]
+            except NotFoundError as e:
+                raise e
+            except Exception as e:
+                raise HTTPException(status_code=500)

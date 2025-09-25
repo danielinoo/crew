@@ -451,6 +451,7 @@ class FilterInput(BaseModel):
 
 class FilterUser(FilterInput):
     type_user: Optional[str] = None
+    
 class CabinsFiltersInput(BaseModel):
     num_guests: int
     singola: int

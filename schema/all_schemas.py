@@ -2,9 +2,8 @@ from datetime import date, datetime
 import decimal
 from typing import Any, List, Literal, Optional
 from uuid import UUID
-
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
-
+from dateutil import parser
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 from schema.base_schema import ModelBaseInfo, SearchOptions
 
 class BaseUser(BaseModel):
@@ -168,7 +167,6 @@ class BaseItinerarySchema(BaseModel):
         orm_mode = True
 
 class BaseDestinationSchema(ModelBaseInfo):
-
     name_destination: str
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
@@ -183,8 +181,12 @@ class BaseCabinSchema(ModelBaseInfo):
     class Config:
             orm_mode = True
 
-class DepArrSchema(ModelBaseInfo):
+class DepArrInput(BaseModel):
+    arrive: datetime
+    departure: datetime
+    destination_id: UUID
 
+class DepArrSchema(ModelBaseInfo):
     arrive: datetime
     departure: datetime
     destination: BaseDestinationSchema
@@ -242,7 +244,6 @@ class AllReservationInfo(BaseModel):
 #CREATION SCHEMAS
 
 class CruiseCreationSchema(BaseModel):
-    
     ship_id: UUID
     itinerary_id: UUID
     name_cruise: str
@@ -441,6 +442,17 @@ class CruiseFiltersInput(BaseModel):
     cruise_type: Optional[List[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]]]
     gradoconf: Optional[List[Literal["1", "2", "3", "4", "5"]]]
 
+    @model_validator(mode="after")
+    def check_data(cls, model):
+        if model.num_cabins and model.num_guests and model.num_cabins > model.num_guests:
+            raise ValueError("Number of cabins can't be greater than number of guests")
+        if model.num_cabins == 0 and model.num_guests > 0:
+            raise ValueError("No cabins")
+        if model.date_start and model.date_end:
+            if parser.parse(model.date_start) > parser.parse(model.date_end):
+                raise ValueError("Start date can't be greater than end date")
+        return model
+
 class FilterInput(BaseModel):
     column_search: Optional[str] = None
     text: Optional[str] = None
@@ -457,9 +469,17 @@ class CabinsFiltersInput(BaseModel):
     singola: int
     doppia: int
     famigliare: int
-    min_price: Optional[float]
-    max_price: Optional[float]
+    min_price: Optional[float] = None
+    max_price: Optional[float] = None
    
+    @model_validator(mode="after")
+    def check_data(cls, model):
+        if model.min_price and model.max_price and model.min_price > model.max_price:
+            raise ValueError("Max price can't be lower than min_price")
+        if (model.singola + model.doppia + model.famigliare) > model.num_guests:
+            raise ValueError("Number of cabins can't be greater than number of guests")
+        return model
+    
 class CabinDB(BaseModel):
     id: UUID
     num: str

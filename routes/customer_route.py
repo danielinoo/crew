@@ -5,13 +5,11 @@ from models.customer import Customer
 from service.user_service import UserService
 from utility.dependencies import session_user, is_user_authorized
 from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, NewCustomerSchema,CustomerDB, TotalCustomerSchema, UserSchema
-
 from service.customer_service import CustomerService
 from models.user import User
 from utility.exceptions import NotFoundError
 
-router = APIRouter(prefix="/customers", tags=["customers"],
-)
+router = APIRouter(prefix="/customers", tags=["customers"])
 
 service_user = UserService()
 service_customer = CustomerService()

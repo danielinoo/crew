@@ -9,8 +9,7 @@ from schema.all_schemas import BaseReservationSchema
 from service.reservation_service import ReservationService
 from utility.exceptions import NotFoundError, ValidationError
 
-router = APIRouter(prefix="/reservation",tags=["reservation"],
-)
+router = APIRouter(prefix="/reservation",tags=["reservation"])
 
 service = ReservationService()
 

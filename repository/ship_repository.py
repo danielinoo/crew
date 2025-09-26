@@ -1,3 +1,4 @@
+from fastapi import HTTPException, Response
 from sqlalchemy import and_, asc, desc, or_, select
 import sqlalchemy
 from sqlalchemy.sql import exists
@@ -60,26 +61,31 @@ class ShipRepository(BaseRepository[Ship]):
         cruise = self.cruise_repository.get_by_id(session, cruise_id)
         available_cabins = self.get_available_cabins(session, cruise.ship_id, cruise_id)
         somma_interna = [[session.execute(
-            sqlalchemy.select(
-                sqlalchemy.func.sum(Cabin.price)).filter
+            sqlalchemy.select(sqlalchemy.func.sum(Cabin.price)
+                ).filter
                     (Cabin.num_places == key).filter(Cabin.id.in_([cabin.id for cabin in available_cabins])
-                    ).order_by(asc(Cabin.price)).group_by(Cabin.price).limit(elem[key])
+                ).order_by(asc(Cabin.price)).group_by(Cabin.price).limit(elem[key])
             ).scalar() for key in elem] for elem in cabins_options]
         somma_interna = [sum((val if val else float('inf')) for val in elems) for elems in somma_interna]
+        print("\n\n\n\n\n SOMMA INTERNA", somma_interna)
         lowest = min(somma_interna)
+        if lowest == float('inf'):
+            return None
         return round(lowest, 2)
    
     def get_most_exp_option(self, session: Session, cruise_id, cabins_options):
         cruise = self.cruise_repository.get_by_id(session, cruise_id)
         available_cabins = self.get_available_cabins(session, cruise.ship_id, cruise_id)
         somma_interna = [[session.execute(
-            sqlalchemy.select(
-                sqlalchemy.func.sum(Cabin.price)).filter
+            sqlalchemy.select(sqlalchemy.func.sum(Cabin.price)
+                ).filter
                     (Cabin.num_places == key).filter(Cabin.id.in_([cabin.id for cabin in available_cabins])
-                    ).order_by(desc(Cabin.price)).group_by(Cabin.price).limit(elem[key])
+                ).order_by(desc(Cabin.price)).group_by(Cabin.price).limit(elem[key])
             ).scalar() for key in elem] for elem in cabins_options]
         somma_interna = [sum((val if val else 0) for val in elems) for elems in somma_interna]
         max_price = max(somma_interna)
+        if max_price == 0:
+            return None
         return round(max_price, 2)
 
     def get_filtered_cabins(self, session: Session, ship_id, cruise_id, min_price=None, max_price=None, selected_types=None):

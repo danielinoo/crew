@@ -1,7 +1,6 @@
 from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
-
 from models.destination import Destination
 from models.itinerary import Itinerary
 from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, FilterInput, ItineraryReservations, ItineraryUpdateSchema,  UserSchema, newItinerany

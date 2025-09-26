@@ -57,6 +57,8 @@ class CruiseService(BaseService):
         with db_manager.get_session() as session:
             try: 
                 cruise_data = self.cruise_repository.get_cruise_details(session, cruise_id)
+                if not cruise_data: 
+                    raise NotFoundError("Cruise not found")
                 return AllCruiseInfo.model_validate({
                     "id": cruise_data.id,
                     "name_cruise": cruise_data.name_cruise,
@@ -86,6 +88,8 @@ class CruiseService(BaseService):
                         },
                     } for deparr in cruise_data.destination_associations],
                 })
+            except NotFoundError as e:
+                raise e
             except (ValidationError, TypeError, AttributeError) as e:
                 raise HTTPException(status_code=422)
             except Exception as e:
@@ -176,14 +180,18 @@ class CruiseService(BaseService):
 
     def search_filtered_cruises(self, num_guests, num_cabins, name_itinerary=None, date_start=None, date_end=None, cruise_type=None, gradoconf=None):
         with db_manager.get_session() as session:
-            if date_start:
-                date_start = parser.parse(date_start)
-            if date_end:
-                date_end = parser.parse(date_end)
-            filtered_cruises = self.cruise_repository.search_filtered_cruises(session, name_itinerary, date_start, date_end, cruise_type, gradoconf) 
-            cruise_cabins = [{"cruise_id": cruise.id, "cabins_options": self.tuple_to_map(self.partizioni_nonordinate(num_guests, num_cabins))} for cruise in filtered_cruises]
-            if filtered_cruises:    
-                return [CruiseListData.model_validate({
+            try:
+                if date_start:
+                    date_start = parser.parse(date_start)
+                if date_end:
+                    date_end = parser.parse(date_end)
+                filtered_cruises = self.cruise_repository.search_filtered_cruises(session, name_itinerary, date_start, date_end, cruise_type, gradoconf) 
+                if filtered_cruises is None:
+                    raise TypeError
+                if len(filtered_cruises) < 1: 
+                    return filtered_cruises
+                cruise_cabins = [{"cruise_id": cruise.id, "cabins_options": self.tuple_to_map(self.partizioni_nonordinate(num_guests, num_cabins))} for cruise in filtered_cruises]
+                response = [CruiseListData.model_validate({
                     'id': str(cruise.id), 
                     'name_cruise': cruise.name_cruise, 
                     'date_start': cruise.date_start, 
@@ -202,16 +210,17 @@ class CruiseService(BaseService):
                     'lowest_price': [self.ship_repository.get_cheapest_option(session, elem["cruise_id"], elem["cabins_options"]) for elem in cruise_cabins if elem["cruise_id"] == cruise.id][0],
                     'highest_price': [self.ship_repository.get_most_exp_option(session, elem["cruise_id"], elem["cabins_options"]) for elem in cruise_cabins if elem["cruise_id"] == cruise.id][0]
                     }, from_attributes=True) for cruise in filtered_cruises]
-            else:
-                raise NotFoundError("No cruises found")
+                return [response.remove(elem) for elem in response if elem.lowest_price is None or elem.highest_price is None]
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422)
+            except Exception as e: 
+                raise HTTPException(status_code=500)
 
     def filter_cruises(self, filters: FilterInput) -> List[BaseCruiseSchema]:
         with db_manager.get_session() as session:
             try: 
                 ascending = True if filters.order != "desc" else False
                 cruises = self.cruise_repository.filter_all(session=session, column_sort=filters.column_sort, ascending=ascending, columns_search=filters.column_search, text=filters.text)
-                if not cruises:
-                    raise NotFoundError("No cruises found with given filters")
                 return [BaseCruiseSchema.model_validate({
                     "id": str(cruise.id),
                     "name_cruise": cruise.name_cruise,
@@ -223,5 +232,7 @@ class CruiseService(BaseService):
                 }, from_attributes=True) for cruise in cruises]
             except NotFoundError as e:
                 raise e
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422)
             except Exception as e:
                 raise HTTPException(status_code=500)

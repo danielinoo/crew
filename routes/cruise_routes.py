@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 from models.cruise import Cruise
 from service.ship_service import ShipService
 from utility.dependencies import is_user_authorized, session_user
-from schema.all_schemas import BaseCruiseSchema, CabinDB, CabinsFiltersInput, CabinsListData, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersInput, CruiseListData, CruiseSummary, CruiseUpdateSchema, DepArrSchema, FilterInput, UserSchema, CruiseResponse
+from schema.all_schemas import BaseCruiseSchema, CabinDB, CabinsFiltersInput, CabinsListData, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersInput, CruiseListData, CruiseSummary, CruiseUpdateSchema, DepArrInput, FilterInput, UserSchema, CruiseResponse
 from service.cruise_service import CruiseService
 from utility.exceptions import NotFoundError
 
@@ -54,8 +54,8 @@ def delete_cruise(cruise_id: UUID, session: session_user, authorization: Annotat
     return cruise_service.deactivate(cruise_id)
 
 @router.put("/add_destinations/{cruise_id}", response_model=BaseCruiseSchema) 
-def add_destinations(cruise_id: UUID, data: DepArrSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
-    return cruise_service.add_destination(cruise_id, data.arrive, data.departure, data.id)
+def add_destinations(cruise_id: UUID, data: DepArrInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+    return cruise_service.add_destination(cruise_id, data.arrive, data.departure, data.destination_id)
 
 @router.post("/filtered_cruises", response_model=List[CruiseListData])
 def search_filtered_cruises(data: CruiseFiltersInput):

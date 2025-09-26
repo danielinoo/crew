@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 import pytest
 from models.cruise import Cruise
 from routes.list_routes import main_routers
-from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, BaseDestinationSchema, BaseShipSchema, CabinDB, CabinsFiltersInput, CabinsListData, CruiseCreationSchema, CruiseFiltersInput, CruiseListData, CruiseResponse, CruiseSummary, CruiseUpdateSchema, DepArrSchema, FilterInput
+from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, BaseDestinationSchema, BaseShipSchema, CabinDB, CabinsFiltersInput, CabinsListData, CruiseCreationSchema, CruiseFiltersInput, CruiseListData, CruiseResponse, CruiseSummary, CruiseUpdateSchema, DepArrInput, DepArrSchema, FilterInput
 
 app = FastAPI()
 app.include_router(main_routers)
@@ -96,17 +96,10 @@ mocked_cruiseResponse = CruiseResponse(
     is_enabled=True
 )
 
-mocked_depArr = DepArrSchema(
-    id=uuid4(),
+mocked_depArr = DepArrInput(
     arrive=datetime(2025, 10, 1, 15, 0),
     departure=datetime(2025, 10, 1, 15, 0),
-    destination=BaseDestinationSchema(
-        id=uuid4(),
-        name_destination="Caraibi",
-        continent="America",
-        type_destination="Divertente",
-        is_enabled=True
-    )
+    destination_id=uuid4()
 )
 
 mocked_baseCruiseSchema = BaseCruiseSchema(
@@ -284,7 +277,13 @@ def test_create_cruise_successful(mock_service, client_mocked_session_user):
 @patch('routes.cruise_routes.cruise_service')
 def test_create_cruise_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 UnprocessableEntity """
-    mocked_schema = [{"id": "1", "name": "Cruise 1"}]
+    mocked_schema = {"ship_id": "string",
+                    "itinerary_id": str(uuid4()),
+                    "name_cruise": "nome",
+                    "date_start": datetime.now().isoformat(),
+                    "date_end": datetime.now().isoformat(),
+                    "type_cruise": "Per Famiglia"
+    }
     response = client_mocked_session_user.post(base_url, json=mocked_schema)
     assert response.status_code == 422
     mock_service.add.assert_not_called()
@@ -337,7 +336,7 @@ def test_update_cruise_invalid_id(mock_service, client_mocked_session_user):
 @patch('routes.cruise_routes.cruise_service')
 def test_update_cruise_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity when request body is invalid """
-    mocked_cruiseUpdateSchema = [{"id": "1", "name": "Cruise 1"}]
+    mocked_cruiseUpdateSchema = {"name_cruise": 123}
     response = client_mocked_session_user.put(f"{base_url}/{cruise_id}", json=mocked_cruiseUpdateSchema)
     assert response.status_code == 422
     mock_service.get_by_id.assert_not_called()
@@ -473,7 +472,10 @@ def test_add_destinations_invalid_id(mock_service, client_mocked_session_user):
 @patch('routes.cruise_routes.cruise_service')
 def test_add_destinations_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity when invalid body """
-    mocked_depArr = [{"id": "1", "name": "Cruise 1"}]
+    mocked_depArr = {"arrive": "today",
+                    "departure": datetime.now().isoformat(),
+                    "destination_id": str(uuid4())
+                }
     response = client_mocked_session_user.put(f"{base_url}/add_destinations/{cruise_id}", json=mocked_depArr)
     assert response.status_code == 422
     mock_service.add_destination.assert_not_called()
@@ -521,11 +523,19 @@ def test_search_filtered_cruises_empty_list(mock_service):
     mock_service.search_filtered_cruises.assert_called_once()
 
 @patch('routes.cruise_routes.cruise_service')
-def test_search_filtered_cruises_invalid_body(mock_service):
-    """ Should return 422 Unprocessable Entity """
-    mocked_input = [{"id": "1", "name": "Cruise 1"}]
+def test_search_filtered_cruises_invalid_input(mock_service):
+    """ Should raise ValidationError """
+    mocked_input = {"num_guests": 1, 
+                    "num_cabins": 1, 
+                    "name_itinerary": "Mediterranean Escape", 
+                    "date_start": datetime.now().isoformat(), 
+                    "date_end": 123, 
+                    "cruise_type": ["Per famiglia e bambini"], 
+                    "gradoconf": ["5"]
+                }
     response = client.post(f"{base_url}/filtered_cruises", json=mocked_input)
     assert response.status_code == 422
+    mock_service.search_filtered_cruises.assert_not_called()
 
 @patch('routes.cruise_routes.cruise_service')
 def test_search_filtered_cruises_invalid_response(mock_service):
@@ -543,6 +553,54 @@ def test_search_filtered_cruises_invalid_response(mock_service):
     with pytest.raises(ResponseValidationError):
         client.post(f"{base_url}/filtered_cruises", json=mocked_input.model_dump(mode="json"))
     mock_service.search_filtered_cruises.assert_called_once()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_filtered_cruises_too_many_cabins(mock_service):
+    """ Should raise ValueError when num_cabins > num_guests """
+    mocked_input = {
+        "num_guests" : 1,
+        "num_cabins" : 2,
+        "name_itinerary" : "Mediterranean Escape",
+        "date_start" : datetime.now().isoformat(),
+        "date_end" : datetime.now().isoformat(),
+        "cruise_type" : ["Per famiglia e bambini"],
+        "gradoconf" : ["5"]
+    }
+    response = client.post(f"{base_url}/filtered_cruises", json=mocked_input)
+    assert response.status_code == 422
+    mock_service.search_filtered_cruises.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_filtered_cruises_no_cabins(mock_service):
+    """ Should raise ValueError when num_cabins = 0 but num_guests > 0"""
+    mocked_input = {
+        "num_guests" : 12,
+        "num_cabins" : 0,
+        "name_itinerary" : "Mediterranean Escape",
+        "date_start" : datetime.now().isoformat(),
+        "date_end" : datetime.now().isoformat(),
+        "cruise_type" : ["Per famiglia e bambini"],
+        "gradoconf" : ["5"]
+    }
+    response = client.post(f"{base_url}/filtered_cruises", json=mocked_input)
+    assert response.status_code == 422
+    mock_service.search_filtered_cruises.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_filtered_cruises_inconsistent_dates(mock_service):
+    """ Should raise ValueError when date_start > date_end """
+    mocked_input = {
+        "num_guests" : 1,
+        "num_cabins" : 1,
+        "name_itinerary" : "Mediterranean Escape",
+        "date_start" : datetime(2026, 10, 1, 15, 0).isoformat(),
+        "date_end" : datetime(2025, 10, 1, 15, 0).isoformat(),
+        "cruise_type" : ["Per famiglia e bambini"],
+        "gradoconf" : ["5"]
+    }
+    response = client.post(f"{base_url}/filtered_cruises", json=mocked_input)
+    assert response.status_code == 422
+    mock_service.search_filtered_cruises.assert_not_called()
 
 @patch('routes.cruise_routes.cruise_service')
 def test_search_cruises_successful(mock_service):
@@ -565,7 +623,7 @@ def test_search_cruises_empty_list(mock_service):
 @patch('routes.cruise_routes.cruise_service')
 def test_search_cruises_invalid_body(mock_service):
     """ Should return 422 Unprocessable Entity """
-    mocked_input = [{"id": "1", "name": "Cruise 1"}]
+    mocked_input = {"order": "string"}
     response = client.post(f"{base_url}/filter", json=mocked_input)
     assert response.status_code == 422
     mock_service.filter_cruises.assert_not_called()
@@ -655,7 +713,7 @@ def test_get_filtered_cabins_empty_list(mock_cruise_service, mock_ship_service):
     mocked_input = CabinsFiltersInput(
         num_guests=2,
         singola=0,
-        doppia=2,
+        doppia=1,
         famigliare=0,
         min_price=0,
         max_price=100
@@ -675,10 +733,8 @@ def test_get_filtered_cabins_invalid_id(mock_cruise_service, mock_ship_service):
     mocked_input = CabinsFiltersInput(
         num_guests=2,
         singola=0,
-        doppia=2,
-        famigliare=0,
-        min_price=0,
-        max_price=100
+        doppia=1,
+        famigliare=0
     )
     response = client.post(f"{base_url}/filtered_cabins/{cruise_id}", json=mocked_input.model_dump(mode="json"))
     assert response.status_code == 422
@@ -689,7 +745,38 @@ def test_get_filtered_cabins_invalid_id(mock_cruise_service, mock_ship_service):
 @patch('routes.cruise_routes.cruise_service')
 def test_get_filtered_cabins_invalid_body(mock_cruise_service, mock_ship_service):
     """ Should return 422 Unprocessable Entity """
-    mocked_input = [{"id": "1", "name": "Cruise 1"}]
+    mocked_input = {"num_guests": "tre",
+                    "singola": 1,
+                    "doppia": 1,
+                    "famigliare": 0}
+    response = client.post(f"{base_url}/filtered_cabins/{cruise_id}", json=mocked_input)
+    assert response.status_code == 422
+    mock_cruise_service.get_by_id.assert_not_called()
+    mock_ship_service.get_filtered_cabins.assert_not_called()
+
+@patch('routes.cruise_routes.ship_service')
+@patch('routes.cruise_routes.cruise_service')
+def test_get_filtered_cabins_inconsistent_prices(mock_cruise_service, mock_ship_service):
+    """ Should return 422 Unprocessable Entity """
+    mocked_input = {"num_guests": 3,
+                    "singola": 1,
+                    "doppia": 1,
+                    "famigliare": 0,
+                    "min_price": 60,
+                    "max_price": 30}
+    response = client.post(f"{base_url}/filtered_cabins/{cruise_id}", json=mocked_input)
+    assert response.status_code == 422
+    mock_cruise_service.get_by_id.assert_not_called()
+    mock_ship_service.get_filtered_cabins.assert_not_called()
+
+@patch('routes.cruise_routes.ship_service')
+@patch('routes.cruise_routes.cruise_service')
+def test_get_filtered_cabins_too_many_cabins(mock_cruise_service, mock_ship_service):
+    """ Should return 422 Unprocessable Entity """
+    mocked_input = {"num_guests": 3,
+                    "singola": 1,
+                    "doppia": 1,
+                    "famigliare": 2}
     response = client.post(f"{base_url}/filtered_cabins/{cruise_id}", json=mocked_input)
     assert response.status_code == 422
     mock_cruise_service.get_by_id.assert_not_called()

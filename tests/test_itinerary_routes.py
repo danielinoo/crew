@@ -167,7 +167,7 @@ def test_create_itinerary_successful(mock_service, client_mocked_session_user):
 @patch('routes.itinerary_routes.itinerary_service')
 def test_createitinerary_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
-    mocked_input = [{"id": "1", "name": "Itinerary 1"}]
+    mocked_input = {"name_itinerary": 3}
     response = client_mocked_session_user.post(base_url, json=mocked_input)
     assert response.status_code == 422
     mock_service.add.assert_not_called()
@@ -198,6 +198,7 @@ def test_update_itinerary_unauthorized(mock_service, client_mocked_session_user_
 
 @patch('routes.itinerary_routes.itinerary_service')
 def test_update_itinerary_successful(mock_service, client_mocked_session_user):
+    """ Should return 200 OK """
     mock_service.get_by_id.return_value = Itinerary()
     mock_service.put_update.return_value = mocked_allItineraryInfo
     response = client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema.model_dump(mode="json"))
@@ -217,8 +218,8 @@ def test_update_itinerary_invalid_id(mock_service, client_mocked_session_user):
 @patch('routes.itinerary_routes.itinerary_service')
 def test_update_itinerary_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
-    mocked_input = mocked_baseItinerarySchema
-    response = client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_input.model_dump(mode="json"))
+    mocked_input = {"name_itinerary": 9}
+    response = client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_input)
     assert response.status_code == 422
     mock_service.get_by_id.assert_not_called()
     mock_service.put_update.assert_not_called()
@@ -461,7 +462,7 @@ def test_filter_itinerary_empty_list(mock_service):
 @patch('routes.itinerary_routes.itinerary_service')
 def test_filter_itinerary_invalid_body(mock_service):
     """ Should return 422 Unprocessable Entity """
-    mocked_input = [{"id": "1", "name": "Itinerary 1"}]
+    mocked_input = {"order": 1}
     response = client.post(f"{base_url}/filter", json=mocked_input)
     assert response.status_code == 422
     mock_service.filter_all.assert_not_called()
@@ -469,9 +470,7 @@ def test_filter_itinerary_invalid_body(mock_service):
 @patch('routes.itinerary_routes.itinerary_service')
 def test_filter_itinerary_invalid_response(mock_service):
     """ Should raise ResponseValidationError """
-    mocked_input = FilterInput(
-        order="asc"
-    )
+    mocked_input = FilterInput(order="asc")
     mock_service.filter_all.return_value = [{"id": "1", "name": "Itinerary 1"}]
     with pytest.raises(ResponseValidationError):
         client.post(f"{base_url}/filter", json=mocked_input.model_dump(mode="json"))

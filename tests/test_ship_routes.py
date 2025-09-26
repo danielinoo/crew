@@ -133,7 +133,9 @@ def test_create_ship_successful(mock_service, client_mocked_session_user):
 @patch('routes.ship_routes.ship_service')
 def test_create_ship_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
-    mocked_input = [{"id": "1", "name": "Ship 1"}]
+    mocked_input = {"name_ship": "nave",
+                    "gradoconf": "tre"
+                }
     response = client_mocked_session_user.post(base_url, json=mocked_input)
     assert response.status_code == 422
     mock_service.add.assert_not_called()
@@ -186,7 +188,7 @@ def test_update_ship_invalid_id(mock_service, client_mocked_session_user):
 @patch('routes.ship_routes.ship_service')
 def test_update_ship_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity"""
-    mocked_input = [{"id": "1", "name": "Ship 1"}]
+    mocked_input = {"name_ship": 123}
     response = client_mocked_session_user.put(f"{base_url}/{ship_id}", json=mocked_input)
     assert response.status_code == 422
     mock_service.get_by_id.assert_not_called()
@@ -290,9 +292,7 @@ def test_delete_ship_invalid_delete_response(mock_service, client_mocked_session
 @patch('routes.ship_routes.ship_service')
 def test_filter_ship_successful(mock_service):
     """ Should return 200 OK and a list of BaseShipSchema obj """
-    mocked_input = FilterInput(
-        order="asc"
-    )
+    mocked_input = FilterInput(order="asc")
     mock_service.filter_all.return_value = [mocked_baseShipSchema]
     response = client.post(f"{base_url}/filter", json=mocked_input.model_dump(mode="json"))
     assert response.status_code == 200
@@ -301,9 +301,7 @@ def test_filter_ship_successful(mock_service):
 @patch('routes.ship_routes.ship_service')
 def test_filter_ship_empty_list(mock_service):
     """ Should return 200 OK and an empty list """
-    mocked_input = FilterInput(
-        order="asc"
-    )
+    mocked_input = FilterInput(order="asc")
     mock_service.filter_all.return_value = []
     response = client.post(f"{base_url}/filter", json=mocked_input.model_dump(mode="json"))
     assert response.status_code == 200
@@ -312,7 +310,7 @@ def test_filter_ship_empty_list(mock_service):
 @patch('routes.ship_routes.ship_service')
 def test_filter_ship_invalid_body(mock_service):
     """ Should return 422 Unprocessable Entity """
-    mocked_input = [{"id": "1", "name": "Ship 1"}]
+    mocked_input = {"order": True}
     response = client.post(f"{base_url}/filter", json=mocked_input)
     assert response.status_code == 422
     mock_service.filter_all.assert_not_called()
@@ -320,9 +318,7 @@ def test_filter_ship_invalid_body(mock_service):
 @patch('routes.ship_routes.ship_service')
 def test_filter_ship_invalid_response(mock_service):
     """ Should raise ResponseValidationError """
-    mocked_input = FilterInput(
-        order="asc"
-    )
+    mocked_input = FilterInput(order="asc")
     mock_service.filter_all.return_value = [{"id": "1", "name": "Ship 1"}]
     with pytest.raises(ResponseValidationError):
         client.post(f"{base_url}/filter", json=mocked_input.model_dump(mode="json"))

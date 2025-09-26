@@ -160,7 +160,12 @@ def test_create_cabin_successful(mock_service, client_mocked_session_user):
 @patch('routes.cabin_route.cabin_service')
 def test_create_cabin_invalid_input(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
-    mocked_input = [{"id": 13, "num_places": 2}]
+    mocked_input = {"num": 3,
+                    "ship_id": str(uuid4()),
+                    "type_cabin": "tripla",
+                    "num_plcaes": 3,
+                    "price": 83
+                }
     response = client_mocked_session_user.post(base_url, json=mocked_input)
     assert response.status_code == 422
     mock_service.check_unique_constr.assert_not_called()
@@ -292,7 +297,12 @@ def test_update_cabin_invalid_id(mock_service, client_mocked_session_user):
 @patch('routes.cabin_route.cabin_service')
 def test_update_cabin_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
-    mocked_input = {"id": 12, "num": 15}
+    mocked_input = {"num": 3,
+                    "ship_id": str(uuid4()),
+                    "type_cabin": "tripla",
+                    "num_plcaes": 3,
+                    "price": 83
+                }
     response = client_mocked_session_user.put(f"{base_url}/{cabin_id}", json=mocked_input)
     assert response.status_code == 422
     mock_service.get_by_id.assert_not_called()

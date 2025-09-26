@@ -191,7 +191,7 @@ def test_get_cruise_list_invalid_cruise(mock_ship_repo, mock_cruise_repo, mock_g
 @patch('service.cruise_service.cruise_repository')
 @patch('service.cruise_service.ShipRepository')
 def test_get_cruise_list_model_validation(mock_ship_repo, mock_cruise_repo, mock_get_session):
-    """ Should raise HTTPException 422 when mocked_cruise has an invalid field type """
+    """ Should raise HTTPException 422 on model_validation """
     mocked_cruise.name_cruise = 123
     mock_get_session.return_value.__enter__.return_value = mock_session
     mock_cruise_repo.get_all_cruises_data.return_value = [mocked_cruise, mocked_cruise]
@@ -275,9 +275,9 @@ def test_get_cruise_details_isnone(mock_cruise_repo, mock_get_session):
     mock_get_session.return_value.__enter__.return_value = mock_session
     mock_cruise_repo.get_cruise_details.return_value = None
     service = CruiseService()
-    with pytest.raises(HTTPException) as expt:
+    with pytest.raises(NotFoundError) as expt:
         service.get_cruise_details(cruiseID)
-    assert expt.value.status_code == 422
+    assert expt.value.status_code == 404
     mock_get_session.assert_called_once()
     mock_cruise_repo.get_cruise_details.assert_called_once()
 
@@ -297,7 +297,7 @@ def test_get_cruise_details_invalid_response(mock_cruise_repo, mock_get_session)
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
 def test_get_cruise_details_model_validation(mock_cruise_repo, mock_get_session):
-    """ Should raise HTTPException 422 when cruise obj has an invalid field type """
+    """ Should raise HTTPException 422 on model_validation """
     mocked_cruise = create_mock_cruise_data()
     mocked_cruise.name_cruise = 123
     mock_get_session.return_value.__enter__.return_value = mock_session
@@ -327,6 +327,19 @@ def test_get_cruise_summary_successful(mock_cruise_repo, mock_get_session):
     assert len(result) == 2
     for cruise in result:
         assert isinstance(cruise, CruiseSummary)
+    mock_get_session.assert_called_once()
+    mock_cruise_repo.cruise_summary.assert_called_once()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_get_cruise_summary_empty_list(mock_cruise_repo, mock_get_session):
+    """ Should return an empty list """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mock_cruise_repo.cruise_summary.return_value = []
+    service = CruiseService()
+    result = service.get_cruise_summary()
+    assert isinstance(result, list)
+    assert len(result) == 0
     mock_get_session.assert_called_once()
     mock_cruise_repo.cruise_summary.assert_called_once()
 
@@ -372,7 +385,7 @@ def test_get_cruise_summary_invalid_response(mock_cruise_repo, mock_get_session)
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
 def test_get_cruise_summary_model_validation(mock_cruise_repo, mock_get_session):
-    """ Should raise HTTPException 422 when cruise obj in list has an invalid field type """
+    """ Should raise HTTPException 422 on model_validation """
     mocked_cruise_summary.cruise_name = 123
     mock_get_session.return_value.__enter__.return_value = mock_session
     mock_cruise_repo.cruise_summary.return_value = [mocked_cruise_summary]
@@ -697,14 +710,85 @@ def test_filter_cruises_successful(mock_cruise_repo, mock_get_session):
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
 def test_filter_cruises_empty_list(mock_cruise_repo, mock_get_session):
-    """ Should raise NotFoundError when returned list is empty """
+    """ Should return an empty list """
     mock_get_session.return_value.__enter__.return_value = mock_session
     mock_cruise_repo.filter_all.return_value = []
     service = CruiseService()
-    with pytest.raises(NotFoundError) as expt:
-        service.filter_cruises(filters_input)
-    assert expt.value.status_code == 404
+    result = service.filter_cruises(filters_input)
+    assert isinstance(result, list)
+    assert len(result) == 0
     mock_get_session.assert_called_once()
     mock_cruise_repo.filter_all.assert_called_once()
 
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_filter_cruises_exception(mock_cruise_repo, mock_get_session):
+    """ Should raise HTTPException 500 when filter_all raises Exception """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mock_cruise_repo.filter_all.side_effect = Exception
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.filter_cruises(filters_input)
+    assert expt.value.status_code == 500
+    mock_get_session.assert_called_once()
+    mock_cruise_repo.filter_all.assert_called_once()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_filter_invalid_response(mock_cruise_repo, mock_get_session):
+    """ Should raise TypeError when filter_all response is invalid """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mock_cruise_repo.filter_all.return_value = 2
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.filter_cruises(filters_input)
+    assert expt.value.status_code == 422
+    mock_get_session.assert_called_once()
+    mock_cruise_repo.filter_all.assert_called_once()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_filter_model_validation(mock_cruise_repo, mock_get_session):
+    """ Should raise HTTPException 422 on model_validation """
+    mock_base_cruise.name_cruise = 2
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mock_cruise_repo.filter_all.return_value = [mock_base_cruise, mock_base_cruise]
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.filter_cruises(filters_input)
+    assert expt.value.status_code == 422
+    mock_get_session.assert_called_once()
+    mock_cruise_repo.filter_all.assert_called_once()
+
+# def test_partizioni_non_ordinate_successful():
     
+
+# def test_tuple_to_map():
+#     ...
+
+
+# @patch('service.cruise_service.db_manager.get_session')
+# @patch('service.cruise_service.cruise_repository')
+# @patch('service.cruise_service.ShipRepository')
+# def test_search_filtered_cruises_successful(mock_ship_repo, mock_cruise_repo, mock_get_session):
+#     """ Should return a list of CruiseListData objs """
+#     mock_get_session.return_value.__enter__.return_value = mock_session
+#     mock_cruise_repo.search_filtered_cruises.return_value = [mocked_cruise, mocked_cruise]
+
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+@patch('service.cruise_service.ShipRepository')
+def test_search_filtered_cruises_(mock_ship_repo, mock_cruise_repo, mock_get_session):
+    """ Should raise HTTPException 422 """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mock_cruise_repo.search_filtered_cruises.return_value = None
+    mocked_ship_repo_instance = MagicMock()
+    service = CruiseService()
+    with pytest.raises(TypeError) as expt:
+        service.search_filtered_cruises(1, 1)
+    assert expt.value.status_code == 422
+    mock_get_session.assert_called_once()
+    mock_cruise_repo.search_filtered_cruises.assert_called_once()
+    mocked_ship_repo_instance.get_cheapest_option.assert_not_called()
+    mocked_ship_repo_instance.get_most_exp_option.assert_called_once()

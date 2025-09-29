@@ -21,9 +21,8 @@ destination_service = DestinationService()
 def get_itinerary_list():
     return itinerary_service.get_list()
 
-# non è protetta per admin?
 @router.get("/reservations", response_model=List[ItineraryReservations]) 
-def get_reservations():
+def get_reservations(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return itinerary_service.get_itinerary_reservation()
 
 @router.get("/{itinerary_id}", response_model=AllItineraryInfo)
@@ -34,7 +33,7 @@ def get_itinerary(itinerary_id: UUID):
     return itinerary
 
 @router.post("", response_model=BaseItinerarySchema)
-def create_itinerary(itinerary: newItinerany , session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+def create_itinerary(itinerary: newItinerany, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return itinerary_service.add(itinerary)
 
 @router.put("/{itinerary_id}", response_model=AllItineraryInfo)

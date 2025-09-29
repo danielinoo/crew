@@ -209,8 +209,8 @@ class CruiseService(BaseService):
                     },
                     'lowest_price': [self.ship_repository.get_cheapest_option(session, elem["cruise_id"], elem["cabins_options"]) for elem in cruise_cabins if elem["cruise_id"] == cruise.id][0],
                     'highest_price': [self.ship_repository.get_most_exp_option(session, elem["cruise_id"], elem["cabins_options"]) for elem in cruise_cabins if elem["cruise_id"] == cruise.id][0]
-                    }, from_attributes=True) for cruise in filtered_cruises]
-                return [response.remove(elem) for elem in response if elem.lowest_price is None or elem.highest_price is None]
+                }, from_attributes=True) for cruise in filtered_cruises]
+                return [elem for elem in response if elem.lowest_price is not None or elem.highest_price is not None]
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422)
             except Exception as e: 

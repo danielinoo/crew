@@ -1,5 +1,4 @@
 from typing import List
-
 from sqlalchemy import UUID
 from schema.all_schemas import FilterInput, ReservationDetailsSchema, ReservationSummarySchema
 from models.cab_res import CabRes

@@ -67,7 +67,6 @@ class ShipRepository(BaseRepository[Ship]):
                 ).order_by(asc(Cabin.price)).group_by(Cabin.price).limit(elem[key])
             ).scalar() for key in elem] for elem in cabins_options]
         somma_interna = [sum((val if val else float('inf')) for val in elems) for elems in somma_interna]
-        print("\n\n\n\n\n SOMMA INTERNA", somma_interna)
         lowest = min(somma_interna)
         if lowest == float('inf'):
             return None

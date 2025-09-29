@@ -26,6 +26,21 @@ mocked_cruise.name_ship = "Costa Concordia"
 mocked_cruise.gradoconf = "1"
 mocked_cruise.ship_is_enabled = True
 
+mocked_cruise2 = MagicMock()
+mocked_cruise2.id = uuid4()
+mocked_cruise2.name_cruise = "Sunset Mediterranean"
+mocked_cruise2.date_start = datetime(2025, 10, 1, 15, 0)
+mocked_cruise2.date_end = datetime(2025, 10, 8, 9, 0)
+mocked_cruise2.type_cruise = "Per famiglia"
+mocked_cruise2.img_url = "http://example.com/cruise.jpg"
+mocked_cruise2.is_enabled = True
+mocked_cruise2.itinerary_id = uuid4()
+mocked_cruise2.name_itinerary = "Mediterranean Escape"
+mocked_cruise2.ship_id = uuid4()
+mocked_cruise2.name_ship = "Costa Concordia"
+mocked_cruise2.gradoconf = "1"
+mocked_cruise2.ship_is_enabled = True
+
 mock_session = MagicMock()
 
 @patch('service.cruise_service.db_manager.get_session')
@@ -47,7 +62,6 @@ def test_get_cruise_list_successful(mock_ship_repo, mock_cruise_repo, mock_get_s
     mock_get_session.assert_called_once()
     mock_cruise_repo.get_all_cruises_data.assert_called_once()
     assert mocked_ship_repo_instance.get_lowest_available_price.call_count == 2
-
 
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
@@ -760,35 +774,182 @@ def test_filter_model_validation(mock_cruise_repo, mock_get_session):
     mock_get_session.assert_called_once()
     mock_cruise_repo.filter_all.assert_called_once()
 
-# def test_partizioni_non_ordinate_successful():
-    
+def test_partizioni_non_ordinate_successful():
+    """ Should return a list in which each elem has len == cabins and sum == guests. Partitions should not repeat nor increase. """
+    service = CruiseService()
+    result = service.partizioni_nonordinate(5, 3)
+    for elem in result:
+        assert sum(elem) == 5
+        assert len(elem) == 3
+        assert elem == sorted(elem, reverse=True)
+    unique_partitions = set(tuple(elem) for elem in result)
+    assert len(unique_partitions) == len(result)
 
-# def test_tuple_to_map():
-#     ...
+def test_partizioni_non_ordinate_zero_guests_cabins():
+    """ Should return [[]] """
+    service = CruiseService()
+    result = service.partizioni_nonordinate(0, 0)
+    assert len(result) == 1
+    assert result == [[]]
 
+def test_tuple_to_map_successful():
+    """ Should return a list of dict objs """
+    service = CruiseService()
+    input_data = [(1, 2, 2, 3), (4, 4), (5, 3)]
+    expected = [{1: 1, 2: 2, 3: 1}, {4: 2}, {5: 1, 3: 1}]
+    result = service.tuple_to_map(input_data)
+    assert result == expected
 
-# @patch('service.cruise_service.db_manager.get_session')
-# @patch('service.cruise_service.cruise_repository')
-# @patch('service.cruise_service.ShipRepository')
-# def test_search_filtered_cruises_successful(mock_ship_repo, mock_cruise_repo, mock_get_session):
-#     """ Should return a list of CruiseListData objs """
-#     mock_get_session.return_value.__enter__.return_value = mock_session
-#     mock_cruise_repo.search_filtered_cruises.return_value = [mocked_cruise, mocked_cruise]
+def test_tuple_to_map_empty_list():
+    """ Should return an empty list """
+    service = CruiseService()
+    result = service.tuple_to_map([])
+    assert result == []
 
+def test_tuple_to_map_empty_obj():
+    """ Should return a list with only one empty obj """
+    service = CruiseService()
+    result = service.tuple_to_map([[]])
+    assert result == [{}]
 
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
 @patch('service.cruise_service.ShipRepository')
-def test_search_filtered_cruises_(mock_ship_repo, mock_cruise_repo, mock_get_session):
-    """ Should raise HTTPException 422 """
+def test_search_filtered_cruises_successful(mock_ship_repo, mock_cruise_repo, mock_get_session):
+    """ Should return a list of CruiseListData objs """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mocked_cruise.name_cruise = "Sunset Mediterranean"
+    mock_cruise_repo.search_filtered_cruises.return_value = [mocked_cruise2, mocked_cruise]
+    mocked_ship_repo_instance = MagicMock()
+    mocked_ship_repo_instance.get_cheapest_option.return_value = 100
+    mocked_ship_repo_instance.get_most_exp_option.return_value = 600
+    mock_ship_repo.return_value = mocked_ship_repo_instance
+    service = CruiseService()
+    with patch.object(service, 'tuple_to_map', return_value=[{'mocked': 'map'}]) as mock_tuple:
+        with patch.object(service, 'partizioni_nonordinate', return_value=[(1, 2), (3, 4)]) as mock_part:
+            result = service.search_filtered_cruises(num_guests=2, num_cabins=2)
+            assert isinstance(result, list)
+            for elem in result:
+                assert isinstance(elem, CruiseListData)
+            assert len(result) == 2
+            assert mock_part.call_count == 2
+            mock_part.assert_called_with(2, 2)
+            assert mock_tuple.call_count == 2
+            assert mocked_ship_repo_instance.get_cheapest_option.call_count == 2
+            assert mocked_ship_repo_instance.get_most_exp_option.call_count == 2
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+@patch('service.cruise_service.ShipRepository')
+def test_search_filtered_cruises_typeError(mock_ship_repo, mock_cruise_repo, mock_get_session):
+    """ Should raise HTTPException 422 on search_filtered_cruises """
     mock_get_session.return_value.__enter__.return_value = mock_session
     mock_cruise_repo.search_filtered_cruises.return_value = None
     mocked_ship_repo_instance = MagicMock()
     service = CruiseService()
-    with pytest.raises(TypeError) as expt:
+    with pytest.raises(HTTPException) as expt:
         service.search_filtered_cruises(1, 1)
     assert expt.value.status_code == 422
     mock_get_session.assert_called_once()
     mock_cruise_repo.search_filtered_cruises.assert_called_once()
     mocked_ship_repo_instance.get_cheapest_option.assert_not_called()
+    mocked_ship_repo_instance.get_most_exp_option.assert_not_called()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+@patch('service.cruise_service.ShipRepository')
+def test_search_filtered_cruises_expt(mock_ship_repo, mock_cruise_repo, mock_get_session):
+    """ Should raise HTTPException 422 on search_filtered_cruises """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mock_cruise_repo.search_filtered_cruises.side_effect = Exception
+    mocked_ship_repo_instance = MagicMock()
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.search_filtered_cruises(1, 1)
+    assert expt.value.status_code == 500
+    mock_get_session.assert_called_once()
+    mock_cruise_repo.search_filtered_cruises.assert_called_once()
+    mocked_ship_repo_instance.get_cheapest_option.assert_not_called()
+    mocked_ship_repo_instance.get_most_exp_option.assert_not_called()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+@patch('service.cruise_service.ShipRepository')
+def test_search_filtered_cruises_empty_list(mock_ship_repo, mock_cruise_repo, mock_get_session):
+    """ Should return empty list """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mock_cruise_repo.search_filtered_cruises.return_value = []
+    mocked_ship_repo_instance = MagicMock()
+    service = CruiseService()
+    result = service.search_filtered_cruises(1, 1)
+    assert isinstance(result, list)
+    assert len(result) == 0
+    mock_get_session.assert_called_once()
+    mock_cruise_repo.search_filtered_cruises.assert_called_once()
+    mocked_ship_repo_instance.get_cheapest_option.assert_not_called()
+    mocked_ship_repo_instance.get_most_exp_option.assert_not_called()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+@patch('service.cruise_service.ShipRepository')
+def test_search_filtered_cruises_validation_error(mock_ship_repo, mock_cruise_repo, mock_get_session):
+    """ Should return 422 Unprocessable Entity on model_validation for invalid field type """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mock_cruise_repo.search_filtered_cruises.return_value = [mocked_cruise, mocked_cruise2]
+    mocked_cruise.name_cruise = 123
+    mocked_ship_repo_instance = MagicMock()
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.search_filtered_cruises(1, 1)
+    assert expt.value.status_code == 422
+    mock_get_session.assert_called_once()
+    mock_cruise_repo.search_filtered_cruises.assert_called_once()
+    mocked_ship_repo_instance.get_cheapest_option.assert_not_called()
+    mocked_ship_repo_instance.get_most_exp_option.assert_not_called()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+@patch('service.cruise_service.ShipRepository')
+def test_search_filtered_cruises_cheapest_expt(mock_ship_repo, mock_cruise_repo, mock_get_session):
+    """ Should raise HTTPException 500 on get_cheapest_option """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mock_cruise_repo.search_filtered_cruises.return_value = [mocked_cruise2, mocked_cruise]
+    mocked_ship_repo_instance = MagicMock()
+    mocked_ship_repo_instance.get_cheapest_option.side_effect = Exception
+    mock_ship_repo.return_value = mocked_ship_repo_instance
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        with patch.object(service, 'tuple_to_map', return_value=[{'mocked': 'map'}]) as mock_tuple:
+            with patch.object(service, 'partizioni_nonordinate', return_value=[(1, 2), (3, 4)]) as mock_part:
+                service.search_filtered_cruises(num_guests=2, num_cabins=2)
+    assert expt.value.status_code == 500
+    mock_get_session.assert_called_once()
+    mock_cruise_repo.search_filtered_cruises.assert_called_once()
+    assert mock_part.call_count == 2
+    assert mock_tuple.call_count == 2
+    mocked_ship_repo_instance.get_cheapest_option.assert_called_once()
+    mocked_ship_repo_instance.get_most_exp_option.assert_not_called()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+@patch('service.cruise_service.ShipRepository')
+def test_search_filtered_cruises_mostExp_expt(mock_ship_repo, mock_cruise_repo, mock_get_session):
+    """ Should raise HTTPException 500 on get_most_exp_option """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mock_cruise_repo.search_filtered_cruises.return_value = [mocked_cruise2, mocked_cruise]
+    mocked_ship_repo_instance = MagicMock()
+    mocked_ship_repo_instance.get_cheapest_option.return_value = 100
+    mocked_ship_repo_instance.get_most_exp_option.side_effect = Exception
+    mock_ship_repo.return_value = mocked_ship_repo_instance
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        with patch.object(service, 'tuple_to_map', return_value=[{'mocked': 'map'}]) as mock_tuple:
+            with patch.object(service, 'partizioni_nonordinate', return_value=[(1, 2), (3, 4)]) as mock_part:
+                service.search_filtered_cruises(num_guests=2, num_cabins=2)
+    assert expt.value.status_code == 500
+    mock_get_session.assert_called_once()
+    mock_cruise_repo.search_filtered_cruises.assert_called_once()
+    assert mock_part.call_count == 2
+    assert mock_tuple.call_count == 2
+    mocked_ship_repo_instance.get_cheapest_option.assert_called_once()
     mocked_ship_repo_instance.get_most_exp_option.assert_called_once()

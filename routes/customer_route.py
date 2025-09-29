@@ -23,7 +23,7 @@ def get_logged_customer_reservations(session: session_user):
         raise TypeError("Invalid response")
     return service_customer.get_reservations_list(session.id)
 
-@router.get("/{customer_id}/reservations",response_model=List[CustomerReservationInfo])
+@router.get("/{customer_id}/reservations", response_model=List[CustomerReservationInfo])
 def get_reservations(customer_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     customer = service_customer.get_by_id(customer_id)
     if not customer:
@@ -34,7 +34,7 @@ def get_reservations(customer_id: UUID, session: session_user, authorization: An
 
 # not used
 @router.get("/")
-def get_customer_list(session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+def get_customer_list(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return service_customer.get_list()
 
 @router.get("/{customer_id}", response_model=TotalCustomerSchema)

@@ -54,7 +54,6 @@ class CustomerDB(ModelBaseInfo):
     
 #classe con tutti i dati del customer (erditati da User) con email, password, type_user
 class TotalCustomerSchema(UserSchema, CustomerDB):
-    
     class Config:
         orm_mode = True
 
@@ -63,7 +62,6 @@ class CustomerUpdateSchema(UserSchema):
     surname :  Optional[str]
     date_birth :  Optional[date]
     address_customer:  Optional[str]
-
     class Config:
         orm_mode = True
         extra = "forbid"
@@ -142,8 +140,7 @@ class BaseCruiseSchema(ModelBaseInfo):
     is_enabled: Optional[bool]
     model_config = ConfigDict(from_attributes=True)
 
-class BaseShipSchema(BaseModel):
-    id : UUID
+class BaseShipSchema(ModelBaseInfo):
     name_ship: str
     gradoconf: Literal["1", "2", "3", "4", "5"]
     is_enabled: bool
@@ -338,9 +335,9 @@ class DestinationListPlaces(BaseModel):
 
 class ReservationSummarySchema(BaseModel):
     cruise_id: UUID
-    customer_id: UUID
     customer_email: EmailStr
-    num_place: int
+    customer_id: UUID
+    num_places: int
     cruise_name: str
 
 class CountUser(BaseModel):
@@ -412,7 +409,7 @@ class CustomerReservationInfo(BaseModel):
     cabins: List[CabinAllInfo]
     cancelled: bool
     cancelled_at: Optional[datetime] = None
-    price: float
+    price: decimal.Decimal
     class Config:
         orm_mode = True 
 

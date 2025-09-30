@@ -39,11 +39,6 @@ def get_customer_list(session: session_user, authorization: Annotated[UserSchema
 
 @router.get("/{customer_id}", response_model=TotalCustomerSchema)
 def get_customer(customer_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
-    customer = service_customer.get_by_id(customer_id)
-    if not customer:
-        raise NotFoundError("Customer not found")
-    if not isinstance(customer, Customer):
-        raise TypeError("Invalid response")
     return service_customer.get_customer_details(customer_id)
 
 # not used yet

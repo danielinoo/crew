@@ -19,22 +19,13 @@ class ReservationRepository(BaseRepository[Reservation]):
         super().__init__(Reservation)
 
     def get_customer_reservations(self, session: Session, customer_id):
-        # records = session.query(self.model.id, Cruise, CabRes.price, self.model.cancelled, self.model.is_enabled).join(
-        #     Cruise, self.model.cruise_id == Cruise.id
-        # ).join(
-        #     CabRes, self.model.id == CabRes.reservation_id
-        # ).filter(
-        #     self.model.customer_id == customer_id
-        # ).all()
-        # return records  
         reservations = (session.query(self.model)
             .options(
                 selectinload(Reservation.cruise)
                     .load_only(Cruise.id, Cruise.name_cruise, Cruise.date_start, Cruise.date_end, Cruise.type_cruise, Cruise.img_url, Cruise.is_enabled),
                 load_only(Reservation.id, Reservation.cancelled)
             ).filter(Reservation.customer_id == customer_id)
-            .all()
-        ) 
+            .all()) 
         return reservations
 
     def cancel_reservation(self, session: Session, reservation_id) -> bool:
@@ -56,7 +47,7 @@ class ReservationRepository(BaseRepository[Reservation]):
         total = session.execute(sqlalchemy.select(sqlalchemy.func.sum(CabRes.price)).where(CabRes.reservation_id == reservation_id)).scalar()
         if total is None:
             raise TypeError
-        return total
+        return round(total, 2)
     
     def get_reservation_details(self, session: Session, reservation_id):
         reservation = (
@@ -80,54 +71,30 @@ class ReservationRepository(BaseRepository[Reservation]):
         return reservation
     
     def get_reservation_summary(self, session: Session):
-        results = (
-            session.query(
-                Cruise.id.label("cruise_id"),
-                Cabin.num_places.label("cabin_places"),
-                Cruise.name_cruise,
-                Customer.id.label("customer_id"),
-                User.email
-            )
-            .select_from(Reservation)
-            .join(CabRes, CabRes.reservation_id == Reservation.id)
-            .join(Cabin, Cabin.id == CabRes.cabin_id)
-            .join(Cruise, Cruise.id == Reservation.cruise_id)
-            .join(Customer, Customer.id == Reservation.customer_id)
-            .join(User, User.id == Customer.id)  # join su chiave comune id
-            .filter(Reservation.is_enabled == True)
-            .all()
-        )
-        return results
+        return (session.query(Reservation)
+                .options(
+                    selectinload(Reservation.cruise)
+                        .load_only(Cruise.id, Cruise.name_cruise),
+                    selectinload(Reservation.cabins)
+                        .load_only(Cabin.num_places),
+                    load_only(Reservation.customer_id)
+                ).filter(Reservation.is_enabled == True).all())
     
-
-
-    def filter_summary(
-        self,
-        session: Session,
-        column_sort: Optional[str] = None,
-        ascending: bool = True,
-        column_search: Optional[str] = None,
-        text: Optional[str] = None,
-        skip: int = 0,
-        limit: int = 100
-    ):
-        
-        query = (
-            session.query(
-                Cruise.id.label("cruise_id"),
-                Cabin.num_places.label("cabin_places"),
-                Cruise.name_cruise,
-                Customer.id.label("customer_id"),
-                User.email.label("customer_email")
-            )
+    def filter_summary(self, session: Session, column_sort: Optional[str] = None, ascending: bool = True, 
+        column_search: Optional[str] = None, text: Optional[str] = None, skip: int = 0, limit: int = 100):
+        query = (session.query(
+            Cruise.id.label("cruise_id"),
+            Cabin.num_places.label("cabin_places"),
+            Cruise.name_cruise,
+            Customer.id.label("customer_id"),
+            User.email.label("customer_email"))
             .select_from(Reservation)
             .join(CabRes, CabRes.reservation_id == Reservation.id)
             .join(Cabin, Cabin.id == CabRes.cabin_id)
             .join(Cruise, Cruise.id == Reservation.cruise_id)
             .join(Customer, Customer.id == Reservation.customer_id)
             .join(User, User.id == Customer.id)
-            .filter(Reservation.is_enabled == True)
-        )
+            .filter(Reservation.is_enabled == True))
         if column_search and text is not None:
             search_pattern = f"%{text}%"
             if column_search == "customer_email":
@@ -136,8 +103,6 @@ class ReservationRepository(BaseRepository[Reservation]):
                 query = query.filter(getattr(Reservation, column_search).ilike(search_pattern))
             else:
                 raise ValueError(f"Column '{column_search}' not found for search")
-
-    
         if column_sort:
             if column_sort == "customer_email":
                 sort_attr = User.email
@@ -149,9 +114,27 @@ class ReservationRepository(BaseRepository[Reservation]):
                 raise ValueError(f"Cannot sort by column '{column_sort}'")
             order_func = asc if ascending else desc
             query = query.order_by(order_func(sort_attr))
-
-        
         query = query.offset(skip).limit(limit)
-
         return query.all()
 
+        query = (session.query(Reservation, User.email).join(User, User.id == Reservation.customer_id)
+                .options(
+                    selectinload(Reservation.cruise)
+                        .load_only(Cruise.id, Cruise.name_cruise),
+                    selectinload(Reservation.cabins)
+                        .load_only(Cabin.num_places),
+                    load_only(Reservation.customer_id)
+                ).filter(Reservation.is_enabled == True).all())
+        
+
+        query = (
+            session.query(Reservation)
+            .join(User, User.id == Reservation.customer_id)  # Join for filtering/sorting
+            .join(Cruise, Cruise.id == Reservation.cruise_id)  # Needed for sorting Cruise fields
+            .options(
+                selectinload(Reservation.cruise).load_only(Cruise.id, Cruise.name_cruise),
+                selectinload(Reservation.cabins).load_only(Cabin.num_places),
+                load_only(Reservation.customer_id, Reservation.cruise_id, Reservation.id)
+            )
+            .filter(Reservation.is_enabled == True)
+            )

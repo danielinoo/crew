@@ -6,7 +6,6 @@ from fastapi.exceptions import ResponseValidationError
 from fastapi.testclient import TestClient
 import pytest
 from models.customer import Customer
-from models.user import User
 from routes.list_routes import main_routers
 from schema.all_schemas import AllReservationInfo, BaseCruiseSchema, CustomerReservationInfo, TotalCustomerSchema
 
@@ -37,11 +36,10 @@ mocked_customerReservationInfo = CustomerReservationInfo(
     reservation_id=uuid4(),
     name_cruise="Sunset Mediterranean",
     cruise_id=uuid4(),
-    cabin_name="12AB",
-    cabin_id=uuid4(),
-    num_place=2,
+    cabins = [],
     cancelled=False,
-    cancelled_at=None
+    cancelled_at=None,
+    price = 500
 )
 
 mocked_totalCustomerSchema = TotalCustomerSchema(
@@ -196,7 +194,6 @@ def test_get_customer_no_user(mock_service, client_mocked_session_user_error):
     response = client_mocked_session_user_error.get(f"{base_url}/{customer_id}")
     assert response.status_code == 401
     assert response.json()["detail"] == "Token non presente"
-    mock_service.get_by_id.assert_not_called()
     mock_service.get_customer_details.assert_not_called()
 
 @patch("routes.customer_route.service_customer")
@@ -205,17 +202,14 @@ def test_get_customer_unauthorized(mock_service, client_mocked_session_user_unau
     response = client_mocked_session_user_unauthorized.get(f"{base_url}/{customer_id}")
     assert response.status_code == 403
     assert response.json()["detail"] == "Utente non autorizzato"
-    mock_service.get_by_id.assert_not_called()   
     mock_service.get_customer_details.assert_not_called()
 
 @patch("routes.customer_route.service_customer")
 def test_get_customer_successful(mock_service, client_mocked_session_user_marketing):
     """ Should return 200 OK """
-    mock_service.get_by_id.return_value = Customer()
     mock_service.get_customer_details.return_value = mocked_totalCustomerSchema
     response = client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
     assert response.status_code == 200 
-    mock_service.get_by_id.assert_called_once()   
     mock_service.get_customer_details.assert_called_once()
 
 @patch("routes.customer_route.service_customer")
@@ -224,34 +218,12 @@ def test_get_customer_invalid_id(mock_service, client_mocked_session_user_market
     customer_id = "1"
     response = client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
     assert response.status_code == 422
-    mock_service.get_by_id.assert_not_called()
-    mock_service.get_customer_details.assert_not_called()
-
-@patch("routes.customer_route.service_customer")
-def test_get_customer_invalid_customer(mock_service, client_mocked_session_user_marketing):
-    """ Should raise  TypeError on  get_by_id """
-    mock_service.get_by_id.return_value = {"id": None}
-    with pytest.raises(TypeError): 
-        client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
-    mock_service.get_by_id.assert_called_once()   
-    mock_service.get_customer_details.assert_not_called()  
-
-@patch("routes.customer_route.service_customer")
-def test_get_customer_isnone(mock_service, client_mocked_session_user_marketing):
-    """ Should return 404 NotFoundError on get_by_id """
-    mock_service.get_by_id.return_value = None
-    response = client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
-    assert response.status_code == 404
-    assert response.json()["detail"] == "Customer not found"
-    mock_service.get_by_id.assert_called_once()   
-    mock_service.get_customer_details.assert_not_called()  
+    mock_service.get_customer_details.assert_not_called() 
 
 @patch("routes.customer_route.service_customer")
 def test_get_customer_invalid_response(mock_service, client_mocked_session_user_marketing):
     """ Should raise ResponseValidationError """
-    mock_service.get_by_id.return_value = Customer()
     mock_service.get_customer_details.return_value = mocked_allReservationInfo
     with pytest.raises(ResponseValidationError):
         client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
-    mock_service.get_by_id.assert_called_once()   
     mock_service.get_customer_details.assert_called_once()

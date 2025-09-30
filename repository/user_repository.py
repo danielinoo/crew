@@ -36,6 +36,7 @@ class UserRepository(BaseRepository[User]):
             func.count(case((User.is_enabled == True, 1))).label("active_users"),
             func.count(case((User.is_enabled == False, 1))).label("inactive_users"),
         ).one()
+    
     def filter_user(
             self,
             session: Session,
@@ -70,3 +71,7 @@ class UserRepository(BaseRepository[User]):
             query = query.offset(skip).limit(limit)
 
             return query.all()
+
+    def get_email(self, session: Session, user_id):
+        result = session.query(self.model.email).filter(user_id == self.model.id).first()
+        return result[0] if result else None

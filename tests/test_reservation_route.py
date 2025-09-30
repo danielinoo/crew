@@ -42,9 +42,9 @@ mocked_reservationDetailsSchema = ReservationDetailsSchema(
 
 mocked_reservationSummarySchema = ReservationSummarySchema(
     cruise_id=uuid4(),
-    customer_id=uuid4(),
     customer_email="david.brown@email.com",
-    num_place=2,
+    customer_id=uuid4(),
+    num_places=2,
     cruise_name="Sunset Mediterranean"
 )
 

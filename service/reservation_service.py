@@ -50,7 +50,7 @@ class ReservationService(BaseService):
                 }, from_attributes=True) for res in reservations]
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422)
-            
+
     def cancel_reservation(self, reservation_id: UUID):
         with db_manager.get_session() as session:
             return self.reservation_repository.cancel_reservation(session, reservation_id)       
@@ -93,29 +93,31 @@ class ReservationService(BaseService):
 
     def filter_summary(self, filters: FilterInput) -> List[ReservationSummarySchema]:
         with db_manager.get_session() as session:
-            reservations = self.reservation_repository.filter_summary(session=session,column_search= filters.column_search,text= filters.text, column_sort = filters.column_sort, ascending = filters.order)
-            result: List[ReservationSummarySchema] = []
-            for res in reservations:
-                cruise_id, cabin_places, cruise_name, customer_id, customer_email = res
-                result.append(
-                    ReservationSummarySchema(
-                        cruise_id=cruise_id,
-                        customer_email=customer_email,
-                        num_place=cabin_places,
-                        cruise_name=cruise_name,
-                        customer_id=customer_id
-                    )
-                )
-            return result
-
-# def filter_summary(self, filters: FilterInput) -> List[ReservationSummarySchema]:
-    # with db_manager.get_session() as session:
-    #     try: 
-    #         reservations = self.reservation_repository.filter_summary(session=session,column_search= filters.column_search,text= filters.text, column_sort = filters.column_sort, ascending = filters.order)
-    #         if reservations is None: raise TypeError
-    #         return [ReservationSummarySchema.model_validate({
-    #             
-    #
-    #         }, from_attributes=True) for summary in reservations]
-    #     except (TypeError, ValidationError) as e:
-    #         raise HTTPException(status_code=422)
+            try: 
+                reservations = self.reservation_repository.filter_summary(session=session,column_search= filters.column_search,text= filters.text, column_sort = filters.column_sort, ascending = filters.order)
+                if reservations is None: raise TypeError
+                return [ReservationSummarySchema.model_validate({
+                    "cruise_id": res.cruise.id,
+                    "customer_email": self.user_repository.get_email(session, res.customer_id),
+                    "num_places": sum(cabin.num_places for cabin in res.cabins),
+                    "cruise_name": res.cruise.name_cruise,
+                    "customer_id": res.customer_id
+                }, from_attributes=True) for res in reservations]
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422)
+            
+            
+            # reservations = self.reservation_repository.filter_summary(session=session,column_search= filters.column_search,text= filters.text, column_sort = filters.column_sort, ascending = filters.order)
+            # result: List[ReservationSummarySchema] = []
+            # for res in reservations:
+            #     cruise_id, cabin_places, cruise_name, customer_id, customer_email = res
+            #     result.append(
+            #         ReservationSummarySchema(
+            #             cruise_id=cruise_id,
+            #             customer_email=customer_email,
+            #             num_place=cabin_places,
+            #             cruise_name=cruise_name,
+            #             customer_id=customer_id
+            #         )
+            #     )
+            # return result

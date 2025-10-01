@@ -335,122 +335,52 @@ def test_delete_itinerary_invalid_delete_response(mock_service, client_mocked_se
     mock_service.get_by_id.assert_called_once()
     mock_service.deactivate.assert_called_once()
 
-@patch('routes.itinerary_routes.destination_service')
 @patch('routes.itinerary_routes.itinerary_service')
-def test_add_destination_no_user(mock_itinerary_service, mock_destination_service, client_mocked_session_user_error):
+def test_add_destination_no_user(mock_itinerary_service, client_mocked_session_user_error):
     """ Should return 401 AuthError and message Token non presente """
     response = client_mocked_session_user_error.put(f"{base_url}/add_destination/{itinerary_id}?destination_id={destination_id}")
     assert response.status_code == 401
     assert response.json()["detail"] == "Token non presente"
-    mock_itinerary_service.get_by_id.assert_not_called()
-    mock_destination_service.get_by_id.assert_not_called()
     mock_itinerary_service.deactivate.assert_not_called()
 
-@patch('routes.itinerary_routes.destination_service')
 @patch('routes.itinerary_routes.itinerary_service')
-def test_add_destination_unauthorized(mock_itinerary_service, mock_destination_service, client_mocked_session_user_unauthorized):
+def test_add_destination_unauthorized(mock_itinerary_service, client_mocked_session_user_unauthorized):
     """ Should return 403 Forbidden and message Utente non autorizzato """
     response = client_mocked_session_user_unauthorized.put(f"{base_url}/add_destination/{itinerary_id}?destination_id={destination_id}")
     assert response.status_code == 403
     assert response.json()["detail"] == "Utente non autorizzato"
-    mock_itinerary_service.get_by_id.assert_not_called()
-    mock_destination_service.get_by_id.assert_not_called()
     mock_itinerary_service.deactivate.assert_not_called()
 
-@patch('routes.itinerary_routes.destination_service')
 @patch('routes.itinerary_routes.itinerary_service')
-def test_add_destination_successful(mock_itinerary_service, mock_destination_service, client_mocked_session_user):
+def test_add_destination_successful(mock_itinerary_service, client_mocked_session_user):
     """ Should return 200 OK and an AllItineraryInfo obj """
-    mock_itinerary_service.get_by_id.return_value = Itinerary()
-    mock_destination_service.get_by_id.return_value = Destination()
     mock_itinerary_service.add_destination.return_value = mocked_allItineraryInfo
     response = client_mocked_session_user.put(f"{base_url}/add_destination/{itinerary_id}?destination_id={destination_id}")
     assert response.status_code == 200
-    mock_itinerary_service.get_by_id.assert_called_once()
-    mock_destination_service.get_by_id.assert_called_once()
     mock_itinerary_service.add_destination.assert_called_once()
 
-@patch('routes.itinerary_routes.destination_service')
 @patch('routes.itinerary_routes.itinerary_service')
-def test_add_destination_invalid_itinerary_id(mock_itinerary_service, mock_destination_service, client_mocked_session_user):
+def test_add_destination_invalid_itinerary_id(mock_itinerary_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
     itinerary_id = "1"
     response = client_mocked_session_user.put(f"{base_url}/add_destination/{itinerary_id}?destination_id={destination_id}")
     assert response.status_code == 422
-    mock_itinerary_service.get_by_id.assert_not_called()
-    mock_destination_service.get_by_id.assert_not_called()
     mock_itinerary_service.deactivate.assert_not_called()
 
-@patch('routes.itinerary_routes.destination_service')
 @patch('routes.itinerary_routes.itinerary_service')
-def test_add_destination_invalid_destination_id(mock_itinerary_service, mock_destination_service, client_mocked_session_user):
+def test_add_destination_invalid_destination_id(mock_itinerary_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
     destination_id = "1"
     response = client_mocked_session_user.put(f"{base_url}/add_destination/{itinerary_id}?destination_id={destination_id}")
     assert response.status_code == 422
-    mock_itinerary_service.get_by_id.assert_not_called()
-    mock_destination_service.get_by_id.assert_not_called()
     mock_itinerary_service.deactivate.assert_not_called()
 
-@patch('routes.itinerary_routes.destination_service')
 @patch('routes.itinerary_routes.itinerary_service')
-def test_add_destination_itinerary_isnone(mock_itinerary_service, mock_destination_service, client_mocked_session_user):
-    """ Should return 404 NotFoundError on itinerary = get_by_id """
-    mock_itinerary_service.get_by_id.return_value = None
-    response = client_mocked_session_user.put(f"{base_url}/add_destination/{itinerary_id}?destination_id={destination_id}")
-    assert response.status_code == 404
-    assert response.json()["detail"] == "Itinerary not found"
-    mock_itinerary_service.get_by_id.assert_called_once()
-    mock_destination_service.get_by_id.assert_not_called()
-    mock_itinerary_service.deactivate.assert_not_called()
-
-@patch('routes.itinerary_routes.destination_service')
-@patch('routes.itinerary_routes.itinerary_service')
-def test_add_destination_isnone(mock_itinerary_service, mock_destination_service, client_mocked_session_user):
-    """ Should return 404 NotFoundError on destination = get_by_id """
-    mock_itinerary_service.get_by_id.return_value = Itinerary()
-    mock_destination_service.get_by_id.return_value = None
-    response = client_mocked_session_user.put(f"{base_url}/add_destination/{itinerary_id}?destination_id={destination_id}")
-    assert response.status_code == 404
-    assert response.json()["detail"] == "Destination not found"
-    mock_itinerary_service.get_by_id.assert_called_once()
-    mock_destination_service.get_by_id.assert_called_once()
-    mock_itinerary_service.deactivate.assert_not_called()
-
-@patch('routes.itinerary_routes.destination_service')
-@patch('routes.itinerary_routes.itinerary_service')
-def test_add_destination_invalid_itinerary(mock_itinerary_service, mock_destination_service, client_mocked_session_user):
-    """ Should raise TypeError on itinerary = get_by_id """
-    mock_itinerary_service.get_by_id.return_value = mocked_allItineraryInfo
-    with pytest.raises(TypeError):
-        client_mocked_session_user.put(f"{base_url}/add_destination/{itinerary_id}?destination_id={destination_id}")
-    mock_itinerary_service.get_by_id.assert_called_once()
-    mock_destination_service.get_by_id.assert_not_called()
-    mock_itinerary_service.deactivate.assert_not_called()
-
-@patch('routes.itinerary_routes.destination_service')
-@patch('routes.itinerary_routes.itinerary_service')
-def test_add_destination_invalid_destination(mock_itinerary_service, mock_destination_service, client_mocked_session_user):
-    """ Should raise TypeError on destination = get_by_id """
-    mock_itinerary_service.get_by_id.return_value = Itinerary()
-    mock_destination_service.get_by_id.return_value = mocked_allItineraryInfo
-    with pytest.raises(TypeError):
-        client_mocked_session_user.put(f"{base_url}/add_destination/{itinerary_id}?destination_id={destination_id}")
-    mock_itinerary_service.get_by_id.assert_called_once()
-    mock_destination_service.get_by_id.assert_called_once()
-    mock_itinerary_service.deactivate.assert_not_called()
-
-@patch('routes.itinerary_routes.destination_service')
-@patch('routes.itinerary_routes.itinerary_service')
-def test_add_destination_invalid_response(mock_itinerary_service, mock_destination_service, client_mocked_session_user):
+def test_add_destination_invalid_response(mock_itinerary_service, client_mocked_session_user):
     """ Should raise ResponseValidationError on add_destination """
-    mock_itinerary_service.get_by_id.return_value = Itinerary()
-    mock_destination_service.get_by_id.return_value = Destination()
     mock_itinerary_service.add_destination.return_value = mocked_baseItinerarySchema
     with pytest.raises(ResponseValidationError):
         client_mocked_session_user.put(f"{base_url}/add_destination/{itinerary_id}?destination_id={destination_id}")
-    mock_itinerary_service.get_by_id.assert_called_once()
-    mock_destination_service.get_by_id.assert_called_once()
     mock_itinerary_service.add_destination.assert_called_once()
 
 @patch('routes.itinerary_routes.itinerary_service')

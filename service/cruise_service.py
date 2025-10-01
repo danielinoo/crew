@@ -29,6 +29,7 @@ class CruiseService(BaseService):
         with db_manager.get_session() as session:
             try: 
                 cruises_list = self.cruise_repository.get_all_cruises_data(session)
+                if cruises_list is None: raise TypeError
                 return [CruiseListData.model_validate({
                     'id': str(cruise.id), 
                     'name_cruise': cruise.name_cruise, 

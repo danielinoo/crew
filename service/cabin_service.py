@@ -1,8 +1,11 @@
+from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy import UUID
+from models.cabins import Cabin
 from repository.cabin_repository import CabinRepository
+from schema.all_schemas import ListCabinShip
 from service.base_service import BaseService
 from database.database_manager import db_manager
-
 
 class CabinService(BaseService):
     def __init__(self):
@@ -11,15 +14,34 @@ class CabinService(BaseService):
 
     def check_unique_constr(self, ship_id: UUID, num_cabin: str):
         with db_manager.get_session() as session:
-            if self.cabins_repository.check_unique_constr(session, ship_id, num_cabin):
-                return True
-            return False
-        
+            try: 
+                result = self.cabins_repository.check_unique_constr(session, ship_id, num_cabin)
+                if result and not isinstance(result, Cabin):
+                    raise TypeError
+                if result and isinstance(result, Cabin):
+                    return True
+                if result is None:
+                    return False
+            except TypeError as e:
+                raise HTTPException(status_code=422)
+            
     def get_list_cabin(self, ship):
         with db_manager.get_session() as session:
-            cabins = self.cabins_repository.list_cabin(session, ship.id)
-            return {
-                "ship_id": ship.id,
-                "ship_name": ship.name_ship,
-                "cabins": cabins
-            }
+            try:
+                cabins = self.cabins_repository.list_cabin(session, ship.id)
+                if cabins is None: raise TypeError
+                return ListCabinShip.model_validate({
+                    "ship_id": ship.id,
+                    "ship_name": ship.name_ship,
+                    "cabins": [{
+                        "id": cab.id,
+                        "num": cab.num,
+                        "ship_id": cab.ship_id,
+                        "type_cabin": cab.type_cabin,
+                        "num_places": cab.num_places,
+                        "price": cab.price,
+                        "is_enabled": cab.is_enabled
+                    } for cab in cabins]
+                })
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422)

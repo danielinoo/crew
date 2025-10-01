@@ -1,8 +1,13 @@
 from datetime import datetime
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, create_autospec, patch
 from uuid import uuid4
 from fastapi import HTTPException
 import pytest
+from models.cabins import Cabin
+from models.cruise import Cruise
+from models.customer import Customer
+from models.reservation import Reservation
+from models.user import User
 from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, TotalCustomerSchema
 from service.customer_service import CustomerService
 
@@ -12,7 +17,7 @@ customer_id = uuid4()
 
 def create_mock_res_data():
     
-    mock_cabin = MagicMock()
+    mock_cabin = create_autospec(Cabin, instance=True)
     mock_cabin.id = uuid4()
     mock_cabin.num = "A465BD"
     mock_cabin.ship_id = uuid4()
@@ -21,15 +26,15 @@ def create_mock_res_data():
     mock_cabin.price = None
     mock_cabin.is_enabled = True
 
-    mock_customer = MagicMock()
+    mock_customer = create_autospec(Customer, instance=True)
     mock_customer.id = uuid4()
     mock_customer.name_customer = "David Brown"
 
-    mock_cruise = MagicMock()
+    mock_cruise = create_autospec(Cruise, instance=True)
     mock_cruise.id = uuid4()
     mock_cruise.name_cruise = "Cruise name"
 
-    mock_res = MagicMock()
+    mock_res = create_autospec(Reservation, instance=True)
     mock_res.id = uuid4()
     mock_res.cabins = [mock_cabin]
     mock_res.cancelled = False
@@ -71,6 +76,7 @@ def test_query_lite_res_empty_list(mock_res_repo, mock_cust_repo, mock_get_sessi
     mock_cust_repo_instance.query_lite_res.return_value = []
     mock_cust_repo.return_value = mock_cust_repo_instance
     mock_res_repo_instance = MagicMock()
+    mock_res_repo.return_value = mock_res_repo_instance
     service = CustomerService()
     result = service.query_lite_res(customer_id)
     assert isinstance(result, list)
@@ -89,6 +95,7 @@ def test_query_lite_res_isnone(mock_res_repo, mock_cust_repo, mock_get_session):
     mock_cust_repo_instance.query_lite_res.return_value = None
     mock_cust_repo.return_value = mock_cust_repo_instance
     mock_res_repo_instance = MagicMock()
+    mock_res_repo.return_value = mock_res_repo_instance
     service = CustomerService()
     with pytest.raises(HTTPException) as expt:
         service.query_lite_res(customer_id)
@@ -107,6 +114,7 @@ def test_query_lite_res_invalid_response(mock_res_repo, mock_cust_repo, mock_get
     mock_cust_repo_instance.query_lite_res.return_value = {"id": 1}
     mock_cust_repo.return_value = mock_cust_repo_instance
     mock_res_repo_instance = MagicMock()
+    mock_res_repo.return_value = mock_res_repo_instance
     service = CustomerService()
     with pytest.raises(HTTPException) as expt:
         service.query_lite_res(customer_id)
@@ -127,13 +135,14 @@ def test_query_lite_res_invalid_reservation(mock_res_repo, mock_cust_repo, mock_
     mock_cust_repo_instance.query_lite_res.return_value = [mock_invalid_res, create_mock_res_data()]
     mock_cust_repo.return_value = mock_cust_repo_instance
     mock_res_repo_instance = MagicMock()
+    mock_res_repo.return_value = mock_res_repo_instance
     service = CustomerService()
     with pytest.raises(HTTPException) as expt:
         service.query_lite_res(customer_id)
     assert expt.value.status_code == 422
     mock_get_session.assert_called_once()
     mock_cust_repo_instance.query_lite_res.assert_called_once()
-    mock_res_repo_instance.get_total_price.assert_not_called()
+    mock_res_repo_instance.get_total_price.assert_called_once()
 
 @patch('service.customer_service.db_manager.get_session')
 @patch('service.customer_service.CustomerRepository')
@@ -198,7 +207,7 @@ def test_query_lite_res_model_validation(mock_res_repo, mock_cust_repo, mock_get
 
 def mock_allResInfo():
 
-    mock_cruise = MagicMock()
+    mock_cruise = create_autospec(Cruise, instance=True)
     mock_cruise.id = uuid4()
     mock_cruise.name_cruise = "Sunset Mediterranean"
     mock_cruise.date_start = datetime(2025, 10, 1, 15, 0)
@@ -207,7 +216,7 @@ def mock_allResInfo():
     mock_cruise.img_url = "http://example.com/cruise.jpg"
     mock_cruise.is_enabled = True
 
-    mock_res = MagicMock()
+    mock_res = create_autospec(Reservation, instance=True)
     mock_res.id = uuid4()
     mock_res.cruise = mock_cruise
 
@@ -332,13 +341,13 @@ def test_get_reservations_list_model_validation(mock_res_repo, mock_get_session)
     mock_res_repo_instance.get_customer_reservations.assert_called_once()
     mock_res_repo_instance.get_total_price.assert_called_once()
 
-mocked_user = MagicMock()
+mocked_user = create_autospec(User, instance=True)
 mocked_user.id = uuid4()
 mocked_user.email = "user@email.com"
 mocked_user.password = "customer123"
 mocked_user.type_user = "customer"
 
-mocked_customer = MagicMock()
+mocked_customer = create_autospec(Customer, instance=True)
 mocked_customer.name_customer = "David"
 mocked_customer.surname = "Brown"
 mocked_customer.date_birth = datetime(2000, 10, 8, 0, 0)

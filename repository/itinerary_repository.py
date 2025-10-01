@@ -1,5 +1,5 @@
 from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload, load_only, with_loader_criteria
 from models.cruise import Cruise
 from models.reservation import Reservation
 from models.destination import Destination
@@ -18,20 +18,14 @@ class ItineraryRepository(BaseRepository[Itinerary]):
         return itinerary
     
     def get_itinerary_reservation(self, session: Session):
-        results = (
-            session.query(
-                Itinerary.name_itinerary.label("itinerary_name"),
-                func.count(Reservation.id).label("count_reservations"),
-            )
-            .join(Cruise, Cruise.itinerary_id == Itinerary.id)
-            .join(Reservation, Reservation.cruise_id == Cruise.id)
-            .filter(
+        return (session.query(Itinerary)
+            .options(
+                selectinload(Itinerary.cruises)
+                    .selectinload(Cruise.reservations)
+                        .load_only(Reservation.id),
+                load_only(Itinerary.name_itinerary),
+                with_loader_criteria(Cruise, Cruise.is_enabled == True),
+                with_loader_criteria(Reservation, Reservation.is_enabled == True)
+            ).filter(
                 Itinerary.is_enabled == True,
-                Cruise.is_enabled == True,
-                Reservation.is_enabled == True,
-            )
-            .group_by(Itinerary.id)
-            .order_by(func.count(Reservation.id).desc())
-            .all()
-        )
-        return results
+            ).all())

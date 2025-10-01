@@ -10,15 +10,16 @@ class BaseUser(BaseModel):
     email: EmailStr 
     password: str
     type_user: Literal["customer", "admin", "marketing"]
+
     class Config:
         orm_mode = True
-
 
 #combina baseUser/con ModelBaseInfo per creare user completo
 class UserSchema(ModelBaseInfo):
     email: EmailStr 
     password: str | None = None
     type_user: Literal["customer", "admin", "marketing"]
+
     class Config:
         orm_mode = True
 
@@ -54,6 +55,7 @@ class CustomerDB(ModelBaseInfo):
     
 #classe con tutti i dati del customer (erditati da User) con email, password, type_user
 class TotalCustomerSchema(UserSchema, CustomerDB):
+
     class Config:
         orm_mode = True
 
@@ -62,6 +64,7 @@ class CustomerUpdateSchema(UserSchema):
     surname :  Optional[str]
     date_birth :  Optional[date]
     address_customer:  Optional[str]
+
     class Config:
         orm_mode = True
         extra = "forbid"
@@ -72,7 +75,6 @@ class NewCustomerSchema(BaseModel):
     surname : str
     date_birth : date
     address_customer: str
-
 
 #per input
 class NewCabinSchema(BaseModel):
@@ -88,6 +90,7 @@ class UpdateCabinSchema(BaseModel):
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     num_places: int
     price: float
+
     class Config:
         orm_mode = True
         extra = "forbid"
@@ -99,6 +102,7 @@ class CabinAllInfo(ModelBaseInfo):
     num_places: int
     price: Optional[float] = None
     is_enabled: bool
+
     class Config:
         orm_mode = True
 
@@ -124,6 +128,7 @@ class CustomerOut (ModelBaseInfo):
         
 class PlaceBaseSchema(BaseModel):
     name_place: str
+
     class Config:
         orm_mode = True
 
@@ -151,6 +156,7 @@ class BaseItinerarySchema(BaseModel):
     id: UUID
     name_itinerary: str
     is_enabled: bool
+
     class Config:
         orm_mode = True
 
@@ -159,12 +165,14 @@ class BaseDestinationSchema(ModelBaseInfo):
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
     is_enabled: Optional[bool] = None
+
     class Config:
             orm_mode = True
 
 class BaseCabinSchema(ModelBaseInfo):
     num: str
     type_cabin: Literal['singola', 'doppia', 'famigliare']
+
     class Config:
             orm_mode = True
 
@@ -184,7 +192,6 @@ class DepArrSchema(ModelBaseInfo):
 #ALLINFO SCHEMAS
 
 class AllCruiseInfo(BaseCruiseSchema):
-    
     ship: BaseShipSchema 
     itinerary_id: UUID
     itinerary_name: str
@@ -194,27 +201,24 @@ class AllCruiseInfo(BaseCruiseSchema):
         orm_mode = True
 
 class AllShipInfo(BaseShipSchema):
-
     cruises: List[BaseCruiseSchema]
     cabins: List[NewCabinSchema]
-    
+
     class Config:
         orm_mode = True
 
 # per get_id frontend tutte informazioni 
-class AllItineraryInfo(BaseModel):
-
-    id: UUID
+class AllItineraryInfo(ModelBaseInfo):
     name_itinerary : str
     cruises: List[BaseCruiseSchema]
     destinations: List[BaseDestinationSchema]
-    
+
     class Config:
         orm_mode = True
 
-
 class AllDestinationInfo(BaseDestinationSchema):
     places: List[PlaceBaseSchema]
+
     class Config:
         orm_mode = True
 
@@ -223,6 +227,7 @@ class AllReservationInfo(BaseModel):
     cruise: BaseCruiseSchema
     price: decimal.Decimal
     status: str
+
     class Config:
         orm_mode = True    
 
@@ -263,6 +268,7 @@ class CruiseUpdateSchema(BaseModel):
     type_cruise: Optional[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]] = None
     ship_id: Optional[UUID] = None
     itinerary_id: Optional[UUID] = None
+    
     class Config:
         extra = "forbid"
 
@@ -278,23 +284,27 @@ class CruiseResponse(ModelBaseInfo):
 class ShipUpdateSchema(BaseModel):
     name_ship: Optional[str] = None
     gradoconf: Optional[Literal['1','2','3','4','5']]
+
     class Config:
         extra = "forbid"
 
 class CruiseUpdateItinerary(BaseModel):
     id: Optional[UUID] = None
     name: Optional[str]
+
     class Config:
         extra = "forbid"
 
 class DestinationUpdateItinerary(BaseModel):
     id: Optional[UUID] = None
     name : Optional[str]
+
     class Config:
         extra = "forbid"
 
 class ItineraryUpdateSchema(BaseModel):
     name_itinerary: Optional[str]
+
     class Config:
         extra = "forbid"
 
@@ -302,6 +312,7 @@ class DestinationUpdateSchema(BaseModel):
     name_destination: Optional[str]
     continent: Optional[str]
     type_destination: Optional[Literal["Divertente", "Romantica"]]
+
     class Config:
         extra = "forbid"
 
@@ -321,6 +332,7 @@ class ListCabinShip(BaseModel):
     ship_id: UUID
     ship_name: str
     cabins: List[CabinAllInfo]
+
     class Config:
         orm_mode = True
 
@@ -369,6 +381,7 @@ class ReservationDetailsSchema(AllReservationInfo):
     itinerary_id: UUID
     itinerary_name: str
     cabins: List[BaseCabinSchema]
+
     class Config:
         orm_mode = True
 
@@ -410,6 +423,7 @@ class CustomerReservationInfo(BaseModel):
     cancelled: bool
     cancelled_at: Optional[datetime] = None
     price: decimal.Decimal
+
     class Config:
         orm_mode = True 
 
@@ -438,6 +452,7 @@ class FilterInput(BaseModel):
     text: Optional[str] = None
     column_sort: Optional[str] = None
     order: Optional[Literal["asc", "desc"]] = None
+    
     class Config:
         extra = "forbid"
 

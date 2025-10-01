@@ -9,8 +9,7 @@ from schema.all_schemas import ListCabinShip, NewCabinSchema, CabinAllInfo, User
 from service.cabin_service import CabinService
 from utility.exceptions import DuplicatedError, NotFoundError
 
-router = APIRouter(prefix="/cabin",tags=["cabin"],
-)
+router = APIRouter(prefix="/cabin", tags=["cabin"])
 
 cabin_service = CabinService()
 ship_service = ShipService()

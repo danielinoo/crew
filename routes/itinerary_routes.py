@@ -30,7 +30,7 @@ def get_itinerary(itinerary_id: UUID):
         raise NotFoundError("Itinerary not found")
     return itinerary
 
-@router.post("", response_model=ItineraryCreationSchema)
+@router.post("", response_model=BaseItinerarySchema)
 def create_itinerary(itinerary: newItinerany , session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return itinerary_service.add(itinerary)
 

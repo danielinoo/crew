@@ -105,16 +105,15 @@ class UpdateCabinSchema(BaseModel):
         orm_mode = True
 
 class CabinAllInfo(ModelBaseInfo):
-    id: UUID
+    
     num: str
     ship_id: UUID
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     num_places: int
-    price: float
-
+    price: Optional[float] = None
+    is_enabled: bool
     class Config:
         orm_mode = True
-
 
 class BaseReservationSchema(BaseModel):
     num_places : int
@@ -155,7 +154,6 @@ class BaseCruiseSchema(ModelBaseInfo):
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
     img_url: Optional[str]
     is_enabled: Optional[bool]
-
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -171,6 +169,8 @@ class BaseShipSchema(BaseModel):
 class BaseItinerarySchema(BaseModel):
     id: UUID
     name_itinerary: str
+    created_at: datetime
+    updated_at: datetime
     is_enabled: bool
     class Config:
         orm_mode = True
@@ -207,7 +207,6 @@ class AllCruiseInfo(BaseCruiseSchema):
     ship: BaseShipSchema 
     itinerary_id: UUID
     itinerary_name: str
-    itinerary_id: UUID
     destination_associations: List[DepArrSchema]
 
     class Config:
@@ -229,6 +228,7 @@ class AllItineraryInfo(BaseModel):
     name_itinerary : str
     cruises: List[BaseCruiseSchema]
     destinations: List[BaseDestinationSchema]
+    is_enabled: bool
     
     class Config:
         orm_mode = True
@@ -295,9 +295,9 @@ class PlaceCreationSchema(PlaceBaseSchema):
 #UPDATE SCHEMAS
 
 class CruiseUpdateSchema(BaseModel):
-    id: Optional[UUID] = None
-    created_at: datetime = Field(default_factory=datetime.now)
-    updated_at: datetime = Field(default_factory=datetime.now)
+    # id: Optional[UUID] = None
+    # created_at: datetime = Field(default_factory=datetime.now)
+    # updated_at: datetime = Field(default_factory=datetime.now)
     
     name_cruise : Optional[str] = None
     date_start: Optional[datetime] = None
@@ -306,10 +306,10 @@ class CruiseUpdateSchema(BaseModel):
     ship_id: Optional[UUID] = None
     itinerary_id: Optional[UUID] = None
 
-class CruiseResponse(BaseModel):
-    id: UUID
-    created_at: datetime = Field(default_factory=datetime.now)
-    updated_at: datetime = Field(default_factory=datetime.now)
+class CruiseResponse(ModelBaseInfo):
+    # id: UUID
+    # created_at: datetime = Field(default_factory=datetime.now)
+    # updated_at: datetime = Field(default_factory=datetime.now)
     
     name_cruise : str
     date_start:datetime
@@ -317,6 +317,8 @@ class CruiseResponse(BaseModel):
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
     ship_id:  UUID
     itinerary_id: UUID
+    is_enabled: bool
+
 
 
 # class ShipUpdateSchema(BaseShipSchema):
@@ -427,7 +429,7 @@ class ReservationDetailsSchema(AllReservationInfo):
 
 class CruiseListData(BaseCruiseSchema):
     itinerary_id: UUID
-    name_itinerary: str
+    
     ship: BaseShipSchema
     lowest_price: Optional[float] = None
     highest_price: Optional[float] = None
@@ -462,14 +464,12 @@ class CustomerReservationInfo(BaseModel):
     reservation_id: UUID
     name_cruise: str
     cruise_id: UUID
-    cabin_name: str
-    cabin_id : UUID
-    num_place: int
-    cancelled: bool | None
+    cabins: List[CabinAllInfo]
+    cancelled: bool
     cancelled_at: Optional[datetime] = None
-        
+    price: decimal.Decimal
     class Config:
-        orm_mode = True 
+        orm_mode = True
 class CruiseFiltersInput(BaseModel):
     num_guests: int
     num_cabins: int

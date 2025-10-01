@@ -26,15 +26,15 @@ def get_place(place_id: UUID):
     if not place:
         raise HTTPException(status_code=404, detail="Place not found")
     
-    print(f"\n\n\n\n\n\n\n\n\n\n\n\n PLACE GET ID : {place}\n\n\n\n\n\n\n\n")
     return place
 
 
-@router.put("/{place_id}")
+@router.put("/{place_id}" , response_model=PlaceBaseSchema)
 def update_place(place_id: UUID, place_data: PlaceBaseSchema, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     place = place_service.put_update(place_id, place_data)
     if not place:
         raise HTTPException(status_code=404, detail="Place not found")
+    
     return place
 
 

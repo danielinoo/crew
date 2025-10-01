@@ -32,7 +32,7 @@ class CruiseService(BaseService):
                 'img_url': cruise.img_url, 
                 'is_enabled': cruise.is_enabled, 
                 'itinerary_id': cruise.itinerary_id,
-                'name_itinerary': cruise.name_itinerary, 
+                "itinerary_name": cruise.name_itinerary, 
                 'ship': {
                     'id' : cruise.ship_id, 
                     'name_ship': cruise.name_ship,
@@ -64,7 +64,6 @@ class CruiseService(BaseService):
                 },
                 "itinerary_id": cruise_data.itinerary.id,
                 "itinerary_name": cruise_data.itinerary.name_itinerary,
-                "itinerary_id" : cruise_data.itinerary.id,
                 "destination_associations": [{
                     "id": deparr.id,
                     "arrive": deparr.arrive,
@@ -164,7 +163,7 @@ class CruiseService(BaseService):
                     'img_url': cruise.img_url, 
                     'is_enabled': cruise.is_enabled, 
                     'itinerary_id': cruise.itinerary_id,
-                    'name_itinerary': cruise.name_itinerary, 
+                    "itinerary_name": cruise.name_itinerary, 
                     'ship': {
                         'id' : cruise.ship_id, 
                         'name_ship': cruise.name_ship,
@@ -188,14 +187,15 @@ class CruiseService(BaseService):
             result = [
                 CruiseListData.model_validate(
                     {
-                        "id": str(cruise.id),
+                        "id": cruise.id,
                         "name_cruise": cruise.name_cruise,
                         "date_start": cruise.date_start,
                         "date_end": cruise.date_end,
                         "type_cruise": cruise.type_cruise,
                         "img_url": cruise.img_url,
                         "is_enabled": cruise.is_enabled,
-                        "name_itinerary": cruise.itinerary.name_itinerary if cruise.itinerary else None,
+                        "itinerary_id": cruise.itinerary_id,
+                        "itinerary_name": cruise.itinerary.name_itinerary if cruise.itinerary else None,
                         "ship": {
                             "id": cruise.ship.id if cruise.ship else None,
                             "name_ship": cruise.ship.name_ship if cruise.ship else None,

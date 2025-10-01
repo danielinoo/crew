@@ -1,6 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
+from utility.dependencies import is_user_authorized, session_user
 
 
 from service.ship_service import ShipService
@@ -51,7 +52,7 @@ def delete_cabin(cabin_id: UUID , authorization: Annotated[UserSchema | None, De
     return deleted_cabin
 
 @router.put("/{cabin_id}")
-def update_cabin(cabin_id: UUID, cabin_data: NewCabinSchema, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+def update_cabin(cabin_id: UUID, cabin_data: NewCabinSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cabin = cabin_service.put_update(cabin_id, cabin_data)
     if not cabin:
         raise HTTPException(status_code=404, detail="Cabin not found")

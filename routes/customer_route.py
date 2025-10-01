@@ -29,7 +29,7 @@ def get_reservations(session : session_user ,id: UUID):
 def get_customer_list(session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return service_customer.get_list()
 
-# controllo da finio
+
 @router.get("/{customer_id}")
 def get_customer(customer_id: UUID, session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     user : User = service_user.get_by_id(customer_id)

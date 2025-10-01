@@ -1,5 +1,8 @@
+from decimal import Decimal
 import json
 from uuid import UUID
+
+from fastapi import HTTPException
 from models.customer import Customer
 from repository.customer_repository import CustomerRepository
 from repository.reservation_repository import ReservationRepository
@@ -39,15 +42,31 @@ class CustomerService(BaseService):
           
           return Complete_customer
       
-  def query_lite_res(self,id : UUID):
-    with db_manager.get_session() as session:
-        try:
-          customer : Customer = self.customer_repository.get_by_id(session,id)
-        except Exception as e:
-            raise ValueError(f"Customer not found {e}")
-        
-        result = self.customer_repository.query_lite_res(session,id)
-        return result
+  def query_lite_res(self, customer_id: UUID):
+      with db_manager.get_session() as session:
+          try:
+            reservations = self.customer_repository.query_lite_res(session, customer_id)
+            return [CustomerReservationInfo.model_validate({
+              "customer_id": res.customer.id,
+              "name_customer": res.customer.name_customer,
+              "reservation_id": res.id,
+              "name_cruise": res.cruise.name_cruise,
+              "cruise_id": res.cruise.id,
+              "cabins": [{
+                  "id": cabin.id,
+                  "num": cabin.num,
+                  "ship_id": cabin.ship_id,
+                  "type_cabin": cabin.type_cabin,
+                  "num_places": cabin.num_places,
+                  "price": None,
+                  "is_enabled": cabin.is_enabled
+              } for cabin in res.cabins or []],
+              "cancelled": res.cancelled,
+              "cancelled_at": res.cancelled_at,
+              "price": self.reservation_repository.get_total_price(session, res.id)
+            }, from_attributes=True) for res in reservations]
+          except Exception as e:
+            raise HTTPException(status_code=500)
       
   def get_reservations_list(self, customer_id: UUID):
     with db_manager.get_session() as session:

@@ -61,7 +61,7 @@ class ReservationRepository(BaseRepository[Reservation]):
             .options(
                 selectinload(Reservation.cruise)
                     .selectinload(Cruise.ship)
-                    .load_only(Ship.id, Ship.name_ship, Ship.gradoconf),
+                    .load_only(Ship.id, Ship.name_ship, Ship.gradoconf, Ship.is_enabled),
                 selectinload(Reservation.cruise)
                     .selectinload(Cruise.itinerary)
                     .load_only(Itinerary.name_itinerary),

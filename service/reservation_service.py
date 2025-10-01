@@ -79,12 +79,13 @@ class ReservationService(BaseService):
                 "img_url": reservation_data.cruise.img_url,
                 "is_enabled": reservation_data.cruise.is_enabled,
             },
-            "price": total_price,
+            "price": round(total_price, 2),
             "status": status,
             "ship": {
                 "id": reservation_data.cruise.ship.id,
                 "name_ship": reservation_data.cruise.ship.name_ship,
                 "gradoconf": reservation_data.cruise.ship.gradoconf,
+                "is_enabled": reservation_data.cruise.ship.is_enabled
             },
             "itinerary_id": reservation_data.cruise.itinerary.id,
             "itinerary_name": reservation_data.cruise.itinerary.name_itinerary, 

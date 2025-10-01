@@ -83,7 +83,7 @@ class CruiseRepository(BaseRepository[Cruise]):
     def search_filtered_cruises(self, session: Session, name_itinerary=None, date_start=None, date_end=None, cruise_type=None, gradoconf=None):
         return session.query(self.model.id, self.model.name_cruise, self.model.date_start, 
             self.model.date_end, self.model.type_cruise, self.model.img_url, self.model.is_enabled,
-            Itinerary.id.label("itinerary_id"), Itinerary.name_itinerary, self.model.ship_id, Ship.name_ship, Ship.gradoconf 
+            Itinerary.id.label("itinerary_id"), Itinerary.name_itinerary, self.model.ship_id, Ship.name_ship, Ship.gradoconf, Ship.is_enabled.label("ship_is_enabled") 
             ).join(Ship, self.model.ship_id == Ship.id
             ).join(Itinerary, self.model.itinerary_id == Itinerary.id
             ).where(

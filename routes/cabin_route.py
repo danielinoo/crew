@@ -44,7 +44,7 @@ def create_cabin(cabin_data: NewCabinSchema, session: session_user, authorizatio
 @router.delete("/{cabin_id}", response_model=CabinAllInfo) # si rompe se aggiungi is_enabled?
 def delete_cabin(cabin_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cabin = cabin_service.get_by_id(cabin_id)
-    if cabin == None:
+    if cabin is None:
         raise NotFoundError("Cabin not found")
     if not isinstance(cabin, Cabin):
         raise TypeError("Invalid response")
@@ -53,7 +53,7 @@ def delete_cabin(cabin_id: UUID, session: session_user, authorization: Annotated
 @router.put("/{cabin_id}", response_model=CabinAllInfo)
 def update_cabin(cabin_data: NewCabinSchema, cabin_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cabin = cabin_service.get_by_id(cabin_id)
-    if not cabin:
+    if cabin is None:
         raise NotFoundError("Cabin not found")
     if not isinstance(cabin, Cabin):
         raise TypeError("Invalid response")

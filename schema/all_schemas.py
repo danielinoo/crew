@@ -253,11 +253,9 @@ class DestinationCreationSchema(BaseModel):
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
 
-class PlaceCreationSchema(PlaceBaseSchema):
-
-    destination_id : UUID
-
-
+class PlaceInputSchema(BaseModel):
+    name_place: Optional[str] = None
+    destination_id : Optional[UUID] = None
 
 #UPDATE SCHEMAS
 
@@ -341,9 +339,8 @@ class placeBase(BaseModel):
     place_name : str
     is_enabled : bool
 
-class DestinationListPlaces(BaseModel):
-    destination_id : UUID
-    places: list[placeBase]
+    class Config:
+        orm_mode = True
 
 class ReservationSummarySchema(BaseModel):
     cruise_id: UUID
@@ -484,9 +481,22 @@ class CabinDB(BaseModel):
     price: float
 
 class CabinsListData(BaseModel):
-    lowest_price: float
-    highest_price: float
+    lowest_price: float | None
+    highest_price: float | None
     cabins: List[CabinDB]
 
+    @model_validator(mode="after")
+    def check_prices(cls, model):
+        if len(model.cabins) > 0:
+            if not (model.lowest_price and model.highest_price) or (model.lowest_price > model.highest_price):
+                raise ValueError("Prices inconsistency")
+        if len(model.cabins) == 1:
+            if model.lowest_price != model.highest_price:
+                raise ValueError("Prices inconsistency")
+        if len(model.cabins) == 0:
+            if model.lowest_price or model.highest_price:
+                raise ValueError("Prices inconsistency")
+        return model
+    
     class Config:
         orm_mode = True

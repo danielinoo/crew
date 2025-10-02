@@ -48,6 +48,7 @@ class ShipRepository(BaseRepository[Ship]):
             ).outerjoin(CabRes, CabRes.cabin_id == Cabin.id
             ).where(Cabin.ship_id == ship_id, CabRes.id == None)
             ).scalar()
+        if lowest is None: return lowest
         return round(lowest, 2)
     
     def get_highest_available_price(self, session: Session, ship_id):
@@ -55,6 +56,7 @@ class ShipRepository(BaseRepository[Ship]):
             ).outerjoin(CabRes, CabRes.cabin_id == Cabin.id
             ).where(Cabin.ship_id == ship_id, CabRes.id == None)
             ).scalar()
+        if highest is None: return highest
         return round(highest, 2)
 
     def get_cheapest_option(self, session: Session, cruise_id, cabins_options):
@@ -89,19 +91,17 @@ class ShipRepository(BaseRepository[Ship]):
 
     def get_filtered_cabins(self, session: Session, ship_id, cruise_id, min_price=None, max_price=None, selected_types=None):
         check_availability = select(1).select_from(CabRes
-                            ).join(Reservation, CabRes.reservation_id == Reservation.id
-                            ).where(
-                                CabRes.cabin_id == Cabin.id,
-                                Reservation.cruise_id == cruise_id
-                            )
+            ).join(Reservation, CabRes.reservation_id == Reservation.id
+            ).where(
+                CabRes.cabin_id == Cabin.id,
+                Reservation.cruise_id == cruise_id
+            )
         query = session.query(Cabin).where(
-                Cabin.ship_id == ship_id,
-                and_(
-                    (Cabin.price >= min_price) if min_price is not None else True,
-                    (Cabin.price <= max_price) if max_price is not None else True
-                    ),
-                    ~exists(check_availability)
-                )
+            Cabin.ship_id == ship_id,
+            and_((Cabin.price >= min_price) if min_price is not None else True,
+                (Cabin.price <= max_price) if max_price is not None else True),
+                ~exists(check_availability)
+            )
         if selected_types: 
             type_conditions = []
             for key, value in selected_types.items():

@@ -7,8 +7,7 @@ from fastapi.exceptions import ResponseValidationError
 from fastapi.testclient import TestClient
 import pytest
 from routes.list_routes import main_routers
-from schema.all_schemas import BaseCruiseSchema, BaseShipSchema, FilterInput, ReservationDetailsSchema, ReservationSummarySchema
-
+from schema.all_schemas import BaseCruiseSchema, BaseShipSchema, ReservationDetailsSchema, ReservationSummarySchema
 
 app = FastAPI()
 app.include_router(main_routers)
@@ -47,6 +46,8 @@ mocked_reservationSummarySchema = ReservationSummarySchema(
     num_places=2,
     cruise_name="Sunset Mediterranean"
 )
+
+mocked_filters_input = {"order": "asc"}
 
 reservation_id = uuid4()
 
@@ -142,10 +143,7 @@ def test_get_reservation_invalid_response(mock_service, client_mocked_session_us
 @patch('routes.reservation_route.service')
 def test_search_reservations_no_user(mock_service, client_mocked_session_user_error):
     """ Should return 401 AuthError and message Token non presente """
-    mocked_input = FilterInput(
-        order="asc"
-    )
-    response = client_mocked_session_user_error.post(f"{base_url}/summary/filter", json=mocked_input.model_dump(mode="json"))
+    response = client_mocked_session_user_error.post(f"{base_url}/summary/filter", json=mocked_filters_input)
     assert response.status_code == 401
     assert response.json()["detail"] == "Token non presente"
     mock_service.filter_summary.assert_not_called()
@@ -153,10 +151,7 @@ def test_search_reservations_no_user(mock_service, client_mocked_session_user_er
 @patch('routes.reservation_route.service')
 def test_search_reservations_unauthorized(mock_service, client_mocked_session_user_unauthorized):
     """ Should return 403 Forbidden and message Utente non autorizzato """
-    mocked_input = FilterInput(
-        order="asc"
-    )
-    response = client_mocked_session_user_unauthorized.post(f"{base_url}/summary/filter", json=mocked_input.model_dump(mode="json"))
+    response = client_mocked_session_user_unauthorized.post(f"{base_url}/summary/filter", json=mocked_filters_input)
     assert response.status_code == 403
     assert response.json()["detail"] == "Utente non autorizzato"
     mock_service.filter_summary.assert_not_called()
@@ -164,22 +159,16 @@ def test_search_reservations_unauthorized(mock_service, client_mocked_session_us
 @patch('routes.reservation_route.service')
 def test_search_reservations_successful(mock_service, client_mocked_session_user):
     """ Should return 200 OK """
-    mocked_input = FilterInput(
-        order="asc"
-    )
     mock_service.filter_summary.return_value = [mocked_reservationSummarySchema]
-    response = client_mocked_session_user.post(f"{base_url}/summary/filter", json=mocked_input.model_dump(mode="json"))
+    response = client_mocked_session_user.post(f"{base_url}/summary/filter", json=mocked_filters_input)
     assert response.status_code == 200
     mock_service.filter_summary.assert_called_once()
 
 @patch('routes.reservation_route.service')
 def test_search_reservations_empty(mock_service, client_mocked_session_user):
     """ Should return 200 OK if returned list is empty """
-    mocked_input = FilterInput(
-        order="asc"
-    )
     mock_service.filter_summary.return_value = []
-    response = client_mocked_session_user.post(f"{base_url}/summary/filter", json=mocked_input.model_dump(mode="json"))
+    response = client_mocked_session_user.post(f"{base_url}/summary/filter", json=mocked_filters_input)
     assert response.status_code == 200
     mock_service.filter_summary.assert_called_once()
 
@@ -194,10 +183,7 @@ def test_search_reservations_invalid_body(mock_service, client_mocked_session_us
 @patch('routes.reservation_route.service')
 def test_search_reservations_invalid_response(mock_service, client_mocked_session_user):
     """ Should raise ResponseValidationError """
-    mocked_input = FilterInput(
-        order="asc"
-    )
     mock_service.filter_summary.return_value = mocked_reservationDetailsSchema
     with pytest.raises(ResponseValidationError):
-        client_mocked_session_user.post(f"{base_url}/summary/filter", json=mocked_input.model_dump(mode="json"))
+        client_mocked_session_user.post(f"{base_url}/summary/filter", json=mocked_filters_input)
     mock_service.filter_summary.assert_called_once()

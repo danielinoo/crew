@@ -4,10 +4,9 @@ from fastapi import FastAPI
 from fastapi.exceptions import ResponseValidationError
 from fastapi.testclient import TestClient
 import pytest
-from models.destination import Destination
 from models.itinerary import Itinerary
 from routes.list_routes import main_routers
-from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, FilterInput, ItineraryReservations, ItineraryUpdateSchema, newItinerany
+from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, ItineraryReservations
 
 app = FastAPI()
 app.include_router(main_routers)
@@ -33,13 +32,11 @@ mocked_allItineraryInfo = AllItineraryInfo(
     destinations=[]
 )
 
-mocked_newItinerary = newItinerany(
-    name_itinerary="Mediterranean Escape"
-)
+mocked_filters_input = {"order": "asc"}
 
-mocked_itineraryUpdateSchema = ItineraryUpdateSchema(
-    name_itinerary="Mediterranean Escape"
-)
+mocked_newItinerary = {"name_itinerary":"Mediterranean Escape"}
+
+mocked_itineraryUpdateSchema = {"name_itinerary": "Mediterranean Escape"}
 
 itinerary_id = uuid4()
 destination_id = uuid4()
@@ -159,7 +156,7 @@ def test_get_itinerary_invalid_response(mock_service):
 @patch('routes.itinerary_routes.itinerary_service')
 def test_create_itinerary_no_user(mock_service, client_mocked_session_user_error):
     """ Should return 401 AuthError and message Token non presente """
-    response = client_mocked_session_user_error.post(base_url, json=mocked_newItinerary.model_dump(mode="json"))
+    response = client_mocked_session_user_error.post(base_url, json=mocked_newItinerary)
     assert response.status_code == 401
     assert response.json()["detail"] == "Token non presente"
     mock_service.add.assert_not_called()
@@ -167,7 +164,7 @@ def test_create_itinerary_no_user(mock_service, client_mocked_session_user_error
 @patch('routes.itinerary_routes.itinerary_service')
 def test_create_itinerary_unauthorized(mock_service, client_mocked_session_user_unauthorized):
     """ Should return 403 Forbidden and message Utente non autorizzato """
-    response = client_mocked_session_user_unauthorized.post(base_url, json=mocked_newItinerary.model_dump(mode="json"))
+    response = client_mocked_session_user_unauthorized.post(base_url, json=mocked_newItinerary)
     assert response.status_code == 403
     assert response.json()["detail"] == "Utente non autorizzato"
     mock_service.add.assert_not_called()
@@ -176,7 +173,7 @@ def test_create_itinerary_unauthorized(mock_service, client_mocked_session_user_
 def test_create_itinerary_successful(mock_service, client_mocked_session_user):
     """ Should return 200 OK with a BaseItineraryInfo obj """
     mock_service.add.return_value = mocked_baseItinerarySchema
-    response = client_mocked_session_user.post(base_url, json=mocked_newItinerary.model_dump(mode="json"))
+    response = client_mocked_session_user.post(base_url, json=mocked_newItinerary)
     assert response.status_code == 200
     mock_service.add.assert_called_once()
 
@@ -193,13 +190,13 @@ def test_create_itinerary_invalid_response(mock_service, client_mocked_session_u
     """ Should raise ResponseValidationError """
     mock_service.add.return_value = mocked_allItineraryInfo
     with pytest.raises(ResponseValidationError):
-        client_mocked_session_user.post(base_url, json=mocked_newItinerary.model_dump(mode="json"))
+        client_mocked_session_user.post(base_url, json=mocked_newItinerary)
     mock_service.add.assert_called_once()
 
 @patch('routes.itinerary_routes.itinerary_service')
 def test_update_itinerary_no_user(mock_service, client_mocked_session_user_error):
     """ Should return 401 AuthError and message Token non presente """
-    response = client_mocked_session_user_error.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema.model_dump(mode="json"))
+    response = client_mocked_session_user_error.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema)
     assert response.status_code == 401
     assert response.json()["detail"] == "Token non presente"
     mock_service.add.assert_not_called()
@@ -207,7 +204,7 @@ def test_update_itinerary_no_user(mock_service, client_mocked_session_user_error
 @patch('routes.itinerary_routes.itinerary_service')
 def test_update_itinerary_unauthorized(mock_service, client_mocked_session_user_unauthorized):
     """ Should return 403 Forbidden and message Utente non autorizzato """
-    response = client_mocked_session_user_unauthorized.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema.model_dump(mode="json"))
+    response = client_mocked_session_user_unauthorized.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema)
     assert response.status_code == 403
     assert response.json()["detail"] == "Utente non autorizzato"
     mock_service.add.assert_not_called()
@@ -217,7 +214,7 @@ def test_update_itinerary_successful(mock_service, client_mocked_session_user):
     """ Should return 200 OK """
     mock_service.get_by_id.return_value = Itinerary()
     mock_service.put_update.return_value = mocked_allItineraryInfo
-    response = client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema.model_dump(mode="json"))
+    response = client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema)
     assert response.status_code == 200
     mock_service.get_by_id.assert_called_once()
     mock_service.put_update.assert_called_once()
@@ -226,7 +223,7 @@ def test_update_itinerary_successful(mock_service, client_mocked_session_user):
 def test_update_itinerary_invalid_id(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
     itinerary_id = "1"
-    response = client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema.model_dump(mode="json"))
+    response = client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema)
     assert response.status_code == 422
     mock_service.get_by_id.assert_not_called()
     mock_service.put_update.assert_not_called()
@@ -245,7 +242,7 @@ def test_update_itinerary_invalid_itinerary_response(mock_service, client_mocked
     """ Should raise TypeError on get_by_id """
     mock_service.get_by_id.return_value = [{"id": "1", "name": "Itinerary 1"}]
     with pytest.raises(TypeError):
-        client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema.model_dump(mode="json"))
+        client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema)
     mock_service.get_by_id.assert_called_once()
     mock_service.put_update.assert_not_called()
 
@@ -253,7 +250,7 @@ def test_update_itinerary_invalid_itinerary_response(mock_service, client_mocked
 def test_update_itinerary_isnone(mock_service, client_mocked_session_user):
     """ Should return 404 NotFoundError """
     mock_service.get_by_id.return_value = None
-    response = client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema.model_dump(mode="json"))
+    response = client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema)
     assert response.status_code == 404
     assert response.json()["detail"] == "Itinerary not found"
     mock_service.get_by_id.assert_called_once()
@@ -265,7 +262,7 @@ def test_update_itinerary_invalid_updat_response(mock_service, client_mocked_ses
     mock_service.get_by_id.return_value = Itinerary()
     mock_service.put_update.return_value = mocked_newItinerary
     with pytest.raises(ResponseValidationError):
-        client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema.model_dump(mode="json"))
+        client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_itineraryUpdateSchema)
     mock_service.get_by_id.assert_called_once()
     mock_service.put_update.assert_called_once()
  
@@ -386,22 +383,16 @@ def test_add_destination_invalid_response(mock_itinerary_service, client_mocked_
 @patch('routes.itinerary_routes.itinerary_service')
 def test_filter_itinerary_successful(mock_service):
     """ Should return 200 OK and a list of BaseItinerarySchema obj """
-    mocked_input = FilterInput(
-        order="asc"
-    )
     mock_service.filter_all.return_value = [mocked_baseItinerarySchema]
-    response = client.post(f"{base_url}/filter", json=mocked_input.model_dump(mode="json"))
+    response = client.post(f"{base_url}/filter", json=mocked_filters_input)
     assert response.status_code == 200
     mock_service.filter_all.assert_called_once()
 
 @patch('routes.itinerary_routes.itinerary_service')
 def test_filter_itinerary_empty_list(mock_service):
     """ Should return 200 OK and an empty list """
-    mocked_input = FilterInput(
-        order="asc"
-    )
     mock_service.filter_all.return_value = []
-    response = client.post(f"{base_url}/filter", json=mocked_input.model_dump(mode="json"))
+    response = client.post(f"{base_url}/filter", json=mocked_filters_input)
     assert response.status_code == 200
     mock_service.filter_all.assert_called_once()
 
@@ -416,8 +407,7 @@ def test_filter_itinerary_invalid_body(mock_service):
 @patch('routes.itinerary_routes.itinerary_service')
 def test_filter_itinerary_invalid_response(mock_service):
     """ Should raise ResponseValidationError """
-    mocked_input = FilterInput(order="asc")
     mock_service.filter_all.return_value = [{"id": "1", "name": "Itinerary 1"}]
     with pytest.raises(ResponseValidationError):
-        client.post(f"{base_url}/filter", json=mocked_input.model_dump(mode="json"))
+        client.post(f"{base_url}/filter", json=mocked_filters_input)
     mock_service.filter_all.assert_called_once()

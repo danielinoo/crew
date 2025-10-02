@@ -1,56 +1,50 @@
 from typing import Annotated
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException #apirouter serve per creare un gruppo di endpoint , Depends serve per gestire dipendenze
-
-from schema.all_schemas import PlaceCreationSchema, PlaceDB, UserSchema,PlaceBaseSchema,DestinationCreationSchema
+from fastapi import APIRouter, Depends, HTTPException 
+from models.place import Place
+from schema.all_schemas import PlaceDB, PlaceInputSchema, UserSchema, placeBase
 from utility.dependencies import is_user_authorized
-from schema.all_schemas import PlaceBaseSchema
 from service.place_service import PlaceService
 from service.destination_service import DestinationService
+from utility.exceptions import NotFoundError
 
-router = APIRouter(prefix="/place",tags=["place"],
-)
+router = APIRouter(prefix="/place", tags=["place"])
 
 place_service = PlaceService()
 des_service = DestinationService()
 
-
-
+#not used
 @router.get("/")
 def list_place():
     return place_service.get_list()
 
+#not used
 @router.get("/{place_id}",response_model=PlaceDB)
 def get_place(place_id: UUID):
     place = place_service.get_by_id(place_id)
     if not place:
         raise HTTPException(status_code=404, detail="Place not found")
-    
-    print(f"\n\n\n\n\n\n\n\n\n\n\n\n PLACE GET ID : {place}\n\n\n\n\n\n\n\n")
     return place
 
+@router.put("/{place_id}", response_model=placeBase)
+def update_place(place_id: UUID, place_data: PlaceInputSchema, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+    place = place_service.get_by_id(place_id)
+    if place is None:
+        raise NotFoundError("Place not found")
+    if not isinstance(place, Place):
+        raise TypeError
+    return place_service.put_update(place_id, place_data)
 
-@router.put("/{place_id}")
-def update_place(place_id: UUID, place_data: PlaceBaseSchema, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
-    place = place_service.put_update(place_id, place_data)
-    if not place:
-        raise HTTPException(status_code=404, detail="Place not found")
-    return place
-
-
-@router.delete("/{place_id}")
+@router.delete("/{place_id}", response_model=placeBase)
 def delete_place(place_id: UUID, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     deleted_place = place_service.deactivate(place_id)
     if not deleted_place:
         raise HTTPException(status_code=404, detail="Place not found")
     return deleted_place
 
-
-
-@router.post("/{desti_id}")
-def create_place(desti_id : UUID, place_data: PlaceBaseSchema):
-    destination : DestinationCreationSchema = des_service.get_by_id(desti_id)
+@router.post("/", response_model=placeBase)
+def create_place(place_data: PlaceInputSchema, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+    destination = des_service.get_by_id(place_data.destination_id)
     if destination is None:
-            raise ValueError("Destination not found")
-    newPlace : PlaceCreationSchema = PlaceCreationSchema(destination_id= desti_id,**place_data.model_dump())
-    return place_service.add(newPlace)
+        raise ValueError("Destination not found")
+    return place_service.add(place_data)

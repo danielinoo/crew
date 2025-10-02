@@ -2,11 +2,11 @@ from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
 from models.destination import Destination
+from service.place_service import PlaceService
 from utility.dependencies import session_user, is_user_authorized
-from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationCreationSchema, DestinationListPlaces, DestinationUpdateSchema, FilterInput, UserSchema
+from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationCreationSchema, DestinationUpdateSchema, FilterInput, UserSchema, placeBase
 from service.destination_service import DestinationService
 from utility.exceptions import NotFoundError
-
 
 router = APIRouter(
     prefix="/destination",
@@ -14,6 +14,7 @@ router = APIRouter(
 )
 
 destination_service = DestinationService()
+place_service = PlaceService()
 
 @router.get("", response_model=List[BaseDestinationSchema]) 
 def get_destination_list():
@@ -26,16 +27,16 @@ def get_destination(destination_id: UUID):
         raise NotFoundError("Destination not found")
     return destination
 
-@router.get("/{destination_id}/places", response_model=DestinationListPlaces)  
+@router.get("/{destination_id}/places", response_model=List[placeBase])
 def get_list_places(destination_id: UUID):
     destination = destination_service.get_by_id(destination_id)
     if destination is None:
         raise NotFoundError("Destination not found")
     if not isinstance(destination, Destination):
         raise TypeError("Invalid response")
-    places = destination_service.list_places(destination_id)
+    places = place_service.list_places(destination_id)
     if places is None:
-        raise NotFoundError("Destination not found")
+        raise NotFoundError("Places not found")
     return places
 
 @router.post("", response_model=DestinationCreationSchema)

@@ -37,7 +37,8 @@ def delete_reservation(session: session_user, reservation_id: UUID):
         raise NotFoundError("Reservation not found")
     return {"success": True}
 
-# da modificare
+# da modificare. get_cabins non serve e nemmeno type_cabins input 
+#                   => quando creo la res gli passo direttamente gli id delle cab selezionate
 @router.post("/")
 def create_reservation(reservation: BaseReservationSchema, type_cabins: str):
     if reservation.num_places <= 0:

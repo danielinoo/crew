@@ -14,11 +14,6 @@ router = APIRouter(prefix="/cabin", tags=["cabin"])
 cabin_service = CabinService()
 ship_service = ShipService()
 
-#not used
-@router.get("/")
-def list_cabins():
-    return cabin_service.get_list()
-
 @router.get("/{cabin_id}", response_model=CabinAllInfo)
 def get_cabin(cabin_id: UUID):
     cabin = cabin_service.get_by_id(cabin_id)
@@ -41,7 +36,7 @@ def create_cabin(cabin_data: NewCabinSchema, session: session_user, authorizatio
         raise DuplicatedError("Cabin already exists")
     return cabin_service.add(cabin_data)
 
-@router.delete("/{cabin_id}", response_model=CabinAllInfo) # si rompe se aggiungi is_enabled?
+@router.delete("/{cabin_id}", response_model=CabinAllInfo)
 def delete_cabin(cabin_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cabin = cabin_service.get_by_id(cabin_id)
     if cabin is None:

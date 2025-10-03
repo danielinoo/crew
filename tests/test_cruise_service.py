@@ -786,3 +786,7 @@ def test_search_filtered_cruises_validation_error(mock_ship_repo, mock_cruise_re
     mock_cruise_repo.search_filtered_cruises.assert_called_once()
     mocked_ship_repo_instance.get_cheapest_option.assert_called_once()
     mocked_ship_repo_instance.get_most_exp_option.assert_called_once()
+
+# missing tests for num_guests && num_cabins == 0
+# failing tests filtered cruises successful and filtered cruises validation error due to changes in service
+# (lowest price & highest price)

@@ -3,18 +3,15 @@ import decimal
 from typing import Any, List, Literal, Optional
 from uuid import UUID
 from dateutil import parser
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
-from schema.base_schema import ModelBaseInfo, SearchOptions
+from pydantic import BaseModel, ConfigDict, EmailStr, model_validator
+from schema.base_schema import ModelBaseInfo
+from schema.custom_types import NonEmptyStr
 
 class BaseUser(BaseModel):
     email: EmailStr 
-    password: str
+    password: NonEmptyStr
     type_user: Literal["customer", "admin", "marketing"]
 
-    class Config:
-        orm_mode = True
-
-#combina baseUser/con ModelBaseInfo per creare user completo
 class UserSchema(ModelBaseInfo):
     email: EmailStr 
     password: str | None = None
@@ -22,28 +19,6 @@ class UserSchema(ModelBaseInfo):
 
     class Config:
         orm_mode = True
-
-#cerca / filtra
-class FindUser(BaseModel):
-    email__eq: str
-    password: str
-    ...
-
-#crea / aggiorna un user
-class UpdateUser(BaseModel):
-    id: Optional[UUID]
-    email: Optional[EmailStr]
-    password: Optional[str]
-    type_user: Optional[Literal["customer", "admin", "marketing"]]
-
-    class Config:
-        orm_mode = True
-        extra = "forbid"
-
-#restituisce lista di utenti
-class FindUserResult(BaseModel):
-    founds: Optional[List[UserSchema]]
-    search_options: Optional[SearchOptions]
 
 #prende il customer dell input e lo imposta per il DB (con i dati dello user e del BaseModel) 
 class CustomerDB(ModelBaseInfo):
@@ -53,7 +28,6 @@ class CustomerDB(ModelBaseInfo):
     address_customer: str
     is_enabled: bool
     
-#classe con tutti i dati del customer (erditati da User) con email, password, type_user
 class TotalCustomerSchema(UserSchema, CustomerDB):
 
     class Config:
@@ -61,8 +35,8 @@ class TotalCustomerSchema(UserSchema, CustomerDB):
 
 class CustomerUpdateSchema(UserSchema):
     name_customer: Optional[str]
-    surname :  Optional[str]
-    date_birth :  Optional[date]
+    surname:  Optional[str]
+    date_birth:  Optional[date]
     address_customer:  Optional[str]
 
     class Config:
@@ -72,28 +46,17 @@ class CustomerUpdateSchema(UserSchema):
 #schema che prende l input dell utente
 class NewCustomerSchema(BaseModel):
     name_customer: str
-    surname : str
-    date_birth : date
+    surname: str
+    date_birth: date
     address_customer: str
 
 #per input
 class NewCabinSchema(BaseModel):
-    num: str
-    ship_id : UUID
+    num: NonEmptyStr
+    ship_id: UUID
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     num_places: int
     price: float
-
-class UpdateCabinSchema(BaseModel):
-    num: str
-    ship_id : UUID
-    type_cabin: Literal['singola', 'doppia', 'famigliare']
-    num_places: int
-    price: float
-
-    class Config:
-        orm_mode = True
-        extra = "forbid"
 
 class CabinAllInfo(ModelBaseInfo):
     num: str
@@ -107,13 +70,13 @@ class CabinAllInfo(ModelBaseInfo):
         orm_mode = True
 
 class BaseReservationSchema(BaseModel):
-    num_places : int
+    num_places: int
     cruise_id: UUID
     customer_id: UUID
     cabins: List[UUID]
 
 class ReservationSchema(ModelBaseInfo):
-    num_places : int
+    num_places: int
     cruise_id: UUID
     customer_id: UUID
 
@@ -236,31 +199,34 @@ class AllReservationInfo(BaseModel):
 class CruiseCreationSchema(BaseModel):
     ship_id: UUID
     itinerary_id: UUID
-    name_cruise: str
+    name_cruise: NonEmptyStr
     date_start: datetime
     date_end:  datetime
     type_cruise:Literal['Per famiglia e bambini', 'Luna di miele tradizionale', 'Per famiglia', 'Luna di miele alternativa']     
 
 class ShipCreationSchema(BaseModel):
-    name_ship: str
+    name_ship: NonEmptyStr
     gradoconf: Literal["1", "2", "3", "4", "5"]
 
     class Config:
         orm_mode = True
 
 class DestinationCreationSchema(BaseModel):
-    name_destination: str
-    continent: str
+    name_destination: NonEmptyStr
+    continent: NonEmptyStr
     type_destination: Literal["Divertente", "Romantica"]
 
-class PlaceInputSchema(BaseModel):
-    name_place: Optional[str] = None
-    destination_id : Optional[UUID] = None
+class PlaceUpdateSchema(BaseModel):
+    name_place: Optional[NonEmptyStr] = None
+
+class PlaceCreationSchema(BaseModel):
+    name_place: NonEmptyStr
+    destination_id: UUID
 
 #UPDATE SCHEMAS
 
 class CruiseUpdateSchema(BaseModel):
-    name_cruise : Optional[str] = None
+    name_cruise : Optional[NonEmptyStr] = None
     date_start: Optional[datetime] = None
     date_end: Optional[datetime] = None
     type_cruise: Optional[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]] = None
@@ -271,16 +237,16 @@ class CruiseUpdateSchema(BaseModel):
         extra = "forbid"
 
 class CruiseResponse(ModelBaseInfo):
-    name_cruise : str
-    date_start:datetime
-    date_end:  datetime
+    name_cruise: str
+    date_start: datetime
+    date_end: datetime
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
-    ship_id:  UUID
+    ship_id: UUID
     itinerary_id: UUID
     is_enabled: bool
 
 class ShipUpdateSchema(BaseModel):
-    name_ship: Optional[str] = None
+    name_ship: Optional[NonEmptyStr] = None
     gradoconf: Optional[Literal['1','2','3','4','5']]
 
     class Config:
@@ -301,14 +267,14 @@ class DestinationUpdateItinerary(BaseModel):
         extra = "forbid"
 
 class ItineraryUpdateSchema(BaseModel):
-    name_itinerary: Optional[str]
+    name_itinerary: Optional[NonEmptyStr]
 
     class Config:
         extra = "forbid"
 
 class DestinationUpdateSchema(BaseModel):
-    name_destination: Optional[str]
-    continent: Optional[str]
+    name_destination: Optional[NonEmptyStr]
+    continent: Optional[NonEmptyStr]
     type_destination: Optional[Literal["Divertente", "Romantica"]]
 
     class Config:
@@ -324,7 +290,7 @@ class destinationItinerary(BaseModel):
     id: UUID
 
 class newItinerany (BaseModel):
-    name_itinerary: str
+    name_itinerary: NonEmptyStr
 
 class ListCabinShip(BaseModel):
     ship_id: UUID
@@ -390,25 +356,25 @@ class CruiseListData(BaseCruiseSchema):
     highest_price: Optional[float] = None
     model_config = ConfigDict(from_attributes=True)
 
-class UserInfo(BaseModel):
-    id: UUID
+class UserInfo(ModelBaseInfo):
     email: EmailStr 
-    password: str
     type_user: Literal["customer", "admin", "marketing"]
     is_enabled: bool
+
+    class Config:
+        orm_mode = True
 
 # per chiamata post filtro user per tipo
 class TypeUserFilter(BaseModel):
     type_user: str
 
-class UserDetails(BaseModel):
-    id: UUID
+class UserDetails(ModelBaseInfo):
     email: EmailStr 
     type_user: Literal["customer", "admin", "marketing"]
     is_enabled: bool
-    created_at: datetime = Field(default_factory=datetime.now)
-    updated_at: datetime = Field(default_factory=datetime.now)
-    is_enabled: bool
+
+    class Config:
+        orm_mode = True 
 
 class CustomerReservationInfo(BaseModel):
     customer_id: UUID

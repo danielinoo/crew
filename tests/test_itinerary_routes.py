@@ -186,6 +186,14 @@ def test_createitinerary_invalid_body(mock_service, client_mocked_session_user):
     mock_service.add.assert_not_called()
 
 @patch('routes.itinerary_routes.itinerary_service')
+def test_createitinerary_empty_str(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity """
+    mocked_input = {"name_itinerary": ""}
+    response = client_mocked_session_user.post(base_url, json=mocked_input)
+    assert response.status_code == 422
+    mock_service.add.assert_not_called()
+
+@patch('routes.itinerary_routes.itinerary_service')
 def test_create_itinerary_invalid_response(mock_service, client_mocked_session_user):
     """ Should raise ResponseValidationError """
     mock_service.add.return_value = mocked_allItineraryInfo
@@ -232,6 +240,15 @@ def test_update_itinerary_invalid_id(mock_service, client_mocked_session_user):
 def test_update_itinerary_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
     mocked_input = {"name_itinerary": 9}
+    response = client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_input)
+    assert response.status_code == 422
+    mock_service.get_by_id.assert_not_called()
+    mock_service.put_update.assert_not_called()
+
+@patch('routes.itinerary_routes.itinerary_service')
+def test_update_itinerary_empty_str(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity """
+    mocked_input = {"name_itinerary": "   "}
     response = client_mocked_session_user.put(f"{base_url}/{itinerary_id}", json=mocked_input)
     assert response.status_code == 422
     mock_service.get_by_id.assert_not_called()

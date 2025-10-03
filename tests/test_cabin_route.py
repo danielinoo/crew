@@ -43,8 +43,6 @@ cabin_id = uuid4()
 
 ship_id = uuid4()
 
-# list_cabins() l'abbiamo usata?
-
 @patch('routes.cabin_route.cabin_service')
 def test_get_cabin_successful(mock_service):
     """ Should return 200 OK and a CabinAllInfo obj """
@@ -160,12 +158,28 @@ def test_create_cabin_successful(mock_service, client_mocked_session_user):
 @patch('routes.cabin_route.cabin_service')
 def test_create_cabin_invalid_input(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
-    mocked_input = {"num": 3,
-                    "ship_id": str(uuid4()),
-                    "type_cabin": "tripla",
-                    "num_plcaes": 3,
-                    "price": 83
-                }
+    mocked_input = {
+        "num": 3,
+        "ship_id": str(uuid4()),
+        "type_cabin": "tripla",
+        "num_plcaes": 3,
+        "price": 83
+    }
+    response = client_mocked_session_user.post(base_url, json=mocked_input)
+    assert response.status_code == 422
+    mock_service.check_unique_constr.assert_not_called()
+    mock_service.add.assert_not_called()
+
+@patch('routes.cabin_route.cabin_service')
+def test_create_cabin_empty_str(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity """
+    mocked_input = {
+        "num": "",
+        "ship_id": str(uuid4()),
+        "type_cabin": "       ",
+        "num_plcaes": 3,
+        "price": 83
+    }
     response = client_mocked_session_user.post(base_url, json=mocked_input)
     assert response.status_code == 422
     mock_service.check_unique_constr.assert_not_called()

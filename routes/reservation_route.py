@@ -13,11 +13,6 @@ router = APIRouter(prefix="/reservation",tags=["reservation"])
 
 service = ReservationService()
 
-# not used
-@router.get("/")
-def get_all_reservations(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
-    return service.get_list()
-
 @router.get("/summary", response_model=List[ReservationSummarySchema])
 def get_reservation_summary(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return service.get_reservation_summary()

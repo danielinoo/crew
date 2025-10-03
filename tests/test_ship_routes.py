@@ -135,9 +135,21 @@ def test_create_ship_successful(mock_service, client_mocked_session_user):
 @patch('routes.ship_routes.ship_service')
 def test_create_ship_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
-    mocked_input = {"name_ship": "nave",
-                    "gradoconf": "tre"
-                }
+    mocked_input = {
+        "name_ship": "nave",
+        "gradoconf": "tre"
+    }
+    response = client_mocked_session_user.post(base_url, json=mocked_input)
+    assert response.status_code == 422
+    mock_service.add.assert_not_called()
+
+@patch('routes.ship_routes.ship_service')
+def test_create_ship_empty_str(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity """
+    mocked_input = {
+        "name_ship": " ",
+        "gradoconf": "tre"
+    }
     response = client_mocked_session_user.post(base_url, json=mocked_input)
     assert response.status_code == 422
     mock_service.add.assert_not_called()
@@ -191,6 +203,15 @@ def test_update_ship_invalid_id(mock_service, client_mocked_session_user):
 def test_update_ship_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity"""
     mocked_input = {"name_ship": 123}
+    response = client_mocked_session_user.put(f"{base_url}/{ship_id}", json=mocked_input)
+    assert response.status_code == 422
+    mock_service.get_by_id.assert_not_called()
+    mock_service.put_update.assert_not_called()
+
+@patch('routes.ship_routes.ship_service')
+def test_update_ship_empty_str(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity"""
+    mocked_input = {"name_ship": ""}
     response = client_mocked_session_user.put(f"{base_url}/{ship_id}", json=mocked_input)
     assert response.status_code == 422
     mock_service.get_by_id.assert_not_called()

@@ -208,9 +208,23 @@ def test_create_destination_successful(mock_service, client_mocked_session_user)
 @patch('routes.destination_routes.destination_service')
 def test_create_destination_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
-    mocked_input = {"name": "nome",
-                    "continent": "nome",
-                    "type_destination": 1}
+    mocked_input = {
+        "name": "nome",
+        "continent": "nome",
+        "type_destination": 1
+    }
+    response = client_mocked_session_user.post(base_url, json=mocked_input)
+    assert response.status_code == 422
+    mock_service.add.assert_not_called()
+
+@patch('routes.destination_routes.destination_service')
+def test_create_destination_empty_str(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity """
+    mocked_input = {
+        "name": " ",
+        "continent": "     ",
+        "type_destination": 1
+    }
     response = client_mocked_session_user.post(base_url, json=mocked_input)
     assert response.status_code == 422
     mock_service.add.assert_not_called()
@@ -264,6 +278,15 @@ def test_update_destination_invalid_id(mock_service, client_mocked_session_user)
 def test_update_destination_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
     mocked_input = {"name_destination": 3}
+    response = client_mocked_session_user.put(f"{base_url}/{destination_id}", json=mocked_input)
+    assert response.status_code == 422
+    mock_service.get_by_id.assert_not_called()
+    mock_service.put_update.assert_not_called()
+
+@patch('routes.destination_routes.destination_service')
+def test_update_destination_empty_str(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity """
+    mocked_input = {"name_destination": "  "}
     response = client_mocked_session_user.put(f"{base_url}/{destination_id}", json=mocked_input)
     assert response.status_code == 422
     mock_service.get_by_id.assert_not_called()

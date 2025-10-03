@@ -32,11 +32,6 @@ def get_reservations(customer_id: UUID, session: session_user, authorization: An
         raise TypeError("Invalid response")
     return service_customer.query_lite_res(customer_id)
 
-# not used
-@router.get("/")
-def get_customer_list(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
-    return service_customer.get_list()
-
 @router.get("/{customer_id}", response_model=TotalCustomerSchema)
 def get_customer(customer_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return service_customer.get_customer_details(customer_id)

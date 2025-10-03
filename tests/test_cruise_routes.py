@@ -169,8 +169,8 @@ def test_get_cruise_empty_list(mock_service):
 @patch('routes.cruise_routes.cruise_service')
 def test_get_cruise_list_invalid_response(mock_service):
     """ Should raise a ResponseValidationError """
-    expected_cruises = [{"id": "1", "name": "Cruise 1"}]
-    mock_service.get_cruise_list.return_value = expected_cruises
+    invalid_cruises = [{"id": "1", "name": "Cruise 1"}]
+    mock_service.get_cruise_list.return_value = invalid_cruises
     with pytest.raises(ResponseValidationError):
         client.get(base_url)
     mock_service.get_cruise_list.assert_called_once()
@@ -297,11 +297,26 @@ def test_create_cruise_successful(mock_service, client_mocked_session_user):
 
 @patch('routes.cruise_routes.cruise_service')
 def test_create_cruise_invalid_body(mock_service, client_mocked_session_user):
-    """ Should return 422 UnprocessableEntity """
+    """ Should return 422 Unprocessable Entity """
     mocked_schema = {
         "ship_id": "string",
         "itinerary_id": str(uuid4()),
         "name_cruise": "nome",
+        "date_start": datetime.now().isoformat(),
+        "date_end": datetime.now().isoformat(),
+        "type_cruise": "Per Famiglia"
+    }
+    response = client_mocked_session_user.post(base_url, json=mocked_schema)
+    assert response.status_code == 422
+    mock_service.add.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_create_cruise_empty_str(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity """
+    mocked_schema = {
+        "ship_id": str(uuid4()),
+        "itinerary_id": str(uuid4()),
+        "name_cruise": " ",
         "date_start": datetime.now().isoformat(),
         "date_end": datetime.now().isoformat(),
         "type_cruise": "Per Famiglia"
@@ -364,6 +379,15 @@ def test_update_cruise_invalid_body(mock_service, client_mocked_session_user):
     mock_service.get_by_id.assert_not_called()
     mock_service.put_update.assert_not_called()
     
+@patch('routes.cruise_routes.cruise_service')
+def test_update_cruise_empty_str(mock_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity when request body is invalid """
+    mocked_cruiseUpdateSchema = {"name_cruise": ""}
+    response = client_mocked_session_user.put(f"{base_url}/{cruise_id}", json=mocked_cruiseUpdateSchema)
+    assert response.status_code == 422
+    mock_service.get_by_id.assert_not_called()
+    mock_service.put_update.assert_not_called()
+
 @patch('routes.cruise_routes.cruise_service')
 def test_update_cruise_invalid_cruise_response(mock_service, client_mocked_session_user):
     """ Should raise TypeError on cruise = get_by_id() """

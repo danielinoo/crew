@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request
+from httpx import AsyncClient
 import pytest
 from uuid import uuid4
 from fastapi.testclient import TestClient
@@ -22,7 +23,6 @@ def fake_user():
     return UserSchema(
         id = str(uuid4()),
         email = "admin@email.it",
-        password = "ciaociao",
         type_user = "admin"
     )
 
@@ -31,7 +31,6 @@ def fake_user_marketing():
     return UserSchema(
         id = str(uuid4()),
         email = "admin@email.it",
-        password = "ciaociao",
         type_user = "marketing"
     )
 
@@ -40,7 +39,6 @@ def fake_user_customer():
     return UserSchema(
         id = str(uuid4()),
         email = "admin@email.it",
-        password = "ciaociao",
         type_user = "customer"
     )
 

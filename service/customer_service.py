@@ -23,7 +23,6 @@ class CustomerService(BaseService):
     with db_manager.get_session() as session:
       try:
         parsed_date_birth = parser.parse(date_birth).date()
-        print("\n\n\n\n\n\n\n\n\nPARSED DATE BIRTH",parsed_date_birth)
         customer = CustomerDB(
           id = user_id,
           name_customer = name_customer,
@@ -31,10 +30,11 @@ class CustomerService(BaseService):
           date_birth = parsed_date_birth,
           address_customer = address_customer,
         )
-        complete_customer = self.customer_repository.create(session, **customer.model_dump())          
+        complete_customer = self.customer_repository.create(session, **customer.model_dump())  
+        if complete_customer is None: raise TypeError        
         return complete_customer
-      except Exception as e:
-          raise ValueError(f"Error in customer creation {e}")
+      except TypeError as e:
+        raise HTTPException(status_code=422)
       
   def query_lite_res(self, customer_id: UUID):
     with db_manager.get_session() as session:
@@ -109,4 +109,4 @@ class CustomerService(BaseService):
       except (ValidationError, TypeError, AttributeError) as e:
         raise HTTPException(status_code=422)
       except Exception as e:
-         raise HTTPException(status_code=500)
+        raise HTTPException(status_code=500)

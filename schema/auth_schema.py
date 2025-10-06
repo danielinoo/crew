@@ -1,7 +1,5 @@
-from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel,field_validator,EmailStr
-
+from pydantic import BaseModel, field_validator, EmailStr
 from schema.custom_types import NonEmptyStr
 from .all_schemas import NewCustomerSchema, UserSchema
 
@@ -49,6 +47,4 @@ class Payload(BaseModel):
     type_user: Literal["customer", "admin", "marketing"]
 
 class SignInResponse(BaseModel):
-    access_token: str
-    expiration: datetime
     user_info: UserSchema

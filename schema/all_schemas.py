@@ -15,7 +15,6 @@ class BaseUser(BaseModel):
 class UserSchema(BaseModel):
     id: UUID
     email: EmailStr 
-    password: str | None = None
     type_user: Literal["customer", "admin", "marketing"]
 
     class Config:
@@ -29,6 +28,7 @@ class CustomerDB(BaseModel):
     address_customer: str
     
 class TotalCustomerSchema(UserSchema, CustomerDB):
+    is_enabled: bool
 
     class Config:
         orm_mode = True

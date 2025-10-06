@@ -412,10 +412,9 @@ def test_get_customer_details_customer_isnone(mock_user_repo, mock_customer_repo
 def test_get_customer_details_model_validation(mock_user_repo, mock_customer_repo, mock_get_session):
     """ Should raise HTTPException 422 on model_validation """
     mock_get_session.return_value.__enter__.return_value = mock_session
-    mocked_user.id = 123
     mock_user_repo.get_by_id.return_value = mocked_user
     mock_customer_repo_instance = MagicMock()
-    mocked_customer.id = 456
+    mocked_user.type_user = "cliente"
     mock_customer_repo_instance.get_by_id.return_value = mocked_customer
     mock_customer_repo.return_value = mock_customer_repo_instance
     service = CustomerService()
@@ -425,3 +424,32 @@ def test_get_customer_details_model_validation(mock_user_repo, mock_customer_rep
     mock_get_session.assert_called_once()
     mock_user_repo.get_by_id.assert_called_once()
     mock_customer_repo_instance.get_by_id.assert_called_once()
+
+@patch('service.customer_service.db_manager.get_session')
+@patch('service.customer_service.CustomerRepository')
+def test_create_successful(mock_customer_repo, mock_get_session):
+    """ Should return a Customer obj """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mock_customer_repo_instance = MagicMock()
+    mock_customer_repo_instance.create.return_value = Customer()
+    mock_customer_repo.return_value = mock_customer_repo_instance
+    service = CustomerService()
+    result = service.create(mocked_user.id, "name", "surname", "2025-10-06T09:54:44.611Z", "address")
+    assert isinstance(result, Customer)
+    mock_get_session.assert_called_once()
+    mock_customer_repo_instance.create.assert_called_once()
+
+@patch('service.customer_service.db_manager.get_session')
+@patch('service.customer_service.CustomerRepository')
+def test_create_typeError(mock_customer_repo, mock_get_session):
+    """ Should raise HTTPException 422 when customer isNone """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mock_customer_repo_instance = MagicMock()
+    mock_customer_repo_instance.create.return_value = None
+    mock_customer_repo.return_value = mock_customer_repo_instance
+    service = CustomerService()
+    with pytest.raises(HTTPException) as expt:
+        service.create(mocked_user.id, "name", "surname", "2025-10-06T09:54:44.611Z", "address")
+    assert expt.value.status_code == 422
+    mock_get_session.assert_called_once()
+    mock_customer_repo_instance.create.assert_called_once()

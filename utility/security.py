@@ -1,17 +1,11 @@
 from datetime import datetime, timedelta, timezone
 from typing import Tuple
-
-#    HTTPAuthorizationCredentials e HTTPBearer gestiscono l'autenticazione con token Bearer.
 from fastapi import Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-
-#jose.jwt: libreria per codificare/decodificare JWT.
-#passlib: per il hashing delle password.
 from jose import jwt
 import bcrypt
 from database.database_manager import SECRET_KEY
 from utility.exceptions import AuthError
-
 
 #Crea un contesto di hashing con algoritmo bcrypt.
 # ALGORITM l’algoritmo HMAC usato per firmare i JWT.

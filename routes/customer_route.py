@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from models.customer import Customer
 from service.user_service import UserService
 from utility.dependencies import session_user, is_user_authorized
-from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, NewCustomerSchema,CustomerDB, TotalCustomerSchema, UserSchema
+from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, NewCustomerSchema, CustomerDB, TotalCustomerSchema, UserSchema
 from service.customer_service import CustomerService
 from models.user import User
 from utility.exceptions import NotFoundError
@@ -35,15 +35,6 @@ def get_reservations(customer_id: UUID, session: session_user, authorization: An
 @router.get("/{customer_id}", response_model=TotalCustomerSchema)
 def get_customer(customer_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return service_customer.get_customer_details(customer_id)
-
-# not used yet
-@router.post("/{user_id}")
-def create_customer(user_id: UUID, customer: NewCustomerSchema):
-    #controllo che esiste l utente
-    verify_user: User = service_user.get_by_id(user_id)
-    if verify_user is None:
-        raise ValueError("User not found")
-    return service_customer.create(user_id,customer)
 
 # not used yet
 @router.put("/{id_customer}")

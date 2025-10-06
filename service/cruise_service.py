@@ -62,6 +62,8 @@ class CruiseService(BaseService):
                     raise NotFoundError("Cruise not found")
                 return AllCruiseInfo.model_validate({
                     "id": cruise_data.id,
+                    "created_at": cruise_data.created_at,
+                    "updated_at": cruise_data.updated_at,
                     "name_cruise": cruise_data.name_cruise,
                     "date_start": cruise_data.date_start,
                     "date_end": cruise_data.date_end,
@@ -201,18 +203,20 @@ class CruiseService(BaseService):
                         'is_enabled': cruise.ship_is_enabled
                     },
                     'lowest_price': (
-                        (self.ship_repository.get_cheapest_option(session, elem["cruise_id"], elem["cabins_options"])
-                            for elem in cruise_cabins if elem["cruise_id"] == cruise.id
+                        next(
+                            (self.ship_repository.get_cheapest_option(session, elem["cruise_id"], elem["cabins_options"])
+                            for elem in cruise_cabins if elem["cruise_id"] == cruise.id),
+                            None
                         ) if num_guests > 0 and num_cabins > 0
-                        else 
-                        (self.ship_repository.get_lowest_available_price(session, cruise.ship_id))
+                        else self.ship_repository.get_lowest_available_price(session, cruise.ship_id)
                     ),
                     'highest_price': (
-                        (self.ship_repository.get_most_exp_option(session, elem["cruise_id"], elem["cabins_options"])
-                            for elem in cruise_cabins if elem["cruise_id"] == cruise.id
+                        next(
+                            (self.ship_repository.get_most_exp_option(session, elem["cruise_id"], elem["cabins_options"])
+                            for elem in cruise_cabins if elem["cruise_id"] == cruise.id),
+                            None
                         ) if num_guests > 0 and num_cabins > 0
-                        else 
-                        (self.ship_repository.get_highest_available_price(session, cruise.ship_id))
+                        else self.ship_repository.get_highest_available_price(session, cruise.ship_id)
                     )
                 }, from_attributes=True) for cruise in filtered_cruises]
                 return [elem for elem in response if elem.lowest_price is not None or elem.highest_price is not None]
@@ -241,3 +245,23 @@ class CruiseService(BaseService):
                 raise HTTPException(status_code=422)
             except Exception as e:
                 raise HTTPException(status_code=500)
+            
+
+
+
+"""
+'lowest_price': (
+                        (self.ship_repository.get_cheapest_option(session, elem["cruise_id"], elem["cabins_options"])
+                            for elem in cruise_cabins if elem["cruise_id"] == cruise.id
+                        ) if num_guests > 0 and num_cabins > 0
+                        else 
+                        (self.ship_repository.get_lowest_available_price(session, cruise.ship_id))
+                    ),
+                    'highest_price': (
+                        (self.ship_repository.get_most_exp_option(session, elem["cruise_id"], elem["cabins_options"])
+                            for elem in cruise_cabins if elem["cruise_id"] == cruise.id
+                        ) if num_guests > 0 and num_cabins > 0
+                        else 
+                        (self.ship_repository.get_highest_available_price(session, cruise.ship_id))
+                    )
+"""

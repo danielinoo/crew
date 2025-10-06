@@ -27,6 +27,8 @@ class ItineraryService(BaseService):
                 return AllItineraryInfo.model_validate({
                     "id": itinerary_updated.id,
                     "name_itinerary": itinerary_updated.name_itinerary,
+                    "created_at": itinerary_updated.created_at,
+                    "updated_at": itinerary_updated.updated_at,
                     "cruises": [{
                         "id": cruise.id,
                         "name_cruise": cruise.name_cruise,

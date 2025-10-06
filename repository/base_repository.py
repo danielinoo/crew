@@ -1,9 +1,6 @@
-
 from datetime import datetime
 from sqlalchemy.inspection import inspect
 from typing import List, Optional, Type, TypeVar, Generic
-
-
 from sqlalchemy.orm import Session, load_only, raiseload
 from sqlalchemy.exc import SQLAlchemyError
 from uuid import UUID
@@ -18,14 +15,13 @@ class BaseRepository(Generic[T]):
         try:
             db_obj = self.model(**kwargs)
             session.add(db_obj)
-            
             session.commit()
             session.refresh(db_obj)
             return db_obj
         except SQLAlchemyError as e:
-
             session.rollback()
             raise e    
+        
     def get_by_id(self, session: Session, id: UUID) -> Optional[T]:
         """Get record by ID"""
         return session.query(self.model).filter(self.model.id == id).first() 

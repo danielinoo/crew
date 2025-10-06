@@ -37,6 +37,8 @@ mocked_cruiseListData = [CruiseListData(
 
 mocked_allCruiseInfo = AllCruiseInfo(
     id= uuid4(),
+    created_at= datetime.now(),
+    updated_at= datetime.now(),
     name_cruise= "Sunset Mediterranean",
     date_start= datetime(2025, 10, 1, 15, 0),
     date_end= datetime(2025, 10, 8, 9, 0),

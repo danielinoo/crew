@@ -731,6 +731,31 @@ def test_search_filtered_cruises_successful(mock_ship_repo, mock_cruise_repo, mo
             assert mock_tuple.call_count == 2
             assert mocked_ship_repo_instance.get_cheapest_option.call_count == 2
             assert mocked_ship_repo_instance.get_most_exp_option.call_count == 2
+            mocked_ship_repo_instance.get_lowest_available_price.assert_not_called()
+            mocked_ship_repo_instance.get_highest_available_price.assert_not_called()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+@patch('service.cruise_service.ShipRepository')
+def test_search_filtered_cruises_zero_guests_cabins(mock_ship_repo, mock_cruise_repo, mock_get_session):
+    """ Should return a list of CruiseListData objs when num_guests and num_cabins == 0 """
+    mock_get_session.return_value.__enter__.return_value = mock_session
+    mocked_cruise.name_cruise = "Sunset Mediterranean"
+    mock_cruise_repo.search_filtered_cruises.return_value = [mocked_cruise2, mocked_cruise]
+    mocked_ship_repo_instance = MagicMock()
+    mocked_ship_repo_instance.get_cheapest_option.return_value = 100
+    mocked_ship_repo_instance.get_most_exp_option.return_value = 600
+    mock_ship_repo.return_value = mocked_ship_repo_instance
+    service = CruiseService()
+    result = service.search_filtered_cruises(num_guests=0, num_cabins=0)
+    assert isinstance(result, list)
+    for elem in result:
+        assert isinstance(elem, CruiseListData)
+    assert len(result) == 2
+    assert mocked_ship_repo_instance.get_lowest_available_price.call_count == 2
+    assert mocked_ship_repo_instance.get_highest_available_price.call_count == 2
+    mocked_ship_repo_instance.get_cheapest_option.assert_not_called()
+    mocked_ship_repo_instance.get_most_exp_option.assert_not_called()
 
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
@@ -748,7 +773,9 @@ def test_search_filtered_cruises_typeError(mock_ship_repo, mock_cruise_repo, moc
     mock_get_session.assert_called_once()
     mock_cruise_repo.search_filtered_cruises.assert_called_once()
     mocked_ship_repo_instance.get_cheapest_option.assert_not_called()
-    mocked_ship_repo_instance.get_most_exp_option.assert_not_called()
+    mocked_ship_repo_instance.get_most_exp_option.assert_not_called()   
+    mocked_ship_repo_instance.get_lowest_available_price.assert_not_called()
+    mocked_ship_repo_instance.get_highest_available_price.assert_not_called()
 
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
@@ -767,6 +794,8 @@ def test_search_filtered_cruises_empty_list(mock_ship_repo, mock_cruise_repo, mo
     mock_cruise_repo.search_filtered_cruises.assert_called_once()
     mocked_ship_repo_instance.get_cheapest_option.assert_not_called()
     mocked_ship_repo_instance.get_most_exp_option.assert_not_called()
+    mocked_ship_repo_instance.get_lowest_available_price.assert_not_called()
+    mocked_ship_repo_instance.get_highest_available_price.assert_not_called()
 
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
@@ -786,7 +815,5 @@ def test_search_filtered_cruises_validation_error(mock_ship_repo, mock_cruise_re
     mock_cruise_repo.search_filtered_cruises.assert_called_once()
     mocked_ship_repo_instance.get_cheapest_option.assert_called_once()
     mocked_ship_repo_instance.get_most_exp_option.assert_called_once()
-
-# missing tests for num_guests && num_cabins == 0
-# failing tests filtered cruises successful and filtered cruises validation error due to changes in service
-# (lowest price & highest price)
+    mocked_ship_repo_instance.get_lowest_available_price.assert_not_called()
+    mocked_ship_repo_instance.get_highest_available_price.assert_not_called()

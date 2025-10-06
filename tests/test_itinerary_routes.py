@@ -1,3 +1,4 @@
+from datetime import datetime
 from unittest.mock import patch
 from uuid import uuid4
 from fastapi import FastAPI
@@ -16,6 +17,8 @@ base_url = "/api/v0/itinerary"
 
 mocked_baseItinerarySchema = BaseItinerarySchema(
     id=uuid4(),
+    created_at= datetime.now(),
+    updated_at= datetime.now(),
     name_itinerary="Mediterranean Escape",
     is_enabled=True
 )
@@ -27,6 +30,8 @@ mocked_itineraryReservations = ItineraryReservations(
 
 mocked_allItineraryInfo = AllItineraryInfo(
     id=uuid4(),
+    created_at= datetime.now(),
+    updated_at= datetime.now(),
     name_itinerary="Mediterranean Escape",
     cruises=[],
     destinations=[]

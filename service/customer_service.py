@@ -1,70 +1,70 @@
 from uuid import UUID
 from fastapi import HTTPException
 from pydantic import ValidationError
-from models.customer import Customer
-from models.user import User
 from repository.customer_repository import CustomerRepository
 from repository.reservation_repository import ReservationRepository
 from repository.user_repository import UserRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
-from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, NewCustomerSchema, CustomerDB, TotalCustomerSchema
+from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, CustomerDB, TotalCustomerSchema
+from dateutil import parser
 
 user_repository = UserRepository()
 
 class CustomerService(BaseService):
 
   def __init__(self): 
-      self.customer_repository = CustomerRepository()
-      self.reservation_repository = ReservationRepository()
-      self.user_repository = user_repository
-      super().__init__(self.customer_repository)
+    self.customer_repository = CustomerRepository()
+    self.reservation_repository = ReservationRepository()
+    self.user_repository = user_repository
+    super().__init__(self.customer_repository)
   
-  # not used
-  def create(self, user_id: UUID, newCustomer: NewCustomerSchema):
-      with db_manager.get_session() as session:
-          try:
-            customer = CustomerDB(
-              id = user_id,
-              name_customer = newCustomer.name_customer,
-              surname = newCustomer.surname,
-              date_birth = newCustomer.date_birth,
-              address_customer = newCustomer.address_customer,
-            )
-            complete_customer = self.customer_repository.create(session, **customer.model_dump())          
-            return complete_customer
-          except Exception as e:
-              raise ValueError(f"Error in customer creation {e}")
+  def create(self, user_id: UUID, name_customer, surname, date_birth, address_customer):
+    with db_manager.get_session() as session:
+      try:
+        parsed_date_birth = parser.parse(date_birth).date()
+        print("\n\n\n\n\n\n\n\n\nPARSED DATE BIRTH",parsed_date_birth)
+        customer = CustomerDB(
+          id = user_id,
+          name_customer = name_customer,
+          surname = surname,
+          date_birth = parsed_date_birth,
+          address_customer = address_customer,
+        )
+        complete_customer = self.customer_repository.create(session, **customer.model_dump())          
+        return complete_customer
+      except Exception as e:
+          raise ValueError(f"Error in customer creation {e}")
       
   def query_lite_res(self, customer_id: UUID):
     with db_manager.get_session() as session:
-        try:
-          reservations = self.customer_repository.query_lite_res(session, customer_id)
-          if reservations is None: raise TypeError
-          return [CustomerReservationInfo.model_validate({
-            "customer_id": res.customer.id,
-            "name_customer": res.customer.name_customer,
-            "reservation_id": res.id,
-            "name_cruise": res.cruise.name_cruise,
-            "cruise_id": res.cruise.id,
-            "cabins": [{
-              "id": cabin.id,
-              "num": cabin.num,
-              "ship_id": cabin.ship_id,
-              "type_cabin": cabin.type_cabin,
-              "num_places": cabin.num_places,
-              "price": None,
-              "is_enabled": cabin.is_enabled
-            } for cabin in res.cabins],
-            "cancelled": res.cancelled,
-            "cancelled_at": res.cancelled_at,
-            "price": self.reservation_repository.get_total_price(session, res.id)
-          }, from_attributes=True) for res in reservations]
-        except (ValidationError, TypeError, AttributeError) as e:
-          raise HTTPException(status_code=422)
-        except Exception as e:
-          raise HTTPException(status_code=500)
-      
+      try:
+        reservations = self.customer_repository.query_lite_res(session, customer_id)
+        if reservations is None: raise TypeError
+        return [CustomerReservationInfo.model_validate({
+          "customer_id": res.customer.id,
+          "name_customer": res.customer.name_customer,
+          "reservation_id": res.id,
+          "name_cruise": res.cruise.name_cruise,
+          "cruise_id": res.cruise.id,
+          "cabins": [{
+            "id": cabin.id,
+            "num": cabin.num,
+            "ship_id": cabin.ship_id,
+            "type_cabin": cabin.type_cabin,
+            "num_places": cabin.num_places,
+            "price": None,
+            "is_enabled": cabin.is_enabled
+          } for cabin in res.cabins],
+          "cancelled": res.cancelled,
+          "cancelled_at": res.cancelled_at,
+          "price": self.reservation_repository.get_total_price(session, res.id)
+        }, from_attributes=True) for res in reservations]
+      except (ValidationError, TypeError, AttributeError) as e:
+        raise HTTPException(status_code=422)
+      except Exception as e:
+        raise HTTPException(status_code=500)
+    
   def get_reservations_list(self, customer_id: UUID):
     with db_manager.get_session() as session:
       try:

@@ -1,7 +1,6 @@
 from unittest.mock import MagicMock, patch
 import pytest
 from fastapi import HTTPException
-
 from schema.all_schemas import CountUser
 from service.user_service import UserService
 

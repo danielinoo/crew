@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Request
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 import pytest
 from uuid import uuid4
 from fastapi.testclient import TestClient
@@ -104,3 +104,28 @@ def client_mocked_session_user_marketing(fake_user_marketing):
     app.dependency_overrides[get_current_user] = override_get_current_user
     app.dependency_overrides[is_user_authorized("marketing")] = override_is_user_authorized("marketing")
     return TestClient(app)
+
+@pytest.fixture
+async def client_valid_session(fake_user):
+
+    async def override_get_current_user(request: Request, session=None):
+        request.state.user = fake_user
+        return fake_user
+
+    app.dependency_overrides[get_current_user] = override_get_current_user
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as asyncclient:
+        yield asyncclient
+
+@pytest.fixture
+async def client_invalid_session():
+
+    async def override_get_current_user(request: Request, session=None):
+        raise AuthError("Token non presente")
+    
+    app.dependency_overrides[get_current_user] = override_get_current_user
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as asyncclient:
+        yield asyncclient

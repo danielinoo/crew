@@ -2,8 +2,6 @@ import datetime
 from typing import List
 from sqlalchemy import VARCHAR, DateTime, Enum, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-
 from models.base_model import BaseModel
 
 class Cruise(BaseModel):

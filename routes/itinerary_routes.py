@@ -56,5 +56,5 @@ def add_destination(itinerary_id: UUID, destination_id: UUID, session: session_u
     return itinerary_service.add_destination(itinerary_id, destination_id)
 
 @router.post("/filter", response_model=List[BaseItinerarySchema])
-def filter_itinerary(data: FilterInput):
+def filter_itinerary(data: FilterInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return itinerary_service.filter_all(filters=data)

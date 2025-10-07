@@ -70,7 +70,7 @@ class BaseRepository(Generic[T]):
             return False
         except SQLAlchemyError as e:
             session.rollback()
-            raise e# Specific repositories
+            raise e
 
     def deactivate(self, session: Session, id: UUID):
         try:
@@ -88,7 +88,6 @@ class BaseRepository(Generic[T]):
         columns = [getattr(self.model, c.key) for c in inspect(self.model).mapper.column_attrs]
         query = session.query(self.model).options(load_only(*columns))
         
-        # Filtra per testo
         if columns_search and text is not None:
             if not hasattr(self.model, columns_search):
                 raise ValueError(f"Model {self.model.__name__} has no column '{columns_search}'")
@@ -96,7 +95,6 @@ class BaseRepository(Generic[T]):
             search_pattern = f"%{text}%"
             query = query.filter(column_attr.ilike(search_pattern))
         
-        # Ordina colonne
         if column_sort:
             if not hasattr(self.model, column_sort):
                 raise ValueError(f"Model {self.model.__name__} has no column '{column_sort}'")
@@ -104,7 +102,6 @@ class BaseRepository(Generic[T]):
             order_func = asc if ascending else desc
             query = query.order_by(order_func(sort_attr))
         
-        # Applica offset e limit
         query = query.offset(skip).limit(limit)
         
         return query.all()

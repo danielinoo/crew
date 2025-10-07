@@ -9,7 +9,7 @@ from service.auth_service import AuthService
 import os
 from utility.security import ACCESS_TOKEN_EXPIRE_MINUTES, create_access_token
 
-router = APIRouter(prefix="/auth",tags=["auth"])
+router = APIRouter(prefix="/auth", tags=["auth"])
 
 ENVIRONMENT = os.getenv("ENVIRONMENT", "production").lower()
 IS_PRODUCTION = ENVIRONMENT == "production"
@@ -19,21 +19,27 @@ customer_service = CustomerService()
 
 @router.post("/sign-in", response_model=SignInResponse)
 def sign_in(request: SignIn, response: Response) -> SignInResponse:
-    user: UserSchema = auth_service.sign_in(request)
-    token_lifespan = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    access_token, expiration_datetime = create_access_token(user.model_dump(mode="json"), token_lifespan)
-    response.set_cookie(
-        key="session", 
-        value=access_token, 
-        max_age=expiration_datetime, 
-        expires=expiration_datetime, 
-        httponly=True, 
-        secure=IS_PRODUCTION,                         
-        samesite="none" if IS_PRODUCTION else "lax" 
-    )
-    result = SignInResponse(user_info=user)
-    return result
-
+    try:
+        user: UserSchema = auth_service.sign_in(request)
+        if user is None or not isinstance(user, UserSchema): raise TypeError
+        token_lifespan = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        access_token, expiration_datetime = create_access_token(user.model_dump(mode="json"), token_lifespan)
+        response.set_cookie(
+            key="session", 
+            value=access_token, 
+            max_age=expiration_datetime, 
+            expires=expiration_datetime, 
+            httponly=True, 
+            secure=IS_PRODUCTION,                         
+            samesite="none" if IS_PRODUCTION else "lax" 
+        )
+        result = SignInResponse(user_info=user)
+        return result
+    except TypeError:
+        raise TypeError
+    except Exception as e:
+        raise e
+    
 @router.post("/sign-up", response_model=UserInfo)
 def sign_up(user_info: SignUp):
     try:
@@ -49,7 +55,7 @@ async def get_me(session: session_user) -> UserSchema:
     return session
 
 @router.post("/logout")
-async def logout(request: Request):
+async def logout(session: session_user, request: Request):
     response = JSONResponse(content={"detail": "Logged out"})
     response.delete_cookie("session")
     return response

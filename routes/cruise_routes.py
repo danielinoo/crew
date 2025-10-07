@@ -62,7 +62,7 @@ def search_filtered_cruises(data: CruiseFiltersInput):
     return cruise_service.search_filtered_cruises(data.num_guests, data.num_cabins, data.name_itinerary, data.date_start, data.date_end, data.cruise_type, data.gradoconf)
 
 @router.post("/filter", response_model=List[BaseCruiseSchema])
-def search_cruises(data: FilterInput):
+def search_cruises(data: FilterInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return cruise_service.filter_cruises(filters= data)
 
 @router.get("/get_available_cabins/{cruise_id}", response_model=CabinsListData)

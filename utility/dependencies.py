@@ -1,7 +1,7 @@
 from fastapi import Depends,Cookie, Request
-from jose import jwt,JWTError
+from jose import jwt, JWTError
 from typing import Annotated
-from datetime import datetime,timezone
+from datetime import datetime, timezone
 from database.database_manager import SECRET_KEY
 from utility.exceptions import AuthError, Forbidden
 from utility.security import ALGORITHM
@@ -17,12 +17,11 @@ async def get_current_user(request: Request, session: Annotated[str | None, Cook
         raise AuthError("Token non presente")
     #decodifica token
     try:
+        # jwt.decode controlla che il token non sia scaduto di default
         token_dec = jwt.decode(session,SECRET_KEY,algorithms=[ALGORITHM])
         #controllo se è valido (exp)
-        if token_dec["exp"] <= int(round(datetime.now(timezone.utc).timestamp())):
-            raise AuthError("token scaduto")
-        print(f"Token id: {token_dec['email']}")
-            #chiamo db per trovare l' utente
+        # if token_dec["exp"] <= int(round(datetime.now(timezone.utc).timestamp())):
+        #     raise AuthError("token scaduto")
         with db_manager.get_session() as db_session:
             user = repository.get_by_email(db_session, email=token_dec["email"])
             if not user:
@@ -34,7 +33,6 @@ async def get_current_user(request: Request, session: Annotated[str | None, Cook
     
 def is_user_authorized(role: str) -> UserSchema | None:
     def dependency(session: session_user):
-        print(f"This is the request state user: {session.type_user} AND role passed: {role}")
         if session.type_user == role or session.type_user == "admin":
             return session
         else:

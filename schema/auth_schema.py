@@ -40,11 +40,5 @@ class SignUp(NewCustomerSchema):
             raise ValueError("La password deve contenere almeno 8 caratteri")
         return v
 
-class Payload(BaseModel):  
-
-    id: str
-    email: str
-    type_user: Literal["customer", "admin", "marketing"]
-
 class SignInResponse(BaseModel):
     user_info: UserSchema

@@ -313,33 +313,49 @@ def test_delete_ship_invalid_delete_response(mock_service, client_mocked_session
     mock_service.deactivate.assert_called_once()
 
 @patch('routes.ship_routes.ship_service')
-def test_filter_ship_successful(mock_service):
+def test_filter_ship_no_user(mock_service, client_mocked_session_user_error):
+    """ Should return 401 AuthError and message Token non presente """
+    response = client_mocked_session_user_error.post(f"{base_url}/filter", json=mocked_filters_input)
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Token non presente"
+    mock_service.filter_all.assert_not_called()
+
+@patch('routes.ship_routes.ship_service')
+def test_filter_ship_unauthorized(mock_service, client_mocked_session_user_unauthorized):
+    """ Should return 403 Forbidden and message Utente non autorizzato """
+    response = client_mocked_session_user_unauthorized.post(f"{base_url}/filter", json=mocked_filters_input)
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Utente non autorizzato"
+    mock_service.filter_all.assert_not_called()
+
+@patch('routes.ship_routes.ship_service')
+def test_filter_ship_successful(mock_service, client_mocked_session_user):
     """ Should return 200 OK and a list of BaseShipSchema obj """
     mock_service.filter_all.return_value = [mocked_baseShipSchema]
-    response = client.post(f"{base_url}/filter", json=mocked_filters_input)
+    response = client_mocked_session_user.post(f"{base_url}/filter", json=mocked_filters_input)
     assert response.status_code == 200
     mock_service.filter_all.assert_called_once()
 
 @patch('routes.ship_routes.ship_service')
-def test_filter_ship_empty_list(mock_service):
+def test_filter_ship_empty_list(mock_service, client_mocked_session_user):
     """ Should return 200 OK and an empty list """
     mock_service.filter_all.return_value = []
-    response = client.post(f"{base_url}/filter", json=mocked_filters_input)
+    response = client_mocked_session_user.post(f"{base_url}/filter", json=mocked_filters_input)
     assert response.status_code == 200
     mock_service.filter_all.assert_called_once()
 
 @patch('routes.ship_routes.ship_service')
-def test_filter_ship_invalid_body(mock_service):
+def test_filter_ship_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
     mocked_input = {"order": True}
-    response = client.post(f"{base_url}/filter", json=mocked_input)
+    response = client_mocked_session_user.post(f"{base_url}/filter", json=mocked_input)
     assert response.status_code == 422
     mock_service.filter_all.assert_not_called()
 
 @patch('routes.ship_routes.ship_service')
-def test_filter_ship_invalid_response(mock_service):
+def test_filter_ship_invalid_response(mock_service, client_mocked_session_user):
     """ Should raise ResponseValidationError """
     mock_service.filter_all.return_value = [{"id": "1", "name": "Ship 1"}]
     with pytest.raises(ResponseValidationError):
-        client.post(f"{base_url}/filter", json=mocked_filters_input)
+        client_mocked_session_user.post(f"{base_url}/filter", json=mocked_filters_input)
     mock_service.filter_all.assert_called_once()

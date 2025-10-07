@@ -30,7 +30,7 @@ mocked_cruiseListData = [CruiseListData(
         name_ship= "Ocean Explorer",
         gradoconf= "5",
         is_enabled= True
-        ),
+    ),
     lowest_price= 899.99,
     highest_price= 1599.99
 )]
@@ -68,14 +68,14 @@ mocked_allCruiseInfo = AllCruiseInfo(
 )
 
 mocked_CruiseFiltersInput = {
-        "num_guests": 1,
-        "num_cabins": 1,
-        "name_itinerary": "Mediterranean Escape",
-        "date_start": datetime.now().isoformat(),
-        "date_end": datetime.now().isoformat(),
-        "cruise_type": ["Per famiglia e bambini"],
-        "gradoconf": ["5"]
-    }
+    "num_guests": 1,
+    "num_cabins": 1,
+    "name_itinerary": "Mediterranean Escape",
+    "date_start": datetime.now().isoformat(),
+    "date_end": datetime.now().isoformat(),
+    "cruise_type": ["Per famiglia e bambini"],
+    "gradoconf": ["5"]
+}
 
 mocked_cruiseCreationSchema = {
     "ship_id": str(uuid4()),
@@ -625,35 +625,51 @@ def test_search_filtered_cruises_inconsistent_dates(mock_service):
     mock_service.search_filtered_cruises.assert_not_called()
 
 @patch('routes.cruise_routes.cruise_service')
-def test_search_cruises_successful(mock_service):
+def test_search_cruises_no_user(mock_service, client_mocked_session_user_error):
+    """ Should return 401 AuthError and message Token non presente """
+    response = client_mocked_session_user_error.post(f"{base_url}/filter", json=mocked_filters_input)
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Token non presente"
+    mock_service.filter_cruises.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_cruises_unauthorized(mock_service, client_mocked_session_user_unauthorized):
+    """ Should return 403 Forbidden and message Utente non autorizzato """ 
+    response = client_mocked_session_user_unauthorized.post(f"{base_url}/filter", json=mocked_filters_input)
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Utente non autorizzato"
+    mock_service.filter_cruises.assert_not_called()
+
+@patch('routes.cruise_routes.cruise_service')
+def test_search_cruises_successful(mock_service, client_mocked_session_user):
     """ Should return 200 OK and a list of cruiselistdata """
     mock_service.filter_cruises.return_value = mocked_cruiseListData
-    response = client.post(f"{base_url}/filter", json=mocked_filters_input)
+    response = client_mocked_session_user.post(f"{base_url}/filter", json=mocked_filters_input)
     assert response.status_code == 200
     mock_service.filter_cruises.assert_called_once()
 
 @patch('routes.cruise_routes.cruise_service')
-def test_search_cruises_empty_list(mock_service):
+def test_search_cruises_empty_list(mock_service, client_mocked_session_user):
     """ Should return 200 OK and an empty list """
     mock_service.filter_cruises.return_value = []
-    response = client.post(f"{base_url}/filter", json=mocked_filters_input)
+    response = client_mocked_session_user.post(f"{base_url}/filter", json=mocked_filters_input)
     assert response.status_code == 200
     mock_service.filter_cruises.assert_called_once()
 
 @patch('routes.cruise_routes.cruise_service')
-def test_search_cruises_invalid_body(mock_service):
+def test_search_cruises_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
     mocked_input = {"order": "string"}
-    response = client.post(f"{base_url}/filter", json=mocked_input)
+    response = client_mocked_session_user.post(f"{base_url}/filter", json=mocked_input)
     assert response.status_code == 422
     mock_service.filter_cruises.assert_not_called()
 
 @patch('routes.cruise_routes.cruise_service')
-def test_search_cruises_invalid_response(mock_service):
+def test_search_cruises_invalid_response(mock_service, client_mocked_session_user):
     """ Should raise ResponseValidationError """
     mock_service.filter_cruises.return_value = [{"id": "1", "name": "Cruise 1"}]
     with pytest.raises(ResponseValidationError):
-        client.post(f"{base_url}/filter", json=mocked_filters_input)
+        client_mocked_session_user.post(f"{base_url}/filter", json=mocked_filters_input)
     mock_service.filter_cruises.assert_called_once()
 
 @patch('routes.cruise_routes.ship_service')

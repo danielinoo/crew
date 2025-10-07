@@ -48,5 +48,5 @@ def delete_ship(ship_id: UUID, session: session_user, authorization: Annotated[U
     return ship_service.deactivate(ship_id)
 
 @router.post("/filter", response_model=List[BaseShipSchema])
-def filter_ship(data: FilterInput):
+def filter_ship(data: FilterInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return ship_service.filter_all(filters=data)

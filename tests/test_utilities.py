@@ -1,13 +1,13 @@
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, create_autospec, patch
 from uuid import uuid4
-
 from fastapi import Request
 from database.database_manager import SECRET_KEY
 from models.user import User
-from utility.dependencies import get_current_user
-from utility.exceptions import AuthError
-from utility.security import ACCESS_TOKEN_EXPIRE_MINUTES, ALGORITHM, create_access_token, get_password_hash, verify_password
+from schema.all_schemas import UserSchema
+from utility.dependencies import get_current_user, is_user_authorized
+from utility.exceptions import AuthError, Forbidden
+from utility.security import ALGORITHM, create_access_token, get_password_hash, verify_password
 from jose import jwt
 import pytest
 
@@ -125,3 +125,25 @@ async def test_get_current_user_successful(mock_get_session, mock_repository, an
     assert request.state.user == mock_user
     mock_repository.get_by_email.assert_called_once()
     mock_get_session.assert_called_once()
+
+mock_userSchema = create_autospec(UserSchema)
+mock_userSchema.type_user = "marketing"
+
+def test_is_user_authorized_correct_role():
+    dependency = is_user_authorized("marketing")
+    result = dependency(mock_userSchema)
+    assert result == mock_userSchema
+
+def test_is_user_authorized_admin():
+    mock_userSchema.type_user = "admin"
+    dependency = is_user_authorized("marketing")
+    result = dependency(mock_userSchema)
+    assert result == mock_userSchema
+
+def test_is_user_authorized_forbidden():
+    mock_userSchema.type_user = "customer"
+    dependency = is_user_authorized("marketing")
+    with pytest.raises(Forbidden) as expt:
+        dependency(mock_userSchema)
+    assert "Utente non autorizzato" in str(expt)
+    assert expt.value.status_code == 403

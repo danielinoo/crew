@@ -89,7 +89,6 @@ class DatabaseManager:
     #richiamata in UserService   
     @contextmanager
     def get_session(self):
-   
         session = self.SessionLocal()
         try:
             yield session

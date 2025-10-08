@@ -1,6 +1,5 @@
 from datetime import datetime
 from typing import List, Optional, Union
-
 from pydantic import BaseModel, Field
 from uuid import UUID
 
@@ -9,8 +8,8 @@ class ModelBaseInfo(BaseModel):
     id: UUID
 
     #modifica
-    created_at : datetime = Field(default_factory=datetime.now)
-    updated_at  : datetime = Field(default_factory=datetime.now)
+    created_at: datetime 
+    updated_at: datetime 
 
 #usata per definire parametri di ricerca/paginazione
 class FindBase(BaseModel):

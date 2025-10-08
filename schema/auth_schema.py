@@ -1,15 +1,12 @@
-from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel,field_validator,EmailStr
-
-from .all_schemas import UserSchema
-
+from pydantic import BaseModel, field_validator, EmailStr
+from schema.custom_types import NonEmptyStr
+from .all_schemas import NewCustomerSchema, UserSchema
 
 class SignIn(BaseModel):
     email__eq: EmailStr
     password: str
 
-    #controlli
     @field_validator("password")
     @classmethod
     def validate_password(cls, v):
@@ -24,13 +21,11 @@ class SignIn(BaseModel):
             raise ValueError("Email non valida")
         return v
 
-
-class SignUp(BaseModel):
+class SignUp(NewCustomerSchema):
     email: EmailStr
-    password: str
-    type_user: Literal["customer", "admin", "marketing"]
+    password: NonEmptyStr
+    type_user: Literal["customer"] = "customer"
 
-       #controlli
     @field_validator("email")
     @classmethod
     def validate_email(cls, v):
@@ -45,18 +40,5 @@ class SignUp(BaseModel):
             raise ValueError("La password deve contenere almeno 8 caratteri")
         return v
 
-
-
-class Payload(BaseModel):  
-
-    id: str
-    email: str
-    type_user: Literal["customer", "admin", "marketing"]
-
-
-
-
 class SignInResponse(BaseModel):
-    access_token: str
-    expiration: datetime
     user_info: UserSchema

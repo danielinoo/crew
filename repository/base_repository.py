@@ -1,8 +1,6 @@
-
+from datetime import datetime
 from sqlalchemy.inspection import inspect
 from typing import List, Optional, Type, TypeVar, Generic
-
-
 from sqlalchemy.orm import Session, load_only, raiseload
 from sqlalchemy.exc import SQLAlchemyError
 from uuid import UUID
@@ -17,14 +15,13 @@ class BaseRepository(Generic[T]):
         try:
             db_obj = self.model(**kwargs)
             session.add(db_obj)
-            
             session.commit()
             session.refresh(db_obj)
             return db_obj
         except SQLAlchemyError as e:
-
             session.rollback()
             raise e    
+        
     def get_by_id(self, session: Session, id: UUID) -> Optional[T]:
         """Get record by ID"""
         return session.query(self.model).filter(self.model.id == id).first() 
@@ -48,6 +45,7 @@ class BaseRepository(Generic[T]):
             if db_obj:
                 for key, value in kwargs.items():
                     setattr(db_obj, key, value)
+                setattr(db_obj, "updated_at", datetime.now())
                 session.commit()
                 session.refresh(db_obj)
             return db_obj
@@ -72,7 +70,7 @@ class BaseRepository(Generic[T]):
             return False
         except SQLAlchemyError as e:
             session.rollback()
-            raise e# Specific repositories
+            raise e
 
     def deactivate(self, session: Session, id: UUID):
         try:
@@ -90,7 +88,6 @@ class BaseRepository(Generic[T]):
         columns = [getattr(self.model, c.key) for c in inspect(self.model).mapper.column_attrs]
         query = session.query(self.model).options(load_only(*columns))
         
-        # Filtra per testo
         if columns_search and text is not None:
             if not hasattr(self.model, columns_search):
                 raise ValueError(f"Model {self.model.__name__} has no column '{columns_search}'")
@@ -98,7 +95,6 @@ class BaseRepository(Generic[T]):
             search_pattern = f"%{text}%"
             query = query.filter(column_attr.ilike(search_pattern))
         
-        # Ordina colonne
         if column_sort:
             if not hasattr(self.model, column_sort):
                 raise ValueError(f"Model {self.model.__name__} has no column '{column_sort}'")
@@ -106,7 +102,6 @@ class BaseRepository(Generic[T]):
             order_func = asc if ascending else desc
             query = query.order_by(order_func(sort_attr))
         
-        # Applica offset e limit
         query = query.offset(skip).limit(limit)
         
         return query.all()

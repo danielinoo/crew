@@ -1,11 +1,9 @@
-from sqlalchemy import func
 from sqlalchemy.orm import Session, selectinload, load_only, with_loader_criteria
 from models.cruise import Cruise
 from models.reservation import Reservation
 from models.destination import Destination
 from models.itinerary import Itinerary
 from repository.base_repository import BaseRepository
-
 
 class ItineraryRepository(BaseRepository[Itinerary]):
     def __init__(self):

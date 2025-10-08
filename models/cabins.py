@@ -1,9 +1,7 @@
 from typing import List
 from sqlalchemy import VARCHAR, Double, Enum, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
 from models.base_model import BaseModel
-# from models.ship import Ship
 
 class Cabin(BaseModel):
     __tablename__ = "cabins"

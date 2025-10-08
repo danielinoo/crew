@@ -24,4 +24,4 @@ class CustomerRepository(BaseRepository[Customer]):
             .filter(Reservation.customer_id == customer_id)
             .all()
         )
-        return reservations    
+        return reservations

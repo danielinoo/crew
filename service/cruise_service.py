@@ -195,7 +195,7 @@ class CruiseService(BaseService):
                     'img_url': cruise.img_url, 
                     'is_enabled': cruise.is_enabled, 
                     'itinerary_id': cruise.itinerary_id,
-                    'name_itinerary': cruise.name_itinerary, 
+                    "itinerary_name": cruise.name_itinerary, 
                     'ship': {
                         'id' : cruise.ship_id, 
                         'name_ship': cruise.name_ship,
@@ -245,23 +245,3 @@ class CruiseService(BaseService):
                 raise HTTPException(status_code=422)
             except Exception as e:
                 raise HTTPException(status_code=500)
-            
-
-
-
-"""
-'lowest_price': (
-                        (self.ship_repository.get_cheapest_option(session, elem["cruise_id"], elem["cabins_options"])
-                            for elem in cruise_cabins if elem["cruise_id"] == cruise.id
-                        ) if num_guests > 0 and num_cabins > 0
-                        else 
-                        (self.ship_repository.get_lowest_available_price(session, cruise.ship_id))
-                    ),
-                    'highest_price': (
-                        (self.ship_repository.get_most_exp_option(session, elem["cruise_id"], elem["cabins_options"])
-                            for elem in cruise_cabins if elem["cruise_id"] == cruise.id
-                        ) if num_guests > 0 and num_cabins > 0
-                        else 
-                        (self.ship_repository.get_highest_available_price(session, cruise.ship_id))
-                    )
-"""

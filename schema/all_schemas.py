@@ -87,6 +87,7 @@ class BaseCruiseSchema(BaseModel):
     type_cruise: Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]
     img_url: Optional[str]
     is_enabled: Optional[bool]
+    
     model_config = ConfigDict(from_attributes=True)
 
 class BaseShipSchema(BaseModel):
@@ -379,15 +380,16 @@ class CruiseFiltersInput(BaseModel):
     gradoconf: Optional[List[Literal["1", "2", "3", "4", "5"]]]
 
     @model_validator(mode="after")
-    def check_data(cls, model):
-        if model.num_cabins and model.num_guests and model.num_cabins > model.num_guests:
+    def check_data(self):
+        print("CABINS, GUESTS", self.num_cabins, self.num_guests)
+        if self.num_cabins and self.num_guests and self.num_cabins > self.num_guests:
             raise ValueError("Number of cabins can't be greater than number of guests")
-        if model.num_cabins == 0 and model.num_guests > 0:
+        if self.num_cabins == 0 and self.num_guests > 0:
             raise ValueError("No cabins")
-        if model.date_start and model.date_end:
-            if parser.parse(model.date_start) > parser.parse(model.date_end):
+        if self.date_start and self.date_end:
+            if parser.parse(self.date_start) > parser.parse(self.date_end):
                 raise ValueError("Start date can't be greater than end date")
-        return model
+        return self
 
 class FilterInput(BaseModel):
     column_search: Optional[str] = None
@@ -410,12 +412,12 @@ class CabinsFiltersInput(BaseModel):
     max_price: Optional[float] = None
    
     @model_validator(mode="after")
-    def check_data(cls, model):
-        if model.min_price and model.max_price and model.min_price > model.max_price:
+    def check_data(self):
+        if self.min_price and self.max_price and self.min_price > self.max_price:
             raise ValueError("Max price can't be lower than min_price")
-        if (model.singola + model.doppia + model.famigliare) > model.num_guests:
+        if (self.singola + self.doppia + self.famigliare) > self.num_guests:
             raise ValueError("Number of cabins can't be greater than number of guests")
-        return model
+        return self
     
 class CabinDB(BaseModel):
     id: UUID
@@ -431,17 +433,17 @@ class CabinsListData(BaseModel):
     cabins: List[CabinDB]
 
     @model_validator(mode="after")
-    def check_prices(cls, model):
-        if len(model.cabins) > 0:
-            if not (model.lowest_price and model.highest_price) or (model.lowest_price > model.highest_price):
+    def check_prices(self):
+        if len(self.cabins) > 0:
+            if not (self.lowest_price and self.highest_price) or (self.lowest_price > self.highest_price):
                 raise ValueError("Prices inconsistency")
-        if len(model.cabins) == 1:
-            if model.lowest_price != model.highest_price:
+        if len(self.cabins) == 1:
+            if self.lowest_price != self.highest_price:
                 raise ValueError("Prices inconsistency")
-        if len(model.cabins) == 0:
-            if model.lowest_price or model.highest_price:
+        if len(self.cabins) == 0:
+            if self.lowest_price or self.highest_price:
                 raise ValueError("Prices inconsistency")
-        return model
+        return self
     
     class Config:
         orm_mode = True

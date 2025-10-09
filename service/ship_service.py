@@ -3,7 +3,7 @@ from repository.ship_repository import ShipRepository
 from schema.all_schemas import CabinDB, CabinsListData
 from service.base_service import BaseService
 from database.database_manager import db_manager
-from utility.exceptions import NotFoundError, ValidationError
+from utility.exceptions import ValidationError
 
 ship_repository = ShipRepository()
 

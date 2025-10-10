@@ -12,6 +12,12 @@ class BaseUser(BaseModel):
     password: NonEmptyStr
     type_user: Literal["customer", "admin", "marketing"]
 
+
+
+class PutUser(BaseModel):
+    email: EmailStr 
+    type_user: Literal["customer", "admin", "marketing"]
+
 class UserSchema(BaseModel):
     id: UUID
     email: EmailStr 
@@ -284,12 +290,14 @@ class ListCabinShip(BaseModel):
         orm_mode = True
 
 class placeBase(BaseModel):
-    place_id: UUID
-    place_name : str
+    id: UUID
+    name_place : str
     is_enabled : bool
 
+    class Config:
+        orm_mode = True
+
 class DestinationListPlaces(BaseModel):
-    # destination_id : UUID
     places: list[placeBase]
 
 class StatData(BaseModel):
@@ -351,7 +359,7 @@ class ReservationDetailsSchema(AllReservationInfo):
 
 class CruiseListData(BaseCruiseSchema):
     itinerary_id: UUID
-    itinerary_name: str
+    name_itinerary: str
     ship: BaseShipSchema
     lowest_price: Optional[float] | None
     highest_price: Optional[float] | None

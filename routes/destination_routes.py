@@ -65,5 +65,6 @@ def delete_destination(destination_id: UUID, session: session_user, authorizatio
 def search_destination(data:SearchDestinations):
     return destination_service.search_destinations(filters=data)
 
+@router.post("/filter", response_model=List[BaseDestinationSchema])
 def filter_destination(data:FilterInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return destination_service.filter_all(filters=data)

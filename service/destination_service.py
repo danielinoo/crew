@@ -17,21 +17,21 @@ class DestinationService(BaseService):
                 return self.destination_repository.get_all(session)
             return self.destination_repository.search_destinations(session, continent = filters.continent , type = filters.type)
 
-    def list_places(self, destination_id):
-        with db_manager.get_session() as session:
-            destination = self.destination_repository.destination_listPlace(session, destination_id)
+    # def list_places(self, destination_id):
+    #     with db_manager.get_session() as session:
+    #         destination = self.destination_repository.destination_listPlace(session, destination_id)
             
-            if not destination: 
-                return None
+    #         if not destination: 
+    #             return None
 
            
-            places_list = [
-                placeBase(place_id=place.id, place_name=place.name_place, is_enabled=place.is_enabled)
-                for place in destination.places
-            ]
+    #         places_list = [
+    #             placeBase(id=place.id, name_place=place.name_place, is_enabled=place.is_enabled)
+    #             for place in destination.places
+    #         ]
 
-            result = DestinationListPlaces(
-                # destination_id=destination.id,
-                places=places_list
-            )
-            return result
+    #         result = DestinationListPlaces(
+    #             # destination_id=destination.id,
+    #             places=places_list
+    #         )
+    #         return result

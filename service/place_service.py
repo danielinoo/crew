@@ -17,8 +17,8 @@ class PlaceService(BaseService):
                 places = self.place_repository.get_by_destination_id(session, destination_id)
                 if places is None: raise TypeError 
                 return [placeBase.model_validate({
-                    "place_id": place.id,
-                    "place_name": place.name_place,
+                    "id": place.id,
+                    "name_place": place.name_place,
                     "is_enabled": place.is_enabled
                 }, from_attributes=True) for place in places]
             except (ValidationError, TypeError) as e:

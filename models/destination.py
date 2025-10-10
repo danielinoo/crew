@@ -1,9 +1,7 @@
 from sqlalchemy import VARCHAR, Enum
-
 from models.base_model import BaseModel
 from typing import List
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
 from models.iti_des import ItiDes
 
 class Destination(BaseModel):

@@ -68,7 +68,6 @@ class BaseService:
     def put_update(self, id: UUID, schema: BaseModel) -> Any:
         with db_manager.get_session() as session:
             return self._repository.update(session, id, **schema.model_dump())
-        # **schema.model_dump(exclude={"id"})
 
 
     #chiude sessione

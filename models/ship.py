@@ -1,7 +1,5 @@
 from typing import List
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-
 from models.base_model import BaseModel
 from sqlalchemy import VARCHAR, Enum
 

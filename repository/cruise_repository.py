@@ -19,11 +19,11 @@ class CruiseRepository(BaseRepository[Cruise]):
     def get_all_cruises_data(self, session: Session):
         records = session.query(self.model.id, self.model.name_cruise, self.model.date_start, 
                 self.model.date_end, self.model.type_cruise, self.model.img_url, 
-                self.model.is_enabled, Itinerary.id.label("itinerary_id"), Itinerary.name_itinerary, self.model.ship_id, Ship.id.label("ship_id"), Ship.name_ship, Ship.gradoconf , Ship.is_enabled.label("ship_is_enabled")
-                ).join(Ship, self.model.ship_id == Ship.id
-                ).join(Itinerary, self.model.itinerary_id == Itinerary.id
-                ).all()
-        
+                self.model.is_enabled, Itinerary.id.label("itinerary_id"), Itinerary.name_itinerary, self.model.ship_id, 
+                Ship.id.label("ship_id"), Ship.name_ship, Ship.gradoconf , Ship.is_enabled.label("ship_is_enabled")
+            ).join(Ship, self.model.ship_id == Ship.id
+            ).join(Itinerary, self.model.itinerary_id == Itinerary.id
+            ).all()
         return records
 
     def get_by_itinerary(self, session: Session, id):
@@ -58,8 +58,7 @@ class CruiseRepository(BaseRepository[Cruise]):
         ).filter(self.model.id == cruise_id).first()
     
     def cruise_summary(self, session: Session):
-        return (
-            session.query(
+        return (session.query(
                 Cruise.name_cruise.label("cruise_name"),
                 Itinerary.name_itinerary.label("itinerary_name"),
                 Destination.continent.label("continent"),
@@ -71,16 +70,14 @@ class CruiseRepository(BaseRepository[Cruise]):
             .join(Ship, Ship.id == Cruise.ship_id)
             .filter(Cruise.is_enabled == True)
                         #.distinct()se più destinazioni hanno lo stesso continente
-            .all()
-        )
-    
-    def add_img(self, session: Session, cruise_id, filename):
+            .all())
+         
+    def add_img(self, session: Session, cruise_id, filename) -> Cruise:
         cruise = self.get_by_id(session, cruise_id)
-        if cruise:
-            setattr(cruise, "img_url", filename)
-            session.commit()
-            session.refresh(cruise)
-            return cruise
+        setattr(cruise, "img_url", filename)
+        session.commit()
+        session.refresh(cruise)
+        return cruise
         
     def search_filtered_cruises(self, session: Session, name_itinerary=None, date_start=None, date_end=None, cruise_type=None, gradoconf=None):
         return session.query(self.model.id, self.model.name_cruise, self.model.date_start, 
@@ -96,28 +93,16 @@ class CruiseRepository(BaseRepository[Cruise]):
                 (Ship.gradoconf.in_(gradoconf)) if gradoconf is not None else True
             ).all()
     
-    def filter_all(
-        self,
-        session: Session,
-        column_sort: Optional[str] = None,
-        ascending: bool = True,
-        columns_search: Optional[str] = None,
-        text: Optional[str] = None,
-        skip: int = 0,
-        limit: int = 100,
-    ):
-        
-        query = (
-            session.query(self.model)
+    def filter_all(self, session: Session, column_sort: Optional[str] = None,
+        ascending: bool = True, columns_search: Optional[str] = None,
+        text: Optional[str] = None, skip: int = 0, limit: int = 100):
+        query = (session.query(self.model)
             .join(self.model.ship)       
             .join(self.model.itinerary)   
             .options(
                 selectinload(self.model.ship),       
                 selectinload(self.model.itinerary)   
-            )
-        )
-
-        
+            ))
         if columns_search and text is not None:
             if not hasattr(self.model, columns_search):
                 raise ValueError(
@@ -125,9 +110,7 @@ class CruiseRepository(BaseRepository[Cruise]):
                 )
             column_attr = getattr(self.model, columns_search)
             search_pattern = f"%{text}%"
-            query = query.filter(column_attr.ilike(search_pattern))
-
-        
+            query = query.filter(column_attr.ilike(search_pattern))  
         if column_sort:
             if not hasattr(self.model, column_sort):
                 raise ValueError(
@@ -136,10 +119,7 @@ class CruiseRepository(BaseRepository[Cruise]):
             sort_attr = getattr(self.model, column_sort)
             order_func = asc if ascending else desc
             query = query.order_by(order_func(sort_attr))
-
-       
         query = query.offset(skip).limit(limit)
-
         return query.all()
     
 

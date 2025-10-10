@@ -1,10 +1,11 @@
 from typing import Optional
-from schema.all_schemas import ItineraryReservations, SummaryItinerary
+from fastapi import HTTPException
+from pydantic import ValidationError
+from schema.all_schemas import AllItineraryInfo, ItineraryReservations, SummaryItinerary
 from repository.destination_repository import DestinationRepository
 from repository.itinerary_repository import ItineraryRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
-from utility.exceptions import NotFoundError
 
 itinerary_repository = ItineraryRepository()
 
@@ -17,16 +18,46 @@ class ItineraryService(BaseService):
 
     def add_destination(self, itinerary_id, destination_id):
         with db_manager.get_session() as session:
-            itinerary = self.itinerary_repository.get_by_id(session, itinerary_id)
-            destination = self.destination_repository.get_by_id(session, destination_id)
-            if not destination.id:
-                raise NotFoundError("Destination not found")
-            return self.itinerary_repository.add_destination(session, itinerary, destination)
-        
+            try:
+                itinerary = self.itinerary_repository.get_by_id(session, itinerary_id)
+                if itinerary is None: raise TypeError
+                destination = self.destination_repository.get_by_id(session, destination_id)
+                if destination is None: raise TypeError
+                itinerary_updated = self.itinerary_repository.add_destination(session, itinerary, destination)
+                if itinerary_updated is None: raise TypeError
+                return AllItineraryInfo.model_validate({
+                    "id": itinerary_updated.id,
+                    "name_itinerary": itinerary_updated.name_itinerary,
+                    "created_at": itinerary_updated.created_at,
+                    "updated_at": itinerary_updated.updated_at,
+                    "cruises": [{
+                        "id": cruise.id,
+                        "name_cruise": cruise.name_cruise,
+                        "date_start": cruise.date_start,
+                        "date_end": cruise.date_end,
+                        "type_cruise": cruise.type_cruise,
+                        "img_url": cruise.img_url,
+                        "is_enabled": cruise.is_enabled
+                    } for cruise in itinerary_updated.cruises],
+                    "destinations": [{
+                        "id": destination.id,
+                        "name_destination": destination.name_destination,
+                        "continent": destination.continent,
+                        "type_destination": destination.type_destination,
+                        "is_enabled": destination.is_enabled
+                    } for destination in itinerary_updated.destinations]
+                })
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422)
+            
     def get_itinerary_reservation(self):
         with db_manager.get_session() as session:
-            res_iti = self.itinerary_repository.get_itinerary_reservation(session)
-            return [ItineraryReservations.model_validate({"itinerary_name": itinerary.itinerary_name, "count_reservations": itinerary.count_reservations}, from_attributes=True) for itinerary in res_iti]
+            try:
+                res_iti = self.itinerary_repository.get_itinerary_reservation(session)
+                if res_iti is None: raise TypeError
+                return [ItineraryReservations.model_validate({"itinerary_name": itinerary.name_itinerary, "count_reservations": sum(len(cruise.reservations) for cruise in itinerary.cruises)}, from_attributes=True) for itinerary in res_iti]
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422)
 
     
     def get_summary(self, text: Optional[str] = None):

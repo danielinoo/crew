@@ -1,9 +1,7 @@
-
 from models.base_model import BaseModel
 from typing import List
 from sqlalchemy import VARCHAR 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
 
 class Itinerary(BaseModel):
     __tablename__ = "itineraries"

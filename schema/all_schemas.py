@@ -332,7 +332,7 @@ class ReservationDetailsSchema(AllReservationInfo):
 
 class CruiseListData(BaseCruiseSchema):
     itinerary_id: UUID
-    
+    name_itinerary: str
     ship: BaseShipSchema
     lowest_price: Optional[float] | None
     highest_price: Optional[float] | None

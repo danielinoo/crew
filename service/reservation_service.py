@@ -105,19 +105,3 @@ class ReservationService(BaseService):
                 }, from_attributes=True) for res in reservations]
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422)
-            
-            
-            # reservations = self.reservation_repository.filter_summary(session=session,column_search= filters.column_search,text= filters.text, column_sort = filters.column_sort, ascending = filters.order)
-            # result: List[ReservationSummarySchema] = []
-            # for res in reservations:
-            #     cruise_id, cabin_places, cruise_name, customer_id, customer_email = res
-            #     result.append(
-            #         ReservationSummarySchema(
-            #             cruise_id=cruise_id,
-            #             customer_email=customer_email,
-            #             num_place=cabin_places,
-            #             cruise_name=cruise_name,
-            #             customer_id=customer_id
-            #         )
-            #     )
-            # return result

@@ -195,7 +195,7 @@ class CruiseService(BaseService):
                     'img_url': cruise.img_url, 
                     'is_enabled': cruise.is_enabled, 
                     'itinerary_id': cruise.itinerary_id,
-                    "itinerary_name": cruise.name_itinerary, 
+                    "name_itinerary": cruise.name_itinerary, 
                     'ship': {
                         'id' : cruise.ship_id, 
                         'name_ship': cruise.name_ship,

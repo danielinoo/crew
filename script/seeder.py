@@ -407,7 +407,7 @@ class CruiseSeeder:
                         type_cabin=cabin_type,
                         num_places=cabin_places[cabin_type],
                         ship_id=ship.id,
-                        price=random.random() * 100,
+                        price =random.uniform(10, 300),
                         num = ''.join(random.choices(string.ascii_uppercase + string.digits, k=5))
                     )
                     self.session.add(cabin)

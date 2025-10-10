@@ -1,14 +1,16 @@
 from typing import Optional
-from sqlalchemy import asc, desc
+from sqlalchemy import asc, desc, func
 import sqlalchemy
 from sqlalchemy.orm import Session, joinedload, selectinload, load_only
 from models.destination import Destination
 from models.iti_des import ItiDes
 from models.itinerary import Itinerary
+from models.reservation import Reservation
 from models.ship import Ship
 from models.cruise import Cruise
 from models.dep_arr import DepArr
 from repository.base_repository import BaseRepository
+from schema.all_schemas import StatData
 
 class CruiseRepository(BaseRepository[Cruise]):
     def __init__(self):
@@ -139,3 +141,16 @@ class CruiseRepository(BaseRepository[Cruise]):
         query = query.offset(skip).limit(limit)
 
         return query.all()
+    
+
+        
+    def get_stat(self, session: Session) -> StatData:
+            count_reservations = session.query(func.count(Reservation.id)).scalar() or 0
+            count_cruise = session.query(func.count(Cruise.id)).scalar() or 0
+            count_destination = session.query(func.count(Destination.id)).scalar() or 0
+            #scalar ---> restituisce None se non ci sono record
+            return StatData(
+                count_reservations=count_reservations,
+                count_cruise=count_cruise,
+                count_destination=count_destination
+            )

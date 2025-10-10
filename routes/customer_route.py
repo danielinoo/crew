@@ -1,6 +1,6 @@
 from typing import Annotated, List
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from models.customer import Customer
 from service.user_service import UserService
 from utility.dependencies import session_user, is_user_authorized
@@ -32,8 +32,16 @@ def get_customer_list(session : session_user ,authorization: Annotated[UserSchem
 
 @router.get("/{customer_id}")
 def get_customer(customer_id: UUID, session : session_user ,authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
-    user : User = service_user.get_by_id(customer_id)
-    customer : Customer  = service_customer.get_by_id(customer_id)
+    user: User = service_user.get_by_id(customer_id)
+    if user is None:
+        raise HTTPException(f"User with id {customer_id} not found")
+
+    customer: Customer = service_customer.get_by_id(customer_id)
+    if customer is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Customer with id {customer_id} not found"
+        )
 
 
     schema_us = BaseUser(

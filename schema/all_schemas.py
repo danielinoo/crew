@@ -230,6 +230,7 @@ class AllItineraryInfo(BaseModel):
     destinations: List[BaseDestinationSchema]
     is_enabled: bool
     
+    
     class Config:
         orm_mode = True
 
@@ -339,12 +340,12 @@ class DestinationUpdateItinerary(BaseModel):
 class ItineraryUpdateSchema(BaseModel):
     
 
-    id: Optional[UUID] = None
+    # id: Optional[UUID] = None
     name_itinerary: Optional[str]
 
     
 class DestinationUpdateSchema(BaseModel):
-    id: Optional[UUID] = None
+    
     created_at: datetime = Field(default_factory=datetime.now)
     updated_at: datetime = Field(default_factory=datetime.now)
     name_destination: Optional[str]
@@ -382,9 +383,15 @@ class placeBase(BaseModel):
     is_enabled : bool
 
 class DestinationListPlaces(BaseModel):
-    destination_id : UUID
+    # destination_id : UUID
     places: list[placeBase]
 
+class StatData(BaseModel):
+    count_reservations : int
+    count_cruise : int
+    count_destination : int
+    class Config:
+        orm_mode = True
 
 class ReservationSummarySchema(BaseModel):
     cruise_id: UUID
@@ -417,6 +424,16 @@ class ItineraryReservations(BaseModel):
     itinerary_name: str
     count_reservations : int
 
+class SummaryItinerary(BaseModel):
+    id: UUID
+    name_itinerary: str
+    count_cruise : int
+    count_destination : int
+    is_enabled: bool
+
+    class Config:
+        orm_mode = True
+
 class ReservationDetailsSchema(AllReservationInfo):
 
     ship: BaseShipSchema
@@ -429,7 +446,7 @@ class ReservationDetailsSchema(AllReservationInfo):
 
 class CruiseListData(BaseCruiseSchema):
     itinerary_id: UUID
-    
+    itinerary_name: str
     ship: BaseShipSchema
     lowest_price: Optional[float] = None
     highest_price: Optional[float] = None
@@ -485,6 +502,13 @@ class FilterInput(BaseModel):
     text: Optional[str] = None
     column_sort: Optional[str] = None
     order: Optional[Literal["asc", "desc"]] = None
+
+# per filtri homepage frontend
+class SearchDestinations(BaseModel):
+    continent: Optional[str] = None
+    type: Optional[Literal["Divertente", "Romantica"]] = None
+    class Config:
+        orm_mode = True
 
 class FilterUser(FilterInput):
     type_user: Optional[str] = None

@@ -214,3 +214,10 @@ class CruiseService(BaseService):
 
 
             return result
+        
+            
+    def get_stat(self):
+        with db_manager.get_session() as session:
+            return self.cruise_repository.get_stat(session)
+
+

@@ -2,7 +2,7 @@ from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException 
 
-from schema.all_schemas import  FilterInput, ReservationDetailsSchema, ReservationSummarySchema, UserSchema
+from schema.all_schemas import  FilterInput, ReservationDetailsSchema, ReservationSummarySchema, StatData, UserSchema
 from utility.dependencies import session_user, is_user_authorized
 
 from .cruise_routes import cruise_service

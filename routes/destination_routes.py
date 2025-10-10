@@ -2,7 +2,7 @@ from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
 from utility.dependencies import session_user, is_user_authorized
-from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationCreationSchema, DestinationListPlaces, DestinationUpdateSchema, FilterInput, UserSchema
+from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationCreationSchema, DestinationListPlaces, DestinationUpdateSchema, FilterInput, SearchDestinations, UserSchema
 from service.destination_service import DestinationService
 from utility.exceptions import NotFoundError
 
@@ -54,3 +54,8 @@ def delete_destination(destination_id: UUID, session: session_user, authorizatio
 @router.post("/filter", response_model=List[BaseDestinationSchema])
 def filter_destination(data:FilterInput):
     return destination_service.filter_all(filters=data)
+
+
+@router.post("/search", response_model=List[BaseDestinationSchema])
+def search_destination(data:SearchDestinations):
+    return destination_service.search_destinations(filters=data)

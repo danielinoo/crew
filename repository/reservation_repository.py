@@ -12,10 +12,10 @@ from models.reservation import Reservation
 from models.ship import Ship
 from repository.base_repository import BaseRepository
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import asc, desc
+from sqlalchemy import asc, desc, func
 
 
-from schema.all_schemas import CustomerReservationInfo
+from schema.all_schemas import CustomerReservationInfo, StatData
 
 from datetime import datetime
 from sqlalchemy.orm import Session
@@ -107,6 +107,7 @@ class ReservationRepository(BaseRepository[Reservation]):
         text: Optional[str] = None,
         skip: int = 0,
         limit: int = 100
+            
     ):
         
         query = (
@@ -151,4 +152,4 @@ class ReservationRepository(BaseRepository[Reservation]):
         query = query.offset(skip).limit(limit)
 
         return query.all()
-
+    

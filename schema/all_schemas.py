@@ -12,6 +12,12 @@ class BaseUser(BaseModel):
     password: NonEmptyStr
     type_user: Literal["customer", "admin", "marketing"]
 
+
+
+class PutUser(BaseModel):
+    email: EmailStr 
+    type_user: Literal["customer", "admin", "marketing"]
+
 class UserSchema(BaseModel):
     id: UUID
     email: EmailStr 
@@ -162,6 +168,7 @@ class AllItineraryInfo(ModelBaseInfo):
     cruises: List[BaseCruiseSchema]
     destinations: List[BaseDestinationSchema]
     
+    
     class Config:
         orm_mode = True
 
@@ -283,10 +290,20 @@ class ListCabinShip(BaseModel):
         orm_mode = True
 
 class placeBase(BaseModel):
-    place_id: UUID
-    place_name : str
+    id: UUID
+    name_place : str
     is_enabled : bool
 
+    class Config:
+        orm_mode = True
+
+class DestinationListPlaces(BaseModel):
+    places: list[placeBase]
+
+class StatData(BaseModel):
+    count_reservations : int
+    count_cruise : int
+    count_destination : int
     class Config:
         orm_mode = True
 
@@ -320,6 +337,16 @@ class CruiseSummary(BaseModel):
 class ItineraryReservations(BaseModel):
     itinerary_name: str
     count_reservations : int
+
+class SummaryItinerary(BaseModel):
+    id: UUID
+    name_itinerary: str
+    count_cruise : int
+    count_destination : int
+    is_enabled: bool
+
+    class Config:
+        orm_mode = True
 
 class ReservationDetailsSchema(AllReservationInfo):
     ship: BaseShipSchema
@@ -399,6 +426,13 @@ class FilterInput(BaseModel):
     
     class Config:
         extra = "forbid"
+
+# per filtri homepage frontend
+class SearchDestinations(BaseModel):
+    continent: Optional[str] = None
+    type: Optional[Literal["Divertente", "Romantica"]] = None
+    class Config:
+        orm_mode = True
 
 class FilterUser(FilterInput):
     type_user: Optional[str] = None

@@ -5,7 +5,7 @@ from utility.exceptions import NotFoundError
 from utility.security import get_password_hash
 from service.user_service import UserService
 from utility.dependencies import is_user_authorized, session_user
-from schema.all_schemas import BaseUser, CountUser, FilterUser, UserDetails, UserInfo, UserSchema
+from schema.all_schemas import BaseUser, CountUser, FilterUser, PutUser, UserDetails, UserInfo, UserSchema
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -31,9 +31,8 @@ def create_user(user: BaseUser, session: session_user, authorization: Annotated[
     return service.add(user)
 
 @router.put("/{id_user}", response_model=UserInfo) 
-def update_user(id_user: UUID, user: BaseUser, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+def update_user(id_user: UUID, user: PutUser, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     if service.get_by_id(id_user) is None: raise NotFoundError("User not found")
-    user.password = get_password_hash(user.password)
     return service.put_update(id_user, user)
 
 @router.delete("/{user_id}", response_model=UserInfo) 

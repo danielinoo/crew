@@ -1,6 +1,7 @@
+from typing import Optional
 from fastapi import HTTPException
 from pydantic import ValidationError
-from schema.all_schemas import AllItineraryInfo, ItineraryReservations
+from schema.all_schemas import AllItineraryInfo, ItineraryReservations, SummaryItinerary
 from repository.destination_repository import DestinationRepository
 from repository.itinerary_repository import ItineraryRepository
 from service.base_service import BaseService
@@ -57,3 +58,21 @@ class ItineraryService(BaseService):
                 return [ItineraryReservations.model_validate({"itinerary_name": itinerary.name_itinerary, "count_reservations": sum(len(cruise.reservations) for cruise in itinerary.cruises)}, from_attributes=True) for itinerary in res_iti]
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422)
+
+    
+    def get_summary(self, text: Optional[str] = None):
+        with db_manager.get_session() as session:
+            results = self.itinerary_repository.get_summary(session,text = text)
+
+            summary_list = [
+                SummaryItinerary(
+                    id=row.id,
+                    name_itinerary=row.name_itinerary,
+                    is_enabled=row.is_enabled,
+                    count_cruise=row.count_cruise,
+                    count_destination=row.count_destination
+                )
+                for row in results
+                if row.count_cruise > 0 and row.count_destination > 0  #ci deve essere almeno 1 destinazione e una crociera
+            ]
+            return summary_list

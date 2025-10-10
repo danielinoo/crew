@@ -13,6 +13,10 @@ from models.ship import Ship
 from repository.base_repository import BaseRepository
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import asc, desc
+from datetime import datetime
+from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
+
 
 class ReservationRepository(BaseRepository[Reservation]):
     def __init__(self):
@@ -113,18 +117,3 @@ class ReservationRepository(BaseRepository[Reservation]):
             query = query.order_by(order_func(sort_attr))
         query = query.offset(skip).limit(limit)
         return query.all()
-
-
-        # query = (session.query(
-        #     Cruise.id.label("cruise_id"),
-        #     Cabin.num_places.label("cabin_places"),
-        #     Cruise.name_cruise,
-        #     Customer.id.label("customer_id"),
-        #     User.email.label("customer_email"))
-        #     .select_from(Reservation)
-        #     .join(CabRes, CabRes.reservation_id == Reservation.id)
-        #     .join(Cabin, Cabin.id == CabRes.cabin_id)
-        #     .join(Cruise, Cruise.id == Reservation.cruise_id)
-        #     .join(Customer, Customer.id == Reservation.customer_id)
-        #     .join(User, User.id == Customer.id)
-        #     .filter(Reservation.is_enabled == True))

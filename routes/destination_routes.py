@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 from models.destination import Destination
 from service.place_service import PlaceService
 from utility.dependencies import session_user, is_user_authorized
-from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationCreationSchema, DestinationUpdateSchema, FilterInput, UserSchema, placeBase
+from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationCreationSchema, DestinationUpdateSchema, FilterInput, SearchDestinations, UserSchema, placeBase
 from service.destination_service import DestinationService
 from utility.exceptions import NotFoundError
 
@@ -60,6 +60,10 @@ def delete_destination(destination_id: UUID, session: session_user, authorizatio
     if not isinstance(destination, Destination):
         raise TypeError("Invalid response")
     return destination_service.deactivate(destination_id)
+
+@router.post("/search", response_model=List[BaseDestinationSchema])
+def search_destination(data:SearchDestinations):
+    return destination_service.search_destinations(filters=data)
 
 @router.post("/filter", response_model=List[BaseDestinationSchema])
 def filter_destination(data:FilterInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):

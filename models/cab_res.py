@@ -1,7 +1,6 @@
 import uuid
 from sqlalchemy import UUID, Double, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
 from models.base_model import Base
 
 class CabRes(Base):

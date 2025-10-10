@@ -2,13 +2,13 @@ from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends 
 from schema.all_schemas import FilterInput, ReservationDetailsSchema, ReservationSummarySchema, UserSchema
-from utility.dependencies import session_user, is_user_authorized
+from utility.dependencies import get_current_user, session_user, is_user_authorized
 from .cruise_routes import cruise_service
 from schema.all_schemas import BaseReservationSchema
 from service.reservation_service import ReservationService
-from utility.exceptions import NotFoundError, ValidationError
+from utility.exceptions import NotFoundError
 
-router = APIRouter(prefix="/reservation",tags=["reservation"])
+router = APIRouter(prefix="/reservation", tags=["reservation"])
 
 service = ReservationService()
 
@@ -31,17 +31,13 @@ def delete_reservation(session: session_user, reservation_id: UUID):
         raise NotFoundError("Reservation not found")
     return {"success": True}
 
-# da modificare. get_cabins non serve e nemmeno type_cabins input 
-#                   => quando creo la res gli passo direttamente gli id delle cab selezionate
 @router.post("/")
-def create_reservation(reservation: BaseReservationSchema):
-    if reservation.num_places <= 0:
-        raise ValidationError("Number of guests is 0")
+def create_reservation(reservation: BaseReservationSchema, session: session_user):
     cruise = cruise_service.get_by_id(reservation.cruise_id)
+    #come recupero customer_id dalla sessione?
     if not cruise:
         raise NotFoundError("Cruise not found")
-    reservation_obj = service.add(reservation)
-    return service.create_cab_res(reservation_obj.id)
+    return service.make_reservation(customer_id, reservation)
      
 # da modificare
 @router.put("/{reservation_id}", response_model=BaseReservationSchema)

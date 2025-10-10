@@ -4,8 +4,6 @@ from pydantic import ValidationError
 from sqlalchemy import UUID
 from repository.user_repository import UserRepository
 from schema.all_schemas import FilterInput, ReservationDetailsSchema, ReservationSummarySchema
-from models.cab_res import CabRes
-from models.cabins import Cabin
 from models.reservation import Reservation
 from repository.reservation_repository import ReservationRepository
 from service.base_service import BaseService
@@ -18,25 +16,21 @@ class ReservationService(BaseService):
         self.reservation_repository = reservation_repo
         self.user_repository = UserRepository()
         super().__init__(self.reservation_repository)
-
-    def create_cab_res(self, reservation_id, available_cabins: List[Cabin]):
-        with db_manager.get_session() as session:
-            reservation = session.get(Reservation, reservation_id)
-
-
-            selected_cabins = available_cabins[:reservation.num_places]
-            for cabin in selected_cabins:
-                association = CabRes(
-                    cabin_id = cabin.id,
-                    reservation_id = reservation.id,
-                    price = cabin.price
-                )
-                session.add(association)
-                
-            session.commit()
-            session.refresh(reservation)
-            return reservation
     
+    def make_reservation(self, customer_id: UUID, data):
+        with db_manager.get_session() as session:
+            try:
+                reservation = self.reservation_repository.create(session, customer_id, data.num_places, data.cruise_id)
+                if not reservation:
+                    raise TypeError
+                for cab in data.cabins:
+                    self.reservation_repository.create_cab_res(session, reservation.id, cab.id)
+                return reservation
+            except TypeError as e:
+                raise HTTPException(status_code=422)
+            except Exception as e:
+                raise HTTPException(status_code=500)
+            
     def get_reservation_summary(self):
         with db_manager.get_session() as session:
             try: 

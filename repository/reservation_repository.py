@@ -6,7 +6,6 @@ from models.cab_res import CabRes
 from models.cabins import Cabin
 from models.cruise import Cruise
 from models.itinerary import Itinerary
-from models.customer import Customer
 from models.user import User
 from models.reservation import Reservation
 from models.ship import Ship
@@ -16,7 +15,6 @@ from sqlalchemy import asc, desc
 from datetime import datetime
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
-
 
 class ReservationRepository(BaseRepository[Reservation]):
     def __init__(self):
@@ -117,3 +115,15 @@ class ReservationRepository(BaseRepository[Reservation]):
             query = query.order_by(order_func(sort_attr))
         query = query.offset(skip).limit(limit)
         return query.all()
+    
+    def create_cab_res(self, session: Session, reservation_id, cabin_id):
+        cabin_price = session.execute(sqlalchemy.select(Cabin.price).filter(Cabin.id == cabin_id)).first()
+        association = CabRes(
+            cabin_id = cabin_id,
+            reservation_id = reservation_id,
+            price = cabin_price[0]
+        )
+        session.add(association)  
+        session.commit()
+        session.refresh(association)
+        return association

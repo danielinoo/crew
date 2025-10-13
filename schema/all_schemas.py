@@ -77,6 +77,7 @@ class BaseReservationSchema(BaseModel):
             raise ValueError("Cabins can't be 0")
         if not (self.num_places >= len(self.cabins)):
             raise ValueError("You need at least one guest per cabin")
+        return self
 
 class ReservationSchema(ModelBaseInfo):
     num_places: int

@@ -23,7 +23,7 @@ def get_reservation(session: session_user, reservation_id: UUID):
         raise NotFoundError("Reservation not found")
     return res
 
-# da modificare
+# # da modificare
 @router.delete("/{reservation_id}")
 def delete_reservation(session: session_user, reservation_id: UUID):
     success = service.cancel_reservation(reservation_id)
@@ -31,13 +31,13 @@ def delete_reservation(session: session_user, reservation_id: UUID):
         raise NotFoundError("Reservation not found")
     return {"success": True}
 
-@router.post("/")
-def create_reservation(reservation: BaseReservationSchema, session: session_user):
+@router.post("/", response_model=UUID)
+def create_reservation(reservation: BaseReservationSchema, current_user: session_user):
+    print("\n\n\n\n\n RESERVATION INPUT", type(reservation))
     cruise = cruise_service.get_by_id(reservation.cruise_id)
-    #come recupero customer_id dalla sessione?
     if not cruise:
         raise NotFoundError("Cruise not found")
-    return service.make_reservation(customer_id, reservation)
+    return service.make_reservation(current_user.id, reservation)
      
 # da modificare
 @router.put("/{reservation_id}", response_model=BaseReservationSchema)

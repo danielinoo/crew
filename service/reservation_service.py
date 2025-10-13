@@ -3,7 +3,7 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import UUID
 from repository.user_repository import UserRepository
-from schema.all_schemas import FilterInput, ReservationDetailsSchema, ReservationSummarySchema
+from schema.all_schemas import BaseReservationSchema, FilterInput, ReservationDetailsSchema, ReservationSummarySchema
 from models.reservation import Reservation
 from repository.reservation_repository import ReservationRepository
 from service.base_service import BaseService
@@ -17,19 +17,18 @@ class ReservationService(BaseService):
         self.user_repository = UserRepository()
         super().__init__(self.reservation_repository)
     
-    def make_reservation(self, customer_id: UUID, data):
+    def make_reservation(self, customer_id: UUID, data: BaseReservationSchema):
         with db_manager.get_session() as session:
             try:
-                reservation = self.reservation_repository.create(session, customer_id, data.num_places, data.cruise_id)
+                reservation = self.reservation_repository.create(session, customer_id=customer_id, num_places=data.num_places, cruise_id=data.cruise_id)
                 if not reservation:
                     raise TypeError
-                for cab in data.cabins:
-                    self.reservation_repository.create_cab_res(session, reservation.id, cab.id)
-                return reservation
+                [self.reservation_repository.create_cab_res(session, reservation.id, cab_id) for cab_id in data.cabins]
+                return reservation.id
             except TypeError as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)
             except Exception as e:
-                raise HTTPException(status_code=500)
+                raise HTTPException(status_code=500, detail=e)
             
     def get_reservation_summary(self):
         with db_manager.get_session() as session:

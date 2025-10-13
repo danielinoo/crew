@@ -1,7 +1,6 @@
 from fastapi import Depends,Cookie, Request
 from jose import jwt, JWTError
 from typing import Annotated
-from datetime import datetime, timezone
 from database.database_manager import SECRET_KEY
 from utility.exceptions import AuthError, Forbidden
 from utility.security import ALGORITHM

@@ -12,9 +12,6 @@ from models.ship import Ship
 from repository.base_repository import BaseRepository
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import asc, desc
-from datetime import datetime
-from sqlalchemy.orm import Session
-from sqlalchemy.exc import SQLAlchemyError
 
 class ReservationRepository(BaseRepository[Reservation]):
     def __init__(self):
@@ -34,16 +31,18 @@ class ReservationRepository(BaseRepository[Reservation]):
         try:
             db_obj = self.get_by_id(session, reservation_id)
             if db_obj:
+                #[cabres.is_enabled = False for cabres in db_obj.cabin_associations]
                 db_obj.cancelled = True
                 db_obj.cancelled_at = datetime.now()
+                db_obj.is_enabled = False
                 session.commit()
                 session.refresh(db_obj)
-                return True
+                return db_obj
             else:
                 return False  
-        except SQLAlchemyError:
+        except SQLAlchemyError as e:
             session.rollback()
-            return False  
+            raise e  
         
     def get_total_price(self, session: Session, reservation_id):
         total = session.execute(sqlalchemy.select(sqlalchemy.func.sum(CabRes.price)).where(CabRes.reservation_id == reservation_id)).scalar()

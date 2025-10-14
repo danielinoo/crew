@@ -147,6 +147,7 @@ create table if not exists cab_res(
     cabin_id UUID NOT NULL,
     reservation_id UUID NOT NULL,
     price decimal NOT NULL,
+    is_enabled boolean NOT NULL DEFAULT true,
 
     FOREIGN KEY (cabin_id) REFERENCES cabins(id)  
         ON DELETE CASCADE      

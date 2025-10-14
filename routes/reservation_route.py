@@ -2,7 +2,7 @@ from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends 
 from schema.all_schemas import FilterInput, ReservationDetailsSchema, ReservationSummarySchema, UserSchema
-from utility.dependencies import get_current_user, session_user, is_user_authorized
+from utility.dependencies import session_user, is_user_authorized
 from .cruise_routes import cruise_service
 from schema.all_schemas import BaseReservationSchema
 from service.reservation_service import ReservationService
@@ -23,17 +23,19 @@ def get_reservation(session: session_user, reservation_id: UUID):
         raise NotFoundError("Reservation not found")
     return res
 
-# # da modificare
 @router.delete("/{reservation_id}")
-def delete_reservation(session: session_user, reservation_id: UUID):
-    success = service.cancel_reservation(reservation_id)
-    if not success:
+def delete_reservation(reservation_id: UUID, session: session_user):
+    reservation = service.get_by_id(reservation_id)
+    if reservation is None:
+        raise NotFoundError("Reservation not found") 
+    if session.id == reservation.customer_id or session.type_user == "admin":
+        cancelled_reservation = service.cancel_reservation(reservation_id)
+    if not cancelled_reservation:
         raise NotFoundError("Reservation not found")
     return {"success": True}
 
 @router.post("/", response_model=UUID)
 def create_reservation(reservation: BaseReservationSchema, current_user: session_user):
-    print("\n\n\n\n\n RESERVATION INPUT", type(reservation))
     cruise = cruise_service.get_by_id(reservation.cruise_id)
     if not cruise:
         raise NotFoundError("Cruise not found")

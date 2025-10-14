@@ -46,8 +46,12 @@ class ReservationService(BaseService):
 
     def cancel_reservation(self, reservation_id: UUID):
         with db_manager.get_session() as session:
-            return self.reservation_repository.cancel_reservation(session, reservation_id)       
-        
+            try:
+                reservation = self.reservation_repository.cancel_reservation(session, reservation_id) 
+                return reservation    
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)
+            
     def get_reservation_details(self, reservation_id: UUID):
         with db_manager.get_session() as session:
             try: 

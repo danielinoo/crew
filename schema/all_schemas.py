@@ -177,7 +177,6 @@ class AllItineraryInfo(ModelBaseInfo):
     cruises: List[BaseCruiseSchema]
     destinations: List[BaseDestinationSchema]
     
-    
     class Config:
         orm_mode = True
 
@@ -313,6 +312,7 @@ class StatData(BaseModel):
     count_reservations : int
     count_cruise : int
     count_destination : int
+    
     class Config:
         orm_mode = True
 
@@ -439,6 +439,7 @@ class FilterInput(BaseModel):
 class SearchDestinations(BaseModel):
     continent: Optional[str] = None
     type: Optional[Literal["Divertente", "Romantica"]] = None
+    
     class Config:
         orm_mode = True
 

@@ -16,22 +16,3 @@ class DestinationService(BaseService):
             if not filters.continent and not filters.type:
                 return self.destination_repository.get_all(session)
             return self.destination_repository.search_destinations(session, continent = filters.continent , type = filters.type)
-
-    # def list_places(self, destination_id):
-    #     with db_manager.get_session() as session:
-    #         destination = self.destination_repository.destination_listPlace(session, destination_id)
-            
-    #         if not destination: 
-    #             return None
-
-           
-    #         places_list = [
-    #             placeBase(id=place.id, name_place=place.name_place, is_enabled=place.is_enabled)
-    #             for place in destination.places
-    #         ]
-
-    #         result = DestinationListPlaces(
-    #             # destination_id=destination.id,
-    #             places=places_list
-    #         )
-    #         return result

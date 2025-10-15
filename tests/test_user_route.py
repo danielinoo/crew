@@ -52,6 +52,11 @@ baseUser = {
     "password": "passwordTest"
 }
 
+putUser = {
+    "email": "email@email.com",
+    "type_user": "customer"
+}
+
 filterUser = {"type_user": "customer"}
 
 user_id = uuid4()
@@ -265,106 +270,73 @@ def test_create_user_password_empty_str(mock_hashing, mock_service, client_mocke
     mock_service.add.assert_not_called()
 
 @patch('routes.user_route.service')
-@patch('routes.user_route.get_password_hash')
-def test_update_user_no_session(mock_hashing, mock_service, client_mocked_session_user_error):
+def test_update_user_no_session(mock_service, client_mocked_session_user_error):
     """ Should return 401 AuthError and message Token non presente """
-    response = client_mocked_session_user_error.put(f"{base_url}/{user_id}", json=baseUser)
+    response = client_mocked_session_user_error.put(f"{base_url}/{user_id}", json=putUser)
     assert response.status_code == 401
     assert response.json()["detail"] == "Token non presente"
     mock_service.get_by_id.assert_not_called()
-    mock_hashing.assert_not_called()
     mock_service.put_update.assert_not_called()
 
 @patch('routes.user_route.service')
-@patch('routes.user_route.get_password_hash')
-def test_update_user_unauthorized(mock_hashing, mock_service, client_mocked_session_user_unauthorized):
+def test_update_user_unauthorized(mock_service, client_mocked_session_user_unauthorized):
     """ Should return 403 Forbidden and message Utente non autorizzato """
-    response = client_mocked_session_user_unauthorized.put(f"{base_url}/{user_id}", json=baseUser)
+    response = client_mocked_session_user_unauthorized.put(f"{base_url}/{user_id}", json=putUser)
     assert response.status_code == 403
     assert response.json()["detail"] == "Utente non autorizzato"
     mock_service.get_by_id.assert_not_called()
-    mock_hashing.assert_not_called()
     mock_service.put_update.assert_not_called()
 
 @patch('routes.user_route.service')
-@patch('routes.user_route.get_password_hash')
-def test_update_user_successful(mock_hashing, mock_service, client_mocked_session_user):
+def test_update_user_successful(mock_service, client_mocked_session_user):
     """ Should return 200 OK and a UserInfo obj """
     mock_service.get_by_id.return_value = User()
-    mock_hashing.return_value = "expected_hashed_password"
     mock_service.put_update.return_value = userInfo
-    response = client_mocked_session_user.put(f"{base_url}/{user_id}", json=baseUser)
+    response = client_mocked_session_user.put(f"{base_url}/{user_id}", json=putUser)
     assert response.status_code == 200
     mock_service.get_by_id.assert_called_once()
-    mock_hashing.assert_called_once_with("passwordTest")
     mock_service.put_update.assert_called_once()
 
 @patch('routes.user_route.service')
-@patch('routes.user_route.get_password_hash')
-def test_update_user_invalid_id(mock_hashing, mock_service, client_mocked_session_user):
+def test_update_user_invalid_id(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
     user_id = 123
-    response = client_mocked_session_user.put(f"{base_url}/{user_id}", json=baseUser)
+    response = client_mocked_session_user.put(f"{base_url}/{user_id}", json=putUser)
     assert response.status_code == 422
     mock_service.get_by_id.assert_not_called()
-    mock_hashing.assert_not_called()
     mock_service.put_update.assert_not_called()
 
 @patch('routes.user_route.service')
-@patch('routes.user_route.get_password_hash')
-def test_update_user_invalid_body(mock_hashing, mock_service, client_mocked_session_user):
+def test_update_user_invalid_body(mock_service, client_mocked_session_user):
     """ Should return 422 Unprocessable Entity """
-    baseUser = {        
+    putUser = {        
         "email": "email@email.com",
-        "type_user": "customer",
-        "password": 244665
+        "type_user": "Customer"
     }
-    response = client_mocked_session_user.put(f"{base_url}/{user_id}", json=baseUser)
+    response = client_mocked_session_user.put(f"{base_url}/{user_id}", json=putUser)
     assert response.status_code == 422
     mock_service.get_by_id.assert_not_called()
-    mock_hashing.assert_not_called()
     mock_service.put_update.assert_not_called()
 
 @patch('routes.user_route.service')
-@patch('routes.user_route.get_password_hash')
-def test_update_user_empty_str(mock_hashing, mock_service, client_mocked_session_user):
-    """ Should return 422 Unprocessable Entity """
-    baseUser = {        
-        "email": "email@email.com",
-        "type_user": "customer",
-        "password": ""
-    }
-    response = client_mocked_session_user.put(f"{base_url}/{user_id}", json=baseUser)
-    assert response.status_code == 422
-    mock_service.get_by_id.assert_not_called()
-    mock_hashing.assert_not_called()
-    mock_service.put_update.assert_not_called()
-
-@patch('routes.user_route.service')
-@patch('routes.user_route.get_password_hash')
-def test_update_user_isnone(mock_hashing, mock_service, client_mocked_session_user):
+def test_update_user_isnone( mock_service, client_mocked_session_user):
     """ Should return 404 NotFoundError and message User not found """
     mock_service.get_by_id.return_value = None
-    mock_hashing.return_value = "expected_hashed_password"
     mock_service.put_update.return_value = userInfo
-    response = client_mocked_session_user.put(f"{base_url}/{user_id}", json=baseUser)
+    response = client_mocked_session_user.put(f"{base_url}/{user_id}", json=putUser)
     assert response.status_code == 404
     assert response.json()["detail"] == "User not found"
     mock_service.get_by_id.assert_called_once()
-    mock_hashing.assert_not_called()
     mock_service.put_update.assert_not_called()
 
 @patch('routes.user_route.service')
-@patch('routes.user_route.get_password_hash')
-def test_update_user_response_validation(mock_hashing, mock_service, client_mocked_session_user):
+def test_update_user_response_validation(mock_service, client_mocked_session_user):
     """ Should raise ResponseValidationError """
     mock_service.get_by_id.return_value = User()
-    mock_hashing.return_value = "expected_hashed_password"
     mock_service.put_update.return_value = [mock_countUsers]
     with pytest.raises(ResponseValidationError):
-        client_mocked_session_user.put(f"{base_url}/{user_id}", json=baseUser)
+        client_mocked_session_user.put(f"{base_url}/{user_id}", json=putUser)
     mock_service.get_by_id.assert_called_once()
-    mock_hashing.assert_called_once_with("passwordTest")
     mock_service.put_update.assert_called_once()
 
 @patch('routes.user_route.service')

@@ -9,6 +9,7 @@ import pytest
 from routes.list_routes import main_routers
 from schema.all_schemas import BaseCruiseSchema, BaseShipSchema, ReservationDetailsSchema, ReservationSummarySchema
 
+
 app = FastAPI()
 app.include_router(main_routers)
 client = TestClient(app)

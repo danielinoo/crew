@@ -6,7 +6,7 @@ from utility.dependencies import session_user, is_user_authorized
 from .cruise_routes import cruise_service
 from schema.all_schemas import BaseReservationSchema
 from service.reservation_service import ReservationService
-from utility.exceptions import NotFoundError
+from utility.exceptions import Forbidden, NotFoundError
 
 router = APIRouter(prefix="/reservation", tags=["reservation"])
 
@@ -36,12 +36,14 @@ def delete_reservation(reservation_id: UUID, session: session_user):
 
 @router.post("/", response_model=UUID)
 def create_reservation(reservation: BaseReservationSchema, current_user: session_user):
+    if current_user.type_user != "customer":
+        raise Forbidden("Admin can't make reservations")
     cruise = cruise_service.get_by_id(reservation.cruise_id)
-    if not cruise:
+    if cruise is None:
         raise NotFoundError("Cruise not found")
     return service.make_reservation(current_user.id, reservation)
      
-# da modificare
+# da modificare / non utilizzata
 @router.put("/{reservation_id}", response_model=BaseReservationSchema)
 def update_reservation(session: session_user, reservation_id: str, updated_data: BaseReservationSchema):
     return service.put_update(reservation_id, updated_data)

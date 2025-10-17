@@ -12,8 +12,6 @@ class BaseUser(BaseModel):
     password: NonEmptyStr
     type_user: Literal["customer", "admin", "marketing"]
 
-
-
 class PutUser(BaseModel):
     email: EmailStr 
     type_user: Literal["customer", "admin", "marketing"]
@@ -90,10 +88,6 @@ class PlaceBaseSchema(BaseModel):
     class Config:
         orm_mode = True
 
-class PlaceDB(ModelBaseInfo):
-    name_place: str
-    destination_id: UUID
-
 class BaseCruiseSchema(BaseModel):
     id: UUID
     name_cruise: str
@@ -115,8 +109,6 @@ class BaseShipSchema(BaseModel):
 
 class BaseItinerarySchema(ModelBaseInfo):
     name_itinerary: str
-    created_at: datetime
-    updated_at: datetime
     is_enabled: bool
 
     class Config:
@@ -186,6 +178,9 @@ class AllDestinationInfo(BaseDestinationSchema):
     class Config:
         orm_mode = True
 
+class DestinationDetails(AllDestinationInfo):
+    itineraries: List[BaseItinerarySchema]
+
 class AllReservationInfo(BaseModel):
     id: UUID
     cruise: BaseCruiseSchema
@@ -249,20 +244,6 @@ class ShipUpdateSchema(BaseModel):
     class Config:
         extra = "forbid"
 
-class CruiseUpdateItinerary(BaseModel):
-    id: Optional[UUID] = None
-    name: Optional[str]
-
-    class Config:
-        extra = "forbid"
-
-class DestinationUpdateItinerary(BaseModel):
-    id: Optional[UUID] = None
-    name : Optional[str]
-
-    class Config:
-        extra = "forbid"
-
 class ItineraryUpdateSchema(BaseModel):
     name_itinerary: Optional[NonEmptyStr]
 
@@ -277,15 +258,6 @@ class DestinationUpdateSchema(BaseModel):
     class Config:
         extra = "forbid"
 
-class AddDestToItinerary(BaseItinerarySchema):
-    destination_id: UUID
-
-#frontend schema
-
-#lista di destination per create Itinerary
-class destinationItinerary(BaseModel):
-    id: UUID
-
 class newItinerany (BaseModel):
     name_itinerary: NonEmptyStr
 
@@ -297,6 +269,13 @@ class ListCabinShip(BaseModel):
     class Config:
         orm_mode = True
 
+class DestinationLimitInfo(BaseModel):
+    id: UUID
+    name_destination: str
+
+    class Config:
+        orm_mode = True
+
 class placeBase(BaseModel):
     id: UUID
     name_place : str
@@ -304,9 +283,6 @@ class placeBase(BaseModel):
 
     class Config:
         orm_mode = True
-
-class DestinationListPlaces(BaseModel):
-    places: list[placeBase]
 
 class StatData(BaseModel):
     count_reservations : int

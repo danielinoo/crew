@@ -1,5 +1,5 @@
 from repository.destination_repository import DestinationRepository
-from schema.all_schemas import DestinationListPlaces, SearchDestinations, placeBase
+from schema.all_schemas import SearchDestinations
 from service.base_service import BaseService
 from database.database_manager import db_manager
 

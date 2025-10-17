@@ -1,7 +1,6 @@
 from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
-from geoalchemy2 import WKTElement
 from models.destination import Destination
 from service.place_service import PlaceService
 from utility.dependencies import session_user, is_user_authorized
@@ -79,4 +78,3 @@ def search_destination(data: SearchDestinations):
 @router.post("/filter", response_model=List[BaseDestinationSchema])
 def filter_destination(data:FilterInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return destination_service.filter_all(filters=data)
-

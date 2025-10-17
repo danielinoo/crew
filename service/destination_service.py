@@ -1,6 +1,5 @@
 from typing import List
 from uuid import UUID
-
 from fastapi import HTTPException
 from shapely import Point
 from models.destination import Destination
@@ -19,52 +18,44 @@ class DestinationService(BaseService):
         self.destination_repository = destination_repository
         super().__init__(self.destination_repository)
 
-               
-
-
     def search_destinations(self, filters: SearchDestinations) -> List[DestinationMapData]:
-            with db_manager.get_session() as session:
-                # Se non ci sono filtri
-                if not filters.continent and not filters.type_destination:
-                    data = self.destination_repository.get_map_data(session)
-                else:
-                    data = self.destination_repository.search_destinations(
-                        session,
-                        continent=filters.continent,
-                        type_dest=filters.type_destination
+        with db_manager.get_session() as session:
+            # Se non ci sono filtri
+            if not filters.continent and not filters.type_destination:
+                data = self.destination_repository.get_map_data(session)
+            else:
+                data = self.destination_repository.search_destinations(
+                    session,
+                    continent=filters.continent,
+                    type_dest=filters.type_destination
+                )
+            if not data:
+                return []
+            mapped_destinations = []
+            for destination in data:
+                location = to_shape(destination.location) if destination.location else None
+                mapped_destinations.append(
+                    DestinationMapData(
+                        id=destination.id,
+                        name=destination.name_destination,
+                        latitude=location.y if location else None,
+                        longitude=location.x if location else None,
+                        is_enabled=destination.is_enabled,
+                        img_url=destination.img_url if destination.img_url else None,
+                        itineraries=[
+                            ItineraryMap(
+                                id=iti.id,
+                                name_itinerary=iti.name_itinerary
+                            )
+                            for iti in (destination.itineraries or [])
+                        ],
                     )
-                if not data:
-                    return []
-                mapped_destinations = []
-                for destination in data:
-                    location = to_shape(destination.location) if destination.location else None
-
-                    mapped_destinations.append(
-                        DestinationMapData(
-                            id=destination.id,
-                            name=destination.name_destination,
-                            latitude=location.y if location else None,
-                            longitude=location.x if location else None,
-                            is_enabled=destination.is_enabled,
-                            img_url=destination.img_url if destination.img_url else None,
-                            itineraries=[
-                                ItineraryMap(
-                                    id=iti.id,
-                                    name_itinerary=iti.name_itinerary
-                                )
-                                for iti in (destination.itineraries or [])
-                            ],
-                        )
-                    )
-
-                return mapped_destinations
-
-
+                )
+            return mapped_destinations
 
     def add_dest(self, schema: DestinationCreationSchema):
         with db_manager.get_session() as session:
             point = from_shape(Point(schema.longitude, schema.latitude), srid=4326)
-            
             new_dest = Destination(
                 name_destination=schema.name_destination,
                 continent=schema.continent,
@@ -73,7 +64,6 @@ class DestinationService(BaseService):
             )
             result = self.destination_repository.create(session, new_dest)
             return result
-
 
     # def list_places(self, destination_id):
     #     with db_manager.get_session() as session:
@@ -109,14 +99,11 @@ class DestinationService(BaseService):
             except Exception as e:
                 raise HTTPException(status_code=422)
 
-
-
     def get_map_data(self) -> List[DestinationMapData]:
         with db_manager.get_session() as session:
             data = self.destination_repository.get_map_data(session)
             if not data:
-                 return []
-
+                return []
             list_destination = [
                 DestinationMapData(
                     id=destination.id,

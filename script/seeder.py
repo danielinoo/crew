@@ -23,6 +23,8 @@ import sys
 from datetime import datetime, date, timedelta
 from uuid import uuid4
 import random
+from geoalchemy2.shape import from_shape
+from shapely.geometry import Point
 
 from dotenv import load_dotenv
 
@@ -236,37 +238,47 @@ class CruiseSeeder:
             {
                 "name_destination": "Caribbean Paradise",
                 "continent": "North America",
+                "location": ( -75.0, 18.0 ),
                 "type_destination": "Divertente"
             },
             {
                 "name_destination": "Mediterranean Romance",
                 "continent": "Europe",
+                "location": (14.6029, 40.6333),
                 "type_destination": "Romantica"
             },
             {
                 "name_destination": "Northern Lights Adventure",
                 "continent": "Europe",
+                "location": ( 18.9553, 69.6492 ),
                 "type_destination": "Divertente"
             },
             {
                 "name_destination": "Tropical Hawaiian Islands",
                 "continent": "Oceania",
+                "location": ( -157.8583, 21.3069 ),
                 "type_destination": "Romantica"
             },
             {
                 "name_destination": "Alaska Wilderness",
                 "continent": "North America",
+                "location": ( -134.4197, 58.3019 ),
                 "type_destination": "Divertente"
             },
             {
                 "name_destination": "Greek Islands Romance",
                 "continent": "Europe",
+                "location": ( 25.2797, 37.4453 ), 
                 "type_destination": "Romantica"
             }
         ]
         
         for dest_data in destinations_data:
-            destination = Destination(**dest_data)
+            lon, lat = dest_data.pop("location")  # estrae la tupla
+            destination = Destination(
+                **dest_data,
+                location=from_shape(Point(lon, lat), srid=4326)  # crea la coordinata
+            )
             self.session.add(destination)
             self.destinations.append(destination)
         

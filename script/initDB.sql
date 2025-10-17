@@ -1,5 +1,6 @@
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "postgis";   --estenzione per coordinate
 
 
 CREATE TYPE tipoCab as ENUM('singola','doppia','famigliare');
@@ -165,13 +166,23 @@ create table if not exists destinations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name_destination VARCHAR(100) NOT NULL,
     continent VARCHAR(100) NOT NULL,
+    location GEOGRAPHY(Point, 4326) ,  -- SRID 4326 corrisponde al WGS 84 (World Geodetic System 1984) — è lo standard GPS mondiale 
     type_destination tipoDest NOT NULL,
+    img_url VARCHAR,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
     is_enabled boolean NOT NULL DEFAULT true
 
 );
 
+--esempio inserimento destinatione + coordinate
+-- INSERT INTO destinations (name_destination, continent, location, type_destination)
+-- VALUES (
+--     'Barcellona',
+--     'Europa',
+--     ST_SetSRID(ST_MakePoint(2.1734, 41.3851), 4326),  --> l' ordine di point è LONGITUDINE, LATITUDINE
+--     'Divertente'
+-- );
 
 create table if not exists iti_des(
 
@@ -225,6 +236,7 @@ create table if not exists  places(
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name_place VARCHAR(100),
     destination_id  UUID NOT NULL,
+    img_url VARCHAR,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
     is_enabled boolean NOT NULL DEFAULT true,

@@ -106,8 +106,6 @@ class BaseShipSchema(BaseModel):
 
 class BaseItinerarySchema(ModelBaseInfo):
     name_itinerary: str
-    created_at: datetime
-    updated_at: datetime
     is_enabled: bool
 
     class Config:
@@ -119,6 +117,7 @@ class BaseDestinationSchema(BaseModel):
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
     is_enabled: Optional[bool] = None
+    img_url : Optional[str] = None
 
     class Config:
         orm_mode = True
@@ -205,6 +204,8 @@ class ShipCreationSchema(BaseModel):
 class DestinationCreationSchema(BaseModel):
     name_destination: NonEmptyStr
     continent: NonEmptyStr
+    longitude: float
+    latitude: float
     type_destination: Literal["Divertente", "Romantica"]
 
 class PlaceUpdateSchema(BaseModel):
@@ -264,6 +265,7 @@ class ItineraryUpdateSchema(BaseModel):
 class DestinationUpdateSchema(BaseModel):
     name_destination: Optional[NonEmptyStr]
     continent: Optional[NonEmptyStr]
+    img_url : Optional[str] = None
     type_destination: Optional[Literal["Divertente", "Romantica"]]
 
     class Config:
@@ -289,10 +291,18 @@ class ListCabinShip(BaseModel):
     class Config:
         orm_mode = True
 
+class DestinationLimitInfo(BaseModel):
+    id : UUID
+    name_destination : str
+    is_enabled : bool
+    class Config:
+        orm_mode = True
+
 class placeBase(BaseModel):
     id: UUID
     name_place : str
     is_enabled : bool
+    img_url : Optional[str] = None
 
     class Config:
         orm_mode = True
@@ -417,6 +427,29 @@ class CruiseFiltersInput(BaseModel):
             if parser.parse(self.date_start) > parser.parse(self.date_end):
                 raise ValueError("Start date can't be greater than end date")
         return self
+    
+
+
+class ItineraryMap(BaseModel):
+    id: UUID
+    name_itinerary: str
+
+    class Config:
+        orm_mode = True
+
+class DestinationMapData(BaseModel):
+    id: UUID
+    name: str
+    latitude: float
+    longitude: float
+    is_enabled: bool
+    img_url : Optional[str]
+    itineraries: List[
+        ItineraryMap
+    ]
+
+    class Config:
+        orm_mode = True
 
 class FilterInput(BaseModel):
     column_search: Optional[str] = None
@@ -430,7 +463,7 @@ class FilterInput(BaseModel):
 # per filtri homepage frontend
 class SearchDestinations(BaseModel):
     continent: Optional[str] = None
-    type: Optional[Literal["Divertente", "Romantica"]] = None
+    type_destination: Optional[Literal["Divertente", "Romantica"]] = None
     class Config:
         orm_mode = True
 

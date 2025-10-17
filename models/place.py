@@ -6,6 +6,7 @@ class Place(BaseModel):
     __tablename__ = "places"
 
     name_place: Mapped[str] = mapped_column(VARCHAR(100), nullable=False)
+    img_url: Mapped[str] = mapped_column(VARCHAR, nullable=True)
 
     #relazione many-to-one con 1 destination
     destination_id: Mapped[str] = mapped_column(ForeignKey("destinations.id"), nullable=False)

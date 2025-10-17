@@ -13,3 +13,5 @@ bcrypt
 python-dateutil
 # psycopg2
 pytest
+geoalchemy2
+shapely

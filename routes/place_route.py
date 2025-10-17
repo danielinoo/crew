@@ -14,6 +14,12 @@ router = APIRouter(prefix="/place", tags=["place"])
 place_service = PlaceService()
 des_service = DestinationService()
 
+
+@router.get("", response_model=list[placeBase])
+def get_place_list():
+    return place_service.get_places()
+
+
 @router.put("/{place_id}", response_model=placeBase)
 def update_place(place_id: UUID, place_data: PlaceUpdateSchema, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     place = place_service.get_by_id(place_id)

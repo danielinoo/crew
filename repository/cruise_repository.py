@@ -72,12 +72,12 @@ class CruiseRepository(BaseRepository[Cruise]):
                         #.distinct()se più destinazioni hanno lo stesso continente
             .all())
          
-    def add_img(self, session: Session, cruise_id, filename) -> Cruise:
-        cruise = self.get_by_id(session, cruise_id)
-        setattr(cruise, "img_url", filename)
-        session.commit()
-        session.refresh(cruise)
-        return cruise
+    # def add_img(self, session: Session, cruise_id, filename) -> Cruise:
+    #     cruise = self.get_by_id(session, cruise_id)
+    #     setattr(cruise, "img_url", filename)
+    #     session.commit()
+    #     session.refresh(cruise)
+    #     return cruise
         
     def search_filtered_cruises(self, session: Session, name_itinerary=None, date_start=None, date_end=None, cruise_type=None, gradoconf=None):
         return session.query(self.model.id, self.model.name_cruise, self.model.date_start, 

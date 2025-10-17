@@ -1,4 +1,5 @@
 from datetime import datetime
+from fastapi import HTTPException
 from sqlalchemy.inspection import inspect
 from typing import List, Optional, Type, TypeVar, Generic
 from sqlalchemy.orm import Session, load_only, raiseload
@@ -37,7 +38,31 @@ class BaseRepository(Generic[T]):
         return session.query(self.model).options(load_only(*columns),raiseload('*')).offset(skip).limit(limit).all()
 
 
-    
+    def add_img(self, session: Session, id: UUID, img_url: str) -> Optional[T]:
+        """Aggiorna solo l'img_url di un record usando update()"""
+        if not isinstance(img_url, str):
+            raise TypeError("img_url deve essere una stringa")
+        
+        try:
+            updated_rows = (
+                session.query(self.model)
+                .filter(self.model.id == id)
+                .update(
+                    {"img_url": img_url, "updated_at": datetime.now()},
+                    synchronize_session="fetch"
+                )
+            )
+            if updated_rows == 0:
+                return None  # Nessun record trovato
+            
+            session.commit()
+            return session.query(self.model).filter(self.model.id == id).first()
+        
+        except SQLAlchemyError as e:
+            session.rollback()
+            raise e
+
+        
     def update(self, session: Session, id: UUID, **kwargs) -> Optional[T]:
         """Update a record"""
         try:

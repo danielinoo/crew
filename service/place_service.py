@@ -1,6 +1,7 @@
 from uuid import UUID
 from fastapi import HTTPException
 from pydantic import ValidationError
+from models.place import Place
 from repository.place_repository import PlaceRepository
 from schema.all_schemas import placeBase
 from service.base_service import BaseService
@@ -20,6 +21,32 @@ class PlaceService(BaseService):
                     "id": place.id,
                     "name_place": place.name_place,
                     "is_enabled": place.is_enabled
+                }, from_attributes=True) for place in places]
+            except (ValidationError, TypeError) as e:
+                raise HTTPException(status_code=422)
+            
+
+    def add_img(self, place_id: UUID, file_name):
+        if not isinstance(file_name, str):
+            raise TypeError
+        with db_manager.get_session() as session:
+            try: 
+                result = self.place_repository.add_img(session, place_id, file_name)
+                if not isinstance(result, Place):
+                    raise HTTPException(status_code=422)
+                return result
+            except Exception as e:
+                raise HTTPException(status_code=422)
+    def get_places(self):
+        with db_manager.get_session() as session:
+            try:
+                places = self.place_repository.get_all(session)
+                if places is None: raise TypeError 
+                return [placeBase.model_validate({
+                    "id": place.id,
+                    "name_place": place.name_place,
+                    "is_enabled": place.is_enabled,
+                    "img_url": place.img_url
                 }, from_attributes=True) for place in places]
             except (ValidationError, TypeError) as e:
                 raise HTTPException(status_code=422)

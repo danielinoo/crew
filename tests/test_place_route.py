@@ -1,4 +1,3 @@
-
 from unittest.mock import patch
 from uuid import uuid4
 from fastapi import FastAPI
@@ -23,8 +22,8 @@ mocked_updateSchema = {"name_place": "string"}
 mocked_creationSchema = {"name_place": "string", "destination_id": str(uuid4())}
 
 mocked_placeBase = placeBase(
-    place_id=uuid4(),
-    place_name="name",
+    id=uuid4(),
+    name_place="name",
     is_enabled=True
 )
 

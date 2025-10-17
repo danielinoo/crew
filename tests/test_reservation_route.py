@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from unittest.mock import patch
 from uuid import uuid4
@@ -8,6 +7,7 @@ from fastapi.testclient import TestClient
 import pytest
 from routes.list_routes import main_routers
 from schema.all_schemas import BaseCruiseSchema, BaseShipSchema, ReservationDetailsSchema, ReservationSummarySchema
+
 
 app = FastAPI()
 app.include_router(main_routers)

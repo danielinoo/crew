@@ -31,6 +31,7 @@ class ItineraryRepository(BaseRepository[Itinerary]):
                 Itinerary.is_enabled == True,
             ) .all()
         )
+    
     def get_summary(self, session: Session, text: Optional[str] = None):
         query = (
             session.query(
@@ -44,11 +45,9 @@ class ItineraryRepository(BaseRepository[Itinerary]):
             .outerjoin(ItiDes, ItiDes.itinerary_id == Itinerary.id)
             .filter(Itinerary.is_enabled == True)
         )
-
         # Filtro testo su name_itinerary
         if text is not None:
             query = query.filter(Itinerary.name_itinerary.ilike(f"%{text}%"))
-
         results = query.group_by(Itinerary.id).all()
         return results
 

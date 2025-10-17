@@ -12,8 +12,6 @@ class BaseUser(BaseModel):
     password: NonEmptyStr
     type_user: Literal["customer", "admin", "marketing"]
 
-
-
 class PutUser(BaseModel):
     email: EmailStr 
     type_user: Literal["customer", "admin", "marketing"]
@@ -67,8 +65,17 @@ class CabinAllInfo(BaseModel):
 class BaseReservationSchema(BaseModel):
     num_places: int
     cruise_id: UUID
-    customer_id: UUID
     cabins: List[UUID]
+
+    @model_validator(mode="after")
+    def validate_fields(self):
+        if self.num_places <= 0:
+            raise ValueError("Guests can't be 0")
+        if len(self.cabins) <= 0:
+            raise ValueError("Cabins can't be 0")
+        if not (self.num_places >= len(self.cabins)):
+            raise ValueError("You need at least one guest per cabin")
+        return self
 
 class ReservationSchema(ModelBaseInfo):
     num_places: int
@@ -80,10 +87,6 @@ class PlaceBaseSchema(BaseModel):
 
     class Config:
         orm_mode = True
-
-class PlaceDB(ModelBaseInfo):
-    name_place: str
-    destination_id: UUID
 
 class BaseCruiseSchema(BaseModel):
     id: UUID
@@ -167,7 +170,6 @@ class AllItineraryInfo(ModelBaseInfo):
     cruises: List[BaseCruiseSchema]
     destinations: List[BaseDestinationSchema]
     
-    
     class Config:
         orm_mode = True
 
@@ -176,6 +178,9 @@ class AllDestinationInfo(BaseDestinationSchema):
 
     class Config:
         orm_mode = True
+
+class DestinationDetails(AllDestinationInfo):
+    itineraries: List[BaseItinerarySchema]
 
 class AllReservationInfo(BaseModel):
     id: UUID
@@ -242,20 +247,6 @@ class ShipUpdateSchema(BaseModel):
     class Config:
         extra = "forbid"
 
-class CruiseUpdateItinerary(BaseModel):
-    id: Optional[UUID] = None
-    name: Optional[str]
-
-    class Config:
-        extra = "forbid"
-
-class DestinationUpdateItinerary(BaseModel):
-    id: Optional[UUID] = None
-    name : Optional[str]
-
-    class Config:
-        extra = "forbid"
-
 class ItineraryUpdateSchema(BaseModel):
     name_itinerary: Optional[NonEmptyStr]
 
@@ -270,15 +261,6 @@ class DestinationUpdateSchema(BaseModel):
 
     class Config:
         extra = "forbid"
-
-class AddDestToItinerary(BaseItinerarySchema):
-    destination_id: UUID
-
-#frontend schema
-
-#lista di destination per create Itinerary
-class destinationItinerary(BaseModel):
-    id: UUID
 
 class newItinerany (BaseModel):
     name_itinerary: NonEmptyStr
@@ -307,13 +289,11 @@ class placeBase(BaseModel):
     class Config:
         orm_mode = True
 
-class DestinationListPlaces(BaseModel):
-    places: list[placeBase]
-
 class StatData(BaseModel):
     count_reservations : int
     count_cruise : int
     count_destination : int
+    
     class Config:
         orm_mode = True
 
@@ -418,7 +398,6 @@ class CruiseFiltersInput(BaseModel):
 
     @model_validator(mode="after")
     def check_data(self):
-        print("CABINS, GUESTS", self.num_cabins, self.num_guests)
         if self.num_cabins and self.num_guests and self.num_cabins > self.num_guests:
             raise ValueError("Number of cabins can't be greater than number of guests")
         if self.num_cabins == 0 and self.num_guests > 0:

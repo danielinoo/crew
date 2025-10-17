@@ -1,4 +1,3 @@
-from fastapi import HTTPException, Response
 from sqlalchemy import and_, asc, desc, or_, select
 import sqlalchemy
 from sqlalchemy.sql import exists
@@ -11,42 +10,26 @@ from repository.base_repository import BaseRepository
 from repository.cruise_repository import CruiseRepository
 from utility.exceptions import NotFoundError
 
-
 class ShipRepository(BaseRepository[Ship]):
     def __init__(self):
         self.cruise_repository = CruiseRepository()
         super().__init__(Ship)
 
-    # def get_available_cabins(self, session: Session, ship_id, type_cabins, cruise_id):
-    #     return session.query(Cabin).join(
-    #         self.model, self.model.id == Cabin.ship_id
-    #         ).outerjoin(
-    #         CabRes, Cabin.id == CabRes.cabin_id
-    #         ).outerjoin(
-    #             Reservation,
-    #             CabRes.reservation_id == Reservation.id
-    #         ).filter(
-    #             self.model.id == ship_id,
-    #             Cabin.type_cabin == type_cabins,
-    #             (Reservation.id == None) | (Reservation.id != cruise_id)
-    #         ).distinct().all()
-
     def get_available_cabins(self, session: Session, ship_id, cruise_id, type_cabin=None):
         subquery = select(1).select_from(CabRes).join(Reservation, CabRes.reservation_id == Reservation.id).where(
-                CabRes.cabin_id == Cabin.id,
-                Reservation.cruise_id == cruise_id
-            )
-
+            and_((CabRes.cabin_id == Cabin.id), (CabRes.is_enabled == True)),
+            Reservation.cruise_id == cruise_id
+        )
         return session.query(Cabin).filter(
-                Cabin.ship_id == ship_id,
-                (Cabin.type_cabin == type_cabin) if type_cabin is not None else True,
-                ~exists(subquery)
-            ).all()
+            Cabin.ship_id == ship_id,
+            (Cabin.type_cabin == type_cabin) if type_cabin is not None else True,
+            ~exists(subquery)
+        ).all()
     
     def get_lowest_available_price(self, session: Session, ship_id):
         lowest = session.execute(sqlalchemy.select(sqlalchemy.func.min(Cabin.price)
             ).outerjoin(CabRes, CabRes.cabin_id == Cabin.id
-            ).where(Cabin.ship_id == ship_id, CabRes.id == None)
+            ).where(Cabin.ship_id == ship_id, or_(CabRes.id == None, CabRes.is_enabled == False))
             ).scalar()
         if lowest is None: return lowest
         return round(lowest, 2)
@@ -54,7 +37,7 @@ class ShipRepository(BaseRepository[Ship]):
     def get_highest_available_price(self, session: Session, ship_id):
         highest = session.execute(sqlalchemy.select(sqlalchemy.func.max(Cabin.price)
             ).outerjoin(CabRes, CabRes.cabin_id == Cabin.id
-            ).where(Cabin.ship_id == ship_id, CabRes.id == None)
+            ).where(Cabin.ship_id == ship_id, or_(CabRes.id == None, CabRes.is_enabled == False))
             ).scalar()
         if highest is None: return highest
         return round(highest, 2)
@@ -93,7 +76,7 @@ class ShipRepository(BaseRepository[Ship]):
         check_availability = select(1).select_from(CabRes
             ).join(Reservation, CabRes.reservation_id == Reservation.id
             ).where(
-                CabRes.cabin_id == Cabin.id,
+                and_((CabRes.cabin_id == Cabin.id), (CabRes.is_enabled == True)),
                 Reservation.cruise_id == cruise_id
             )
         query = session.query(Cabin).where(

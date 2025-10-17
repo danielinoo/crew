@@ -6,6 +6,7 @@ from shapely import Point
 from models.destination import Destination
 from repository.destination_repository import DestinationRepository
 from schema.all_schemas import DestinationMapData, ItineraryMap, SearchDestinations, DestinationCreationSchema
+from schema.all_schemas import SearchDestinations
 from service.base_service import BaseService
 from database.database_manager import db_manager
 from geoalchemy2.shape import to_shape, from_shape
@@ -17,6 +18,9 @@ class DestinationService(BaseService):
     def __init__(self): 
         self.destination_repository = destination_repository
         super().__init__(self.destination_repository)
+
+               
+
 
     def search_destinations(self, filters: SearchDestinations) -> List[DestinationMapData]:
             with db_manager.get_session() as session:
@@ -69,6 +73,7 @@ class DestinationService(BaseService):
             )
             result = self.destination_repository.create(session, new_dest)
             return result
+
 
     # def list_places(self, destination_id):
     #     with db_manager.get_session() as session:

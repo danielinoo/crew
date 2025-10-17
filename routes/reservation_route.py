@@ -6,9 +6,9 @@ from utility.dependencies import session_user, is_user_authorized
 from .cruise_routes import cruise_service
 from schema.all_schemas import BaseReservationSchema
 from service.reservation_service import ReservationService
-from utility.exceptions import NotFoundError, ValidationError
+from utility.exceptions import Forbidden, NotFoundError
 
-router = APIRouter(prefix="/reservation",tags=["reservation"])
+router = APIRouter(prefix="/reservation", tags=["reservation"])
 
 service = ReservationService()
 
@@ -23,27 +23,27 @@ def get_reservation(session: session_user, reservation_id: UUID):
         raise NotFoundError("Reservation not found")
     return res
 
-# da modificare
 @router.delete("/{reservation_id}")
-def delete_reservation(session: session_user, reservation_id: UUID):
-    success = service.cancel_reservation(reservation_id)
-    if not success:
+def delete_reservation(reservation_id: UUID, session: session_user):
+    reservation = service.get_by_id(reservation_id)
+    if reservation is None:
+        raise NotFoundError("Reservation not found") 
+    if session.id == reservation.customer_id or session.type_user == "admin":
+        cancelled_reservation = service.cancel_reservation(reservation_id)
+    if not cancelled_reservation:
         raise NotFoundError("Reservation not found")
     return {"success": True}
 
-# da modificare. get_cabins non serve e nemmeno type_cabins input 
-#                   => quando creo la res gli passo direttamente gli id delle cab selezionate
-@router.post("/")
-def create_reservation(reservation: BaseReservationSchema):
-    if reservation.num_places <= 0:
-        raise ValidationError("Number of guests is 0")
+@router.post("/", response_model=UUID)
+def create_reservation(reservation: BaseReservationSchema, current_user: session_user):
+    if current_user.type_user != "customer":
+        raise Forbidden("Admin can't make reservations")
     cruise = cruise_service.get_by_id(reservation.cruise_id)
-    if not cruise:
+    if cruise is None:
         raise NotFoundError("Cruise not found")
-    reservation_obj = service.add(reservation)
-    return service.create_cab_res(reservation_obj.id)
+    return service.make_reservation(current_user.id, reservation)
      
-# da modificare
+# da modificare / non utilizzata
 @router.put("/{reservation_id}", response_model=BaseReservationSchema)
 def update_reservation(session: session_user, reservation_id: str, updated_data: BaseReservationSchema):
     return service.put_update(reservation_id, updated_data)

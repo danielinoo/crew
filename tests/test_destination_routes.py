@@ -32,8 +32,8 @@ mocked_allDestinationInfo = AllDestinationInfo(
 )
 
 mock_placeBase = placeBase(
-    place_id=uuid4(),
-    place_name="name",
+    id=uuid4(),
+    name_place="name",
     is_enabled=True
 )
 

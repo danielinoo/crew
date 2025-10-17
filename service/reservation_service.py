@@ -3,9 +3,7 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import UUID
 from repository.user_repository import UserRepository
-from schema.all_schemas import FilterInput, ReservationDetailsSchema, ReservationSummarySchema
-from models.cab_res import CabRes
-from models.cabins import Cabin
+from schema.all_schemas import BaseReservationSchema, FilterInput, ReservationDetailsSchema, ReservationSummarySchema
 from models.reservation import Reservation
 from repository.reservation_repository import ReservationRepository
 from service.base_service import BaseService
@@ -18,25 +16,20 @@ class ReservationService(BaseService):
         self.reservation_repository = reservation_repo
         self.user_repository = UserRepository()
         super().__init__(self.reservation_repository)
-
-    def create_cab_res(self, reservation_id, available_cabins: List[Cabin]):
-        with db_manager.get_session() as session:
-            reservation = session.get(Reservation, reservation_id)
-
-
-            selected_cabins = available_cabins[:reservation.num_places]
-            for cabin in selected_cabins:
-                association = CabRes(
-                    cabin_id = cabin.id,
-                    reservation_id = reservation.id,
-                    price = cabin.price
-                )
-                session.add(association)
-                
-            session.commit()
-            session.refresh(reservation)
-            return reservation
     
+    def make_reservation(self, customer_id: UUID, data: BaseReservationSchema):
+        with db_manager.get_session() as session:
+            try:
+                reservation = self.reservation_repository.create(session, customer_id=customer_id, num_places=data.num_places, cruise_id=data.cruise_id)
+                if not reservation:
+                    raise TypeError
+                [self.reservation_repository.create_cab_res(session, reservation.id, cab_id) for cab_id in data.cabins]
+                return reservation.id
+            except TypeError as e:
+                raise HTTPException(status_code=422, detail=e)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)
+            
     def get_reservation_summary(self):
         with db_manager.get_session() as session:
             try: 
@@ -53,8 +46,11 @@ class ReservationService(BaseService):
 
     def cancel_reservation(self, reservation_id: UUID):
         with db_manager.get_session() as session:
-            return self.reservation_repository.cancel_reservation(session, reservation_id)       
-        
+            try:
+                return self.reservation_repository.cancel_reservation(session, reservation_id)      
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)
+            
     def get_reservation_details(self, reservation_id: UUID):
         with db_manager.get_session() as session:
             try: 
@@ -105,4 +101,3 @@ class ReservationService(BaseService):
                 }, from_attributes=True) for res in reservations]
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422)
-            

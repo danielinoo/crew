@@ -122,8 +122,6 @@ class CruiseRepository(BaseRepository[Cruise]):
         query = query.offset(skip).limit(limit)
         return query.all()
     
-
-        
     def get_stat(self, session: Session) -> StatData:
             count_reservations = session.query(func.count(Reservation.id)).scalar() or 0
             count_cruise = session.query(func.count(Cruise.id)).scalar() or 0

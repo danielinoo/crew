@@ -46,8 +46,6 @@ def get_list_places(destination_id: UUID):
     places = place_service.list_places(destination_id)
     if places is None:
         raise NotFoundError("Places not found")
-    
-    print(f"\n\n\n\n\n\n places TIPO : {places}\n\n\n\n\n")
     return places
 
 @router.post("", response_model=AllDestinationInfo)

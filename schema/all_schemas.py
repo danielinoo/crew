@@ -179,9 +179,6 @@ class AllDestinationInfo(BaseDestinationSchema):
     class Config:
         orm_mode = True
 
-class DestinationDetails(AllDestinationInfo):
-    itineraries: List[BaseItinerarySchema]
-
 class AllReservationInfo(BaseModel):
     id: UUID
     cruise: BaseCruiseSchema
@@ -285,6 +282,13 @@ class placeBase(BaseModel):
     name_place : str
     is_enabled : bool
     img_url : Optional[str] = None
+
+    class Config:
+        orm_mode = True
+
+class DestinationDetails(AllDestinationInfo):
+    itineraries: List[BaseItinerarySchema]
+    places: List[placeBase]
 
     class Config:
         orm_mode = True

@@ -3,14 +3,11 @@ from models.destination import Destination
 from repository.base_repository import BaseRepository
 from sqlalchemy.orm import Session, joinedload
 
-from schema.all_schemas import DestinationMapData, ItineraryMap
-
 class DestinationRepository(BaseRepository[Destination]):
 
     def __init__(self):
         super().__init__(Destination)
     
-
     def search_destinations(self,session: Session,continent: Optional[str] = None,type_dest: Optional[str] = None, ) -> List[Destination]:
         query = session.query(Destination).options(joinedload(Destination.itineraries))
         if continent:
@@ -23,5 +20,3 @@ class DestinationRepository(BaseRepository[Destination]):
 
     def get_map_data(self, session: Session) -> List[Destination]:
         return session.query(Destination).all()
-
-    

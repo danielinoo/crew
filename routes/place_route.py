@@ -1,9 +1,9 @@
-from typing import Annotated
+from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
 from models.destination import Destination
 from models.place import Place
-from schema.all_schemas import DestinationDetails, PlaceCreationSchema, PlaceUpdateSchema, UserSchema, placeBase
+from schema.all_schemas import PlaceCreationSchema, PlaceUpdateSchema, UserSchema, placeBase, placeList
 from utility.dependencies import is_user_authorized
 from service.place_service import PlaceService
 from service.destination_service import DestinationService
@@ -14,20 +14,9 @@ router = APIRouter(prefix="/place", tags=["place"])
 place_service = PlaceService()
 des_service = DestinationService()
 
-
-@router.get("", response_model=list[placeBase])
+@router.get("", response_model=List[placeList])
 def get_place_list():
     return place_service.get_places()
-
-@router.get("/place_destination/{place_id}", response_model=DestinationDetails)
-def get_destination_from_place(place_id: UUID):
-    place = place_service.get_by_id(place_id)
-    if place is None:
-        raise NotFoundError("Place not found")
-    destination = des_service.get_by_id(place.destination_id)
-    if destination is None: 
-        raise NotFoundError("Destination not found")
-    return destination
 
 @router.put("/{place_id}", response_model=placeBase)
 def update_place(place_id: UUID, place_data: PlaceUpdateSchema, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):

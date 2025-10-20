@@ -286,7 +286,17 @@ class placeBase(BaseModel):
     class Config:
         orm_mode = True
 
-class DestinationDetails(AllDestinationInfo):
+class placeList(BaseModel):
+    id: UUID
+    name_place: str
+    is_enabled: bool
+    img_url: Optional[str] = None
+    destination_id: UUID
+    
+    class Config:
+        orm_mode = True
+
+class DestinationDetails(BaseDestinationSchema):
     itineraries: List[BaseItinerarySchema]
     places: List[placeBase]
 

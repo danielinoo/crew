@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from shapely import Point
 from models.destination import Destination
 from repository.destination_repository import DestinationRepository
-from schema.all_schemas import DestinationMapData, ItineraryMap, SearchDestinations, DestinationCreationSchema
+from schema.all_schemas import DestinationDetails, DestinationMapData, ItineraryMap, SearchDestinations, DestinationCreationSchema
 from schema.all_schemas import SearchDestinations
 from service.base_service import BaseService
 from database.database_manager import db_manager
@@ -65,25 +65,6 @@ class DestinationService(BaseService):
             result = self.destination_repository.create(session, new_dest)
             return result
 
-    # def list_places(self, destination_id):
-    #     with db_manager.get_session() as session:
-    #         destination = self.destination_repository.destination_listPlace(session, destination_id)
-            
-    #         if not destination: 
-    #             return None
-
-           
-    #         places_list = [
-    #             placeBase(id=place.id, name_place=place.name_place, is_enabled=place.is_enabled)
-    #             for place in destination.places
-    #         ]
-
-    #         result = DestinationListPlaces(
-    #             # destination_id=destination.id,
-    #             places=places_list
-    #         )
-    #         return result
-
     def add_img(self, destination_id: UUID, file_name):
         if not isinstance(file_name, str):
             raise TypeError
@@ -120,3 +101,34 @@ class DestinationService(BaseService):
                 for destination in data
             ]
             return list_destination
+    
+    def get_destination_details(self, destination_id: UUID):
+        with db_manager.get_session() as session:
+            try:
+                destination = self.destination_repository.get_by_id(session, destination_id)
+                if destination is None: raise TypeError
+                return DestinationDetails.model_validate({
+                    "id": destination.id,
+                    "name_destination": destination.name_destination,
+                    "continent": destination.continent,
+                    "type_destination": destination.type_destination,
+                    "is_enabled": destination.is_enabled,
+                    "img_url": destination.img_url,
+                    "itineraries": [{
+                        "id": itinerary.id,
+                        "name_itinerary": itinerary.name_itinerary,
+                        "is_enabled": itinerary.is_enabled,
+                        "created_at": itinerary.created_at,
+                        "updated_at": itinerary.updated_at
+                    } for itinerary in destination.itineraries],
+                    "places": [{
+                        "id": place.id,
+                        "name_place": place.name_place,
+                        "is_enabled": place.is_enabled,
+                        "img_url": place.img_url
+                    } for place in destination.places]
+                })
+            except TypeError as e:
+                raise HTTPException(status_code=422, detail=e)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)

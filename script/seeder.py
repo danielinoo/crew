@@ -28,7 +28,7 @@ from shapely.geometry import Point
 
 from dotenv import load_dotenv
 
-# Add the project root to the Python path
+from img_storage import  store_image
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from database.database_manager import DatabaseManager
@@ -233,61 +233,117 @@ class CruiseSeeder:
     def seed_destinations(self):
         """Seed destinations table"""
         print("🌍 Seeding destinations...")
+
+        image_links = {
+        "Caribbean Paradise": "https://images.unsplash.com/photo-1655299417498-52f3a304c2a4?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Y2FyYWliaXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+        "Mediterranean Romance": "https://images.unsplash.com/photo-1592396355679-1e2a094e8bf1?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8bWVkaXRlcnJhbmVhbnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+        "Northern Lights Adventure": "https://images.unsplash.com/photo-1475066392170-59d55d96fe51?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8bm9ydmVnaWF8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=500",
+        "Tropical Hawaiian Islands": "https://images.unsplash.com/photo-1598135753163-6167c1a1ad65?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8aGF3YWlpfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
+        "Alaska Wilderness": "https://images.unsplash.com/photo-1597800235425-ef23b8bcdffd?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fGFsYXNrYXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+        "Greek Islands Romance": "https://images.unsplash.com/photo-1601836743857-4d1e6da20a32?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8Z3JlZWslMjBpc2xhbmRzfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500"
+    }
         
         destinations_data = [
             {
                 "name_destination": "Caribbean Paradise",
                 "continent": "North America",
                 "location": ( -75.0, 18.0 ),
-                "type_destination": "Divertente"
+                "type_destination": "Divertente",
+                #"img_url": None
             },
             {
                 "name_destination": "Mediterranean Romance",
                 "continent": "Europe",
                 "location": (14.6029, 40.6333),
-                "type_destination": "Romantica"
+                "type_destination": "Romantica",
+                #"img_url": None
             },
             {
                 "name_destination": "Northern Lights Adventure",
                 "continent": "Europe",
                 "location": ( 18.9553, 69.6492 ),
-                "type_destination": "Divertente"
+                "type_destination": "Divertente",
+                #"img_url": None
             },
             {
                 "name_destination": "Tropical Hawaiian Islands",
                 "continent": "Oceania",
                 "location": ( -157.8583, 21.3069 ),
-                "type_destination": "Romantica"
+                "type_destination": "Romantica",
+                #"img_url": None
             },
             {
                 "name_destination": "Alaska Wilderness",
                 "continent": "North America",
                 "location": ( -134.4197, 58.3019 ),
-                "type_destination": "Divertente"
+                "type_destination": "Divertente",
+                #"img_url": None
             },
             {
                 "name_destination": "Greek Islands Romance",
                 "continent": "Europe",
                 "location": ( 25.2797, 37.4453 ), 
-                "type_destination": "Romantica"
+                "type_destination": "Romantica",
+                #"img_url": None
             }
         ]
         
         for dest_data in destinations_data:
+            dest_name = dest_data["name_destination"]
             lon, lat = dest_data.pop("location")  # estrae la tupla
             destination = Destination(
                 **dest_data,
                 location=from_shape(Point(lon, lat), srid=4326)  # crea la coordinata
             )
             self.session.add(destination)
+            self.session.flush()  # serve per avere destination.id subito
             self.destinations.append(destination)
-        
+
+            remote_img_url = image_links.get(dest_name)
+            if remote_img_url:
+                local_path = store_image("destinations", str(destination.id), remote_img_url)
+                destination.img_url = local_path  # salva path locale nel DB
+
         self.session.flush()
         print(f"   ✓ Created {len(self.destinations)} destinations")
     
+ 
     def seed_places(self):
         """Seed places table linked to destinations"""
         print("📍 Seeding places...")
+
+        image_links = {
+            # Caribbean Paradise
+            "Nassau": "https://images.unsplash.com/photo-1641139404177-bd806ce296bc?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bmFzc2F1JTIwYmFoYW1hc3xlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+            "Barbados": "https://images.unsplash.com/photo-1636532975297-1a2385782f4e?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8YmFyYmFkb3N8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=500",
+            "St. Thomas": "https://images.unsplash.com/photo-1572581811237-2657435cff78?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8c3QuJTIwdGhvbWFzfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
+            "Cozumel": "https://images.unsplash.com/photo-1579493933703-70473cdf84f8?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8Y296dW1lbHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+            # Mediterranean Romance
+            "Barcelona": "https://images.unsplash.com/photo-1583422409516-2895a77efded?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmFyY2Vsb25hfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
+            "Rome": "https://images.unsplash.com/photo-1529260830199-42c24126f198?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8cm9tZXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+            "Santorini": "https://images.unsplash.com/photo-1580502304784-8985b7eb7260?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8c2FudG9yaW5pfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
+            "Monaco": "https://images.unsplash.com/photo-1631173384995-a790ddf8c532?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fG1vbmFjbyUyMGhhcmJvdXJ8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=500",
+            # Northern Lights Adventure
+            "Bergen": "https://images.unsplash.com/photo-1544085311-11a028465b03?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmVyZ2VuJTIwbm9yd2F5fGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
+            "Geiranger": "https://images.unsplash.com/photo-1598264583413-93a41bd53046?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8Z2VpcmFuZ2VyfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
+            "Tromsø": "https://images.unsplash.com/photo-1547987922-84cb5d854c26?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fFRyb21zJUMzJUI4fGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
+            "Stavanger": "https://images.unsplash.com/photo-1582073389612-c18eb815b0e6?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjJ8fFN0YXZhbmdlcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+            # Tropical Hawaiian Islands
+            "Honolulu": "https://images.unsplash.com/photo-1573992554018-83e7853bd45f?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8aG9ub2x1bHV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=500",
+            "Maui": "https://images.unsplash.com/photo-1547537069-537b37a02069?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWF1aXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+            "Kauai": "https://images.unsplash.com/photo-1553301139-3c610dd5b1cb?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGthdWFpfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
+            "Big Island": "https://images.unsplash.com/photo-1682839489584-73b933f71b88?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjB8fGJpZyUyMGlzbGFuZCUyMGhhd2FpaXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+            # Alaska Wilderness
+            "Juneau": "https://images.unsplash.com/photo-1574874066390-e885b0dabad9?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8SnVuZWF1fGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
+            "Ketchikan": "https://images.unsplash.com/photo-1530888614370-0fc755ea9a68?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8S2V0Y2hpa2FufGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
+            "Skagway": "https://images.unsplash.com/photo-1697137722832-e4415657ad3e?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mjh8fFNrYWd3YXl8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=500",
+            "Glacier Bay": "https://images.unsplash.com/photo-1549402214-3259d82d37b9?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8R2xhY2llciUyMEJheXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+            # Greek Islands Romance
+            "Mykonos": "https://images.unsplash.com/photo-1560703650-ef3e0f254ae0?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjR8fE15a29ub3N8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=500",
+            "Rhodes": "https://images.unsplash.com/photo-1588796503044-0a7c50edbd12?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8UmhvZGVzfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
+            "Crete": "https://images.unsplash.com/photo-1627308072164-61d3d9e3eb58?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Y3JldGUlMjBpc2xhbmR8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=500",
+            "Corfu": "https://images.unsplash.com/photo-1500198894528-3819de6ad916?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Y29yZiVDMyVCOXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+        }
         
         places_by_destination = [
             # Caribbean Paradise
@@ -305,6 +361,7 @@ class CruiseSeeder:
         ]
         
         for dest_idx, place_names in enumerate(places_by_destination):
+
             destination = self.destinations[dest_idx]
             for place_name in place_names:
                 place = Place(
@@ -312,7 +369,13 @@ class CruiseSeeder:
                     destination_id=destination.id
                 )
                 self.session.add(place)
+                self.session.flush()
                 self.places.append(place)
+
+                remote_img_url = image_links.get(place_name)
+                if remote_img_url:
+                    local_path = store_image("places", str(place.id), remote_img_url)
+                    place.img_url = local_path
         
         self.session.flush()
         print(f"   ✓ Created {len(self.places)} places")
@@ -341,9 +404,17 @@ class CruiseSeeder:
     def seed_cruises(self):
         """Seed cruises table"""
         print("🛳️ Seeding cruises...")
-        
-        base_date = datetime.now() + timedelta(days=30)  # Start cruises 30 days from now
-        
+
+        image_links = {
+            "Caribbean Getaway": "https://images.unsplash.com/photo-1599640842225-85d111c60e6b?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8Y3J1aXNlfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
+            "Mediterranean Odyssey": "https://images.unsplash.com/photo-1729253980009-11d209745cfa?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjR8fG1lZGl0ZXJyYW5lYW4lMjBjcnVpc2V8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=500",
+            "Northern Lights Adventure": "https://images.unsplash.com/photo-1655916462555-adc309c8e919?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NDB8fEdlaXJhbmdlcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+            "Hawaiian Escape": "https://images.unsplash.com/photo-1579972395339-88d24bbbd7c4?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NDZ8fGhhd2FpaSUyMGNydWlzZXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+            "Panama Canal Cruise": "https://images.unsplash.com/photo-1572957424485-4afac5b029a9?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjJ8fGFsYXNrYSUyMGNydWlzZXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
+            "Transatlantic Crossing": "https://images.unsplash.com/photo-1711121664960-8542bb001463?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8Z3JlZWslMjBjcnVpc2V8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=500",
+        }
+
+        base_date = datetime.now() + timedelta(days=30)
         cruises_data = [
             {
                 "name_cruise": "Caribbean Getaway",
@@ -394,15 +465,22 @@ class CruiseSeeder:
                 "itinerary_id": self.itineraries[5].id
             }
         ]
-        
+
         for cruise_data in cruises_data:
             cruise = Cruise(**cruise_data)
             self.session.add(cruise)
+            self.session.flush()
             self.cruises.append(cruise)
-        
+
+            # Scarica immagine locale
+            remote_img_url = image_links.get(cruise.name_cruise)
+            if remote_img_url:
+                local_path = store_image("cruises", str(cruise.id), remote_img_url)
+                cruise.img_url = local_path
+
         self.session.flush()
         print(f"   ✓ Created {len(self.cruises)} cruises")
-    
+
     def seed_cabins(self):
         """Seed cabins table for each ship"""
         print("🏠 Seeding cabins...")

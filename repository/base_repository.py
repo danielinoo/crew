@@ -1,5 +1,4 @@
 from datetime import datetime
-from fastapi import HTTPException
 from sqlalchemy.inspection import inspect
 from typing import List, Optional, Type, TypeVar, Generic
 from sqlalchemy.orm import Session, load_only, raiseload
@@ -37,12 +36,10 @@ class BaseRepository(Generic[T]):
           # raiseload('*') vieta caricamento di qualsiasi relazione  load_only(*columns)-> carica solo le colonne specifiche
         return session.query(self.model).options(load_only(*columns),raiseload('*')).offset(skip).limit(limit).all()
 
-
     def add_img(self, session: Session, id: UUID, img_url: str) -> Optional[T]:
         """Aggiorna solo l'img_url di un record usando update()"""
         if not isinstance(img_url, str):
             raise TypeError("img_url deve essere una stringa")
-        
         try:
             updated_rows = (
                 session.query(self.model)
@@ -53,15 +50,12 @@ class BaseRepository(Generic[T]):
                 )
             )
             if updated_rows == 0:
-                return None  # Nessun record trovato
-            
+                return None  # Nessun record trovato  
             session.commit()
             return session.query(self.model).filter(self.model.id == id).first()
-        
         except SQLAlchemyError as e:
             session.rollback()
             raise e
-
         
     def update(self, session: Session, id: UUID, **kwargs) -> Optional[T]:
         """Update a record"""
@@ -82,7 +76,6 @@ class BaseRepository(Generic[T]):
         session.query(self.model).filter(self.model.id == id).update(schema.dict())
         session.commit()
         return schema
-
         
     def delete_by_id(self, session: Session, id: UUID) -> bool:
         """Delete a record"""
@@ -112,21 +105,17 @@ class BaseRepository(Generic[T]):
     def filter_all( self, session: Session, column_sort: Optional[str] = None, ascending: bool = True, columns_search: Optional[str] = None, text: Optional[str] = None, skip: int = 0, limit: int = 100 ):
         columns = [getattr(self.model, c.key) for c in inspect(self.model).mapper.column_attrs]
         query = session.query(self.model).options(load_only(*columns))
-        
         if columns_search and text is not None:
             if not hasattr(self.model, columns_search):
                 raise ValueError(f"Model {self.model.__name__} has no column '{columns_search}'")
             column_attr = getattr(self.model, columns_search)
             search_pattern = f"%{text}%"
             query = query.filter(column_attr.ilike(search_pattern))
-        
         if column_sort:
             if not hasattr(self.model, column_sort):
                 raise ValueError(f"Model {self.model.__name__} has no column '{column_sort}'")
             sort_attr = getattr(self.model, column_sort)
             order_func = asc if ascending else desc
             query = query.order_by(order_func(sort_attr))
-        
         query = query.offset(skip).limit(limit)
-        
         return query.all()

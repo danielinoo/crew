@@ -1,4 +1,5 @@
 from typing import Optional
+from uuid import UUID
 from fastapi import HTTPException
 from pydantic import ValidationError
 from schema.all_schemas import AllItineraryInfo, ItineraryReservations, SummaryItinerary
@@ -6,6 +7,7 @@ from repository.destination_repository import DestinationRepository
 from repository.itinerary_repository import ItineraryRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
+from utility.exceptions import NotFoundError
 
 itinerary_repository = ItineraryRepository()
 
@@ -16,7 +18,7 @@ class ItineraryService(BaseService):
         self.destination_repository = DestinationRepository()
         super().__init__(self.itinerary_repository)
 
-    def add_destination(self, itinerary_id, destination_id):
+    def add_destination(self, itinerary_id: UUID, destination_id: UUID):
         with db_manager.get_session() as session:
             try:
                 itinerary = self.itinerary_repository.get_by_id(session, itinerary_id)
@@ -76,3 +78,22 @@ class ItineraryService(BaseService):
                 if row.count_cruise > 0 and row.count_destination > 0  #ci deve essere almeno 1 destinazione e una crociera
             ]
             return summary_list
+
+    def remove_destination(self, itinerary_id: UUID, destination_id: UUID):
+        with db_manager.get_session() as session:
+            try: 
+                itinerary = self.itinerary_repository.get_by_id(session, itinerary_id)
+                if itinerary is None: raise TypeError
+                destination = self.destination_repository.get_by_id(session, destination_id)
+                if destination is None: raise TypeError
+                if destination in itinerary.destinations:
+                    itinerary_updated = self.itinerary_repository.remove_destination(session, itinerary_id, destination_id)
+                    if itinerary_updated is False: raise Exception
+                    return itinerary_updated
+                else: raise NotFoundError
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422, detail=e)
+            except NotFoundError as e:
+                raise HTTPException(status_code=404, detail=e)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)

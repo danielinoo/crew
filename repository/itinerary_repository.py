@@ -1,5 +1,6 @@
 from typing import Optional
-from sqlalchemy import func
+from fastapi import HTTPException
+from sqlalchemy import delete, func
 from sqlalchemy.orm import Session, selectinload, load_only, with_loader_criteria
 from models.cruise import Cruise
 from models.iti_des import ItiDes
@@ -51,4 +52,16 @@ class ItineraryRepository(BaseRepository[Itinerary]):
         results = query.group_by(Itinerary.id).all()
         return results
 
-
+    def remove_destination(self, session: Session, itinerary_id, destination_id):
+        try:
+            session.execute(
+                delete(ItiDes).where(
+                    ItiDes.itinerary_id == itinerary_id,
+                    ItiDes.destination_id == destination_id
+                )
+            )
+            session.commit()
+            return True
+        except Exception as e:
+            session.rollback()
+            raise HTTPException(status_code=500, detail=f"COMMIT EXCEPTION, {e}")

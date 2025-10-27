@@ -63,6 +63,11 @@ def delete_itinerary(itinerary_id: UUID, session: session_user, authorization: A
 def add_destination(itinerary_id: UUID, destination_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return itinerary_service.add_destination(itinerary_id, destination_id)
 
+@router.put("/remove_destination/{itinerary_id}", response_model=bool)
+def remove_destination(itinerary_id: UUID, destination_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+    print("\n\n\n CALLING REMOVE DESTINATION \n\n\n")
+    return itinerary_service.remove_destination(itinerary_id, destination_id)
+
 @router.post("/filter", response_model=List[BaseItinerarySchema])
 def filter_itinerary(data: FilterInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return itinerary_service.filter_all(filters=data)

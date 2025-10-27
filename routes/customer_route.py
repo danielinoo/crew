@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from models.customer import Customer
 from service.user_service import UserService
 from utility.dependencies import session_user, is_user_authorized
-from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, NewCustomerSchema, CustomerDB, TotalCustomerSchema, UserSchema
+from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, FilterInput, NewCustomerSchema, CustomerDB, TotalCustomerSchema, UserSchema
 from service.customer_service import CustomerService
 from models.user import User
 from utility.exceptions import NotFoundError
@@ -61,5 +61,23 @@ def update_customer(id_customer: UUID, session : session_user, NewCustomer : New
 
 # not used yet
 @router.delete("/{customer_id}")
+
+
 def delete_customer(customer_id: UUID):
     return service_user.deactivate(customer_id)
+
+
+@router.post("/filter/reservations", response_model=List[AllReservationInfo])
+def search_reservations(data: FilterInput, session: session_user):
+    # Recupera il customer loggato
+    customer = service_customer.get_by_id(session.id)
+    if not customer:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    if not isinstance(customer, Customer):
+        raise TypeError("Invalid response from get_by_id")
+
+    # Ora customer.id è un UUID valido
+    return service_customer.get_filter_reservations_list(
+        customer=customer.id,
+        filters=data
+    )

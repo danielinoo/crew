@@ -58,7 +58,7 @@ def delete_cruise(cruise_id: UUID, session: session_user, authorization: Annotat
     return cruise_service.deactivate(cruise_id)
 
 @router.put("/add_destinations/{cruise_id}", response_model=BaseCruiseSchema) 
-def add_destinations(cruise_id: UUID, data: DepArrInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+def add_destinations(cruise_id: UUID, data: List[DepArrInput], session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return cruise_service.add_destination(cruise_id, data.arrive, data.departure, data.destination_id)
 
 @router.post("/filtered_cruises", response_model=List[CruiseListData])

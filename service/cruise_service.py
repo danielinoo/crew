@@ -87,7 +87,8 @@ class CruiseService(BaseService):
                             "name_destination": deparr.destination.name_destination,
                             "continent": deparr.destination.continent,
                             "type_destination": deparr.destination.type_destination, 
-                            "is_enabled" : None
+                            "is_enabled" : None,
+                            "img_url": deparr.destination.img_url if deparr.destination.img_url else None
                         },
                     } for deparr in cruise_data.destination_associations],
                 })

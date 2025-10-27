@@ -16,7 +16,7 @@ itinerary_service = ItineraryService()
 
 @router.get("", response_model=List[BaseItinerarySchema])
 def get_itinerary_list():
-    return itinerary_service.get_list()
+    return itinerary_service.get_all_itineraries()
 
 @router.get("/summary", response_model=List[SummaryItinerary])
 def get_itinerary_summary():

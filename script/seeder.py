@@ -411,7 +411,7 @@ class CruiseSeeder:
             "Northern Lights Adventure": "https://images.unsplash.com/photo-1655916462555-adc309c8e919?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NDB8fEdlaXJhbmdlcnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
             "Hawaiian Escape": "https://images.unsplash.com/photo-1579972395339-88d24bbbd7c4?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NDZ8fGhhd2FpaSUyMGNydWlzZXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
             "Panama Canal Cruise": "https://images.unsplash.com/photo-1572957424485-4afac5b029a9?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjJ8fGFsYXNrYSUyMGNydWlzZXxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500",
-            "Transatlantic Crossing": "https://images.unsplash.com/photo-1711121664960-8542bb001463?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8Z3JlZWslMjBjcnVpc2V8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=500",
+            "Transatlantic Crossing": "https://images.unsplash.com/photo-1554254648-2d58a1bc3fd5?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8Y3J1aXNlfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500",
         }
 
         base_date = datetime.now() + timedelta(days=30)

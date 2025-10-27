@@ -56,14 +56,16 @@ class DestinationService(BaseService):
     def add_dest(self, schema: DestinationCreationSchema):
         with db_manager.get_session() as session:
             point = from_shape(Point(schema.longitude, schema.latitude), srid=4326)
-            new_dest = Destination(
+
+            result = self.destination_repository.create(
+                session,
                 name_destination=schema.name_destination,
                 continent=schema.continent,
                 location=point,
                 type_destination=schema.type_destination,
             )
-            result = self.destination_repository.create(session, new_dest)
             return result
+
 
     def add_img(self, destination_id: UUID, file_name):
         if not isinstance(file_name, str):

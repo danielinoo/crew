@@ -11,7 +11,7 @@ from models.reservation import Reservation
 from models.ship import Ship
 from repository.base_repository import BaseRepository
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import asc, desc
+from sqlalchemy import asc, desc, func
 
 class ReservationRepository(BaseRepository[Reservation]):
     def __init__(self):
@@ -126,3 +126,6 @@ class ReservationRepository(BaseRepository[Reservation]):
         session.commit()
         session.refresh(association)
         return association
+    
+    def logged_customer_res_count(self, session: Session, customer_id):
+        return session.query(func.count(self.model.id).filter(self.model.customer_id == customer_id)).scalar()

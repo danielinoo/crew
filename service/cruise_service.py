@@ -112,11 +112,11 @@ class CruiseService(BaseService):
                 if not isinstance(destination, Destination):
                     raise TypeError
                 association = DepArr(
-                        cruise_id=cruise.id,
-                        destination_id=destination.id,
-                        arrive=arrive,
-                        departure=departure
-                    )
+                    cruise_id=cruise.id,
+                    destination_id=destination.id,
+                    arrive=arrive,
+                    departure=departure
+                )
                 session.add(association)
                 session.commit() 
                 session.refresh(cruise)

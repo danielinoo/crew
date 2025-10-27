@@ -27,8 +27,8 @@ class UserSchema(BaseModel):
 class CustomerDB(BaseModel):
     id: UUID
     name_customer: str
-    surname : str
-    date_birth : date
+    surname: str
+    date_birth: date
     address_customer: str
     
 class TotalCustomerSchema(UserSchema, CustomerDB):
@@ -37,10 +37,19 @@ class TotalCustomerSchema(UserSchema, CustomerDB):
     class Config:
         orm_mode = True
 
+class LoggedCustomerDetails(CustomerDB):
+    email: EmailStr
+    created_at: datetime
+    updated_at: datetime
+    reservations: int
+
+    class Config:
+        orm_mode = True
+
 class NewCustomerSchema(BaseModel):
     name_customer: NonEmptyStr
     surname: NonEmptyStr
-    date_birth: NonEmptyStr
+    date_birth: NonEmptyStr | date
     address_customer: NonEmptyStr
 
 class NewCabinSchema(BaseModel):

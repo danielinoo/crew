@@ -1,10 +1,10 @@
 from typing import Annotated, List
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from models.customer import Customer
 from service.user_service import UserService
 from utility.dependencies import session_user, is_user_authorized
-from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, NewCustomerSchema, CustomerDB, TotalCustomerSchema, UserSchema
+from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, LoggedCustomerDetails, NewCustomerSchema, TotalCustomerSchema, UserSchema
 from service.customer_service import CustomerService
 from models.user import User
 from utility.exceptions import NotFoundError
@@ -13,6 +13,13 @@ router = APIRouter(prefix="/customers", tags=["customers"])
 
 service_user = UserService()
 service_customer = CustomerService()
+
+@router.get("/me", response_model=LoggedCustomerDetails)
+def get_logged_customer(session: session_user):
+    customer = service_customer.get_by_id(session.id)
+    if not customer:
+        raise NotFoundError("Customer not found")
+    return service_customer.get_logged_customer_details(session.id)
 
 @router.get("/reservations", response_model=List[AllReservationInfo])
 def get_logged_customer_reservations(session: session_user):
@@ -36,28 +43,9 @@ def get_reservations(customer_id: UUID, session: session_user, authorization: An
 def get_customer(customer_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return service_customer.get_customer_details(customer_id)
 
-# not used yet
-@router.put("/{id_customer}")
-def update_customer(id_customer: UUID, session : session_user, NewCustomer : NewCustomerSchema):
-    user : User= service_user.get_by_id(id_customer)
-    if user is None:
-        raise HTTPException(status_code=404, detail="User not found")
-        
-    customer : CustomerDB= CustomerDB (
-                id = id_customer,
-                name_customer= NewCustomer.name_customer,
-                surname = NewCustomer.surname,
-                date_birth= NewCustomer.date_birth,
-                address_customer= NewCustomer.address_customer,
-
-        )
-       
-    updated_customer = service_customer.put_update(id_customer, customer)
-        
-    if updated_customer == None:
-        return False
-        
-    return True
+@router.put("/", response_model=LoggedCustomerDetails)
+def update_customer(session: session_user, updatedCustomer: NewCustomerSchema):
+    return service_customer.put_update(session.id, updatedCustomer)
 
 # not used yet
 @router.delete("/{customer_id}")

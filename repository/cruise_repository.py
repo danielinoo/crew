@@ -1,4 +1,6 @@
 from typing import Optional
+from uuid import UUID
+from fastapi import HTTPException
 from sqlalchemy import asc, desc, func
 import sqlalchemy
 from sqlalchemy.orm import Session, joinedload, selectinload, load_only
@@ -10,11 +12,16 @@ from models.ship import Ship
 from models.cruise import Cruise
 from models.dep_arr import DepArr
 from repository.base_repository import BaseRepository
+from repository.destination_repository import DestinationRepository
 from schema.all_schemas import StatData
+from utility.exceptions import NotFoundError
 
 class CruiseRepository(BaseRepository[Cruise]):
     def __init__(self):
         super().__init__(Cruise)
+        
+        self.destination_repo = DestinationRepository()
+        
 
     def get_all_cruises_data(self, session: Session):
         records = session.query(self.model.id, self.model.name_cruise, self.model.date_start, 
@@ -25,6 +32,63 @@ class CruiseRepository(BaseRepository[Cruise]):
             ).join(Itinerary, self.model.itinerary_id == Itinerary.id
             ).all()
         return records
+    
+    def get_depArr(self, session: Session, cruise_id):
+        return session.query(DepArr).options(joinedload(DepArr.destination)).filter(DepArr.cruise_id == cruise_id).all()
+
+    def del_depArr(self, session: Session, cruise_id: str):
+        deleted_count = (
+            session.query(DepArr)
+            .filter(DepArr.cruise_id == cruise_id)
+            .delete(synchronize_session=False)
+        )
+        session.commit()
+        return deleted_count
+    def add_many(self, session: Session, cruise_id: UUID, data: list):
+        try:
+            for item in data:
+                destination = self.destination_repo.get_by_id(session, item.destination_id)
+                if not destination:
+                    raise NotFoundError(f"Destination {item.destination_id} not found")
+
+                association = DepArr(
+                    cruise_id=cruise_id,
+                    destination_id=destination.id,
+                    arrive=item.arrive,
+                    departure=item.departure
+                )
+                session.add(association)
+
+            session.commit()
+            return True
+        except Exception as e:
+            session.rollback()
+            raise e
+
+
+    def delete_many(self, session: Session, cruise_id: UUID, data: list):
+        try:
+            cruise = session.get(Cruise, cruise_id)
+            if not cruise:
+                raise ValueError(f"Cruise {cruise_id} not found")
+            for item in data:
+                db_obj = session.query(DepArr).filter(
+                    DepArr.cruise_id == cruise_id,
+                    DepArr.id == item.deparr_id
+                ).first()
+
+                if db_obj:
+                    session.delete(db_obj)
+                else:
+                    raise HTTPException(status_code=404, detail=f"DepArr {item.deparr_id} not found")
+
+
+            session.commit()
+            session.refresh(cruise)
+            return cruise
+        except Exception as e:
+            session.rollback()
+            raise e
 
     def get_by_itinerary(self, session: Session, id):
         return session.query(self.model).filter(self.model.itinerary_id == id).first()

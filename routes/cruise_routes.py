@@ -1,10 +1,10 @@
 from typing import Annotated, List
 from uuid import UUID
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Body, Depends
 from models.cruise import Cruise
 from service.ship_service import ShipService
 from utility.dependencies import is_user_authorized, session_user
-from schema.all_schemas import BaseCruiseSchema, CabinDB, CabinsFiltersInput, CabinsListData, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersInput, CruiseListData, CruiseSummary, CruiseUpdateSchema, DepArrInput, FilterInput, StatData, UserSchema, CruiseResponse
+from schema.all_schemas import BaseCruiseSchema, CabinDB, CabinsFiltersInput, CabinsListData, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersInput, CruiseListData, CruiseSummary, CruiseUpdateSchema, DepArrDelete, DepArrInput, DepArrOutput, DepArrSchema, FilterInput, StatData, UserSchema, CruiseResponse
 from service.cruise_service import CruiseService
 from utility.exceptions import NotFoundError
 
@@ -35,6 +35,10 @@ def get_cruise(cruise_id: UUID):
         raise NotFoundError("Cruise not found")
     return cruise
 
+@router.get("/depArr/{cruise_id}", response_model=List[DepArrOutput])
+def get_depArr(cruise_id: UUID):
+    return cruise_service.get_depArr(cruise_id)
+
 @router.post("", response_model=CruiseCreationSchema)
 def create_cruise(cruise: CruiseCreationSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return cruise_service.add(cruise)
@@ -46,7 +50,7 @@ def update_cruise(data: CruiseUpdateSchema, cruise_id: UUID, session: session_us
         raise NotFoundError("Cruise not found")
     if not isinstance(cruise, Cruise):
         raise TypeError("Invalid response")
-    return cruise_service.put_update(cruise_id, data)
+    return cruise_service.cruise_update(cruise_id, data)
 
 @router.delete("/{cruise_id}", response_model=CruiseResponse)
 def delete_cruise(cruise_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
@@ -58,8 +62,12 @@ def delete_cruise(cruise_id: UUID, session: session_user, authorization: Annotat
     return cruise_service.deactivate(cruise_id)
 
 @router.put("/add_destinations/{cruise_id}", response_model=BaseCruiseSchema) 
-def add_destinations(cruise_id: UUID, data: List[DepArrInput], session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
-    return cruise_service.add_destination(cruise_id, data.arrive, data.departure, data.destination_id)
+def add_destinations(cruise_id: UUID, data: List[DepArrInput], session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+    return cruise_service.add_destinations(cruise_id, data)
+
+@router.delete("/remove_destinations/{cruise_id}", response_model=BaseCruiseSchema)
+def remove_destinations(cruise_id: UUID, session: session_user,data: List[DepArrDelete]  , authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+    return cruise_service.delete_destinations(cruise_id,data)
 
 @router.post("/filtered_cruises", response_model=List[CruiseListData])
 def search_filtered_cruises(data: CruiseFiltersInput):

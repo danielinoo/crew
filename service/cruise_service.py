@@ -1,12 +1,12 @@
 from collections import Counter
-from typing import List
+from typing import Any, List
 from uuid import UUID
 from fastapi import HTTPException
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 from models.cruise import Cruise
 from models.destination import Destination
 from repository.ship_repository import ShipRepository
-from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseListData, CruiseSummary, FilterInput
+from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseListData, CruiseSummary, DepArrDelete, DepArrInput, DepArrOutput, FilterInput
 from models.dep_arr import DepArr
 from repository.cruise_repository import CruiseRepository
 from repository.destination_repository import DestinationRepository
@@ -99,35 +99,58 @@ class CruiseService(BaseService):
             except Exception as e:
                 raise HTTPException(status_code=500) 
 
-    def add_destination(self, cruise_id, arrive, departure, destination_id):
+
+    def get_depArr(self, cruise_id):
+        with db_manager.get_session() as session:
+            dep_arr_list = self.cruise_repository.get_depArr(session, cruise_id)
+            if not dep_arr_list:
+                return []
+            return [
+                DepArrOutput(
+                    id=dep.id,
+                    arrive=dep.arrive,
+                    departure=dep.departure,
+                    destination_id=dep.destination_id,
+                    name_destination=dep.destination.name_destination if dep.destination else "Unknown"
+                )
+                for dep in dep_arr_list
+            ]
+
+
+    def add_destinations(self, cruise_id: UUID, data: List[DepArrInput]):
         with db_manager.get_session() as session:
             try:
                 cruise = self.cruise_repository.get_by_id(session, cruise_id)
-                if cruise is None:
+                if not cruise or not isinstance(cruise, Cruise):
                     raise NotFoundError("Cruise not found")
-                if not isinstance(cruise, Cruise):
-                    raise TypeError
-                destination = self.destination_repository.get_by_id(session, destination_id)
-                if not destination:
-                    raise NotFoundError("Destination not found")
-                if not isinstance(destination, Destination):
-                    raise TypeError
-                association = DepArr(
-                    cruise_id=cruise.id,
-                    destination_id=destination.id,
-                    arrive=arrive,
-                    departure=departure
-                )
-                session.add(association)
-                session.commit() 
+                self.cruise_repository.add_many(session, cruise_id, data)
+
                 session.refresh(cruise)
-                return cruise 
-            except NotFoundError as e:
-                raise e 
-            except TypeError as e:
-                raise e
+                return cruise
+
             except Exception as e:
-                raise HTTPException(status_code=500)
+                session.rollback()
+                raise HTTPException(status_code=500, detail=str(e))
+
+
+
+    def delete_destinations(self, cruise_id: UUID, data: List[DepArrDelete]):
+        with db_manager.get_session() as session:
+            try:
+                cruise = self.cruise_repository.get_by_id(session, cruise_id)
+                if not cruise or not isinstance(cruise, Cruise):
+                    raise NotFoundError("Cruise not found")
+
+                # Delega la cancellazione al repository
+                self.cruise_repository.delete_many(session, cruise_id, data)
+
+                session.refresh(cruise)
+                return cruise
+
+            except Exception as e:
+                session.rollback()
+                raise HTTPException(status_code=500, detail=str(e))
+
 
     def get_cruise_summary(self):
         with db_manager.get_session() as session:
@@ -246,6 +269,15 @@ class CruiseService(BaseService):
                 raise HTTPException(status_code=422)
             except Exception as e:
                 raise HTTPException(status_code=500)
+            
+    def cruise_update(self, id: UUID, schema: BaseModel) -> Any:
+        with db_manager.get_session() as session:
+            cruise = self.cruise_repository.get_by_id(session, id)
+            if cruise.itinerary_id != schema.itinerary_id:
+                self.cruise_repository.del_depArr(session, id)
+            return self.cruise_repository.update(session, id, **schema.model_dump())
+
+
 
     def get_stat(self):
         with db_manager.get_session() as session:

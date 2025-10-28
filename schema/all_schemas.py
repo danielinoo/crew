@@ -142,6 +142,20 @@ class DepArrInput(BaseModel):
     departure: datetime
     destination_id: UUID
 
+class DepArrDelete(BaseModel):
+    deparr_id: UUID
+    model_config = {
+        "from_attributes": True
+    }
+
+class DepArrOutput(DepArrInput):
+    id: UUID
+    name_destination: str
+    model_config = {
+        "from_attributes": True  
+    }
+
+
 class DepArrSchema(BaseModel):
     id: UUID
     arrive: datetime
@@ -289,7 +303,6 @@ class BaseItinerarySchema(ModelBaseInfo):
 
     class Config:
         orm_mode = True
-
 
 class placeBase(BaseModel):
     id: UUID

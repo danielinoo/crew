@@ -18,7 +18,7 @@ class Destination(BaseModel):
 
 
     #relazione one-to-many con >1 cruise, DepArr
-    cruise_associations: Mapped[List["DepArr"]] = relationship("DepArr", back_populates="destination", post_update=True)
+    cruise_associations: Mapped[List["DepArr"]] = relationship("DepArr", back_populates="destination", passive_deletes=True)
 
     #cruises: Mapped[List["Cruise"]] = relationship(secondary="dep_arr", primaryjoin="Destination.id == foreign(DepArr.destination_id)",secondaryjoin="Cruise.id == foreign(DepArr.cruise_id)",viewonly=True,lazy="selectin")
 

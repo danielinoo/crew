@@ -32,7 +32,9 @@ class ReservationRepository(BaseRepository[Reservation]):
         try:
             db_obj = self.get_by_id(session, reservation_id)
             if db_obj:
-                #[cabres.is_enabled = False for cabres in db_obj.cabin_associations]
+                cabin_associations = session.query(CabRes).filter(CabRes.reservation_id == reservation_id).all()
+                for cabres in cabin_associations:
+                    cabres.is_enabled = False
                 db_obj.cancelled = True
                 db_obj.cancelled_at = datetime.now()
                 db_obj.is_enabled = False

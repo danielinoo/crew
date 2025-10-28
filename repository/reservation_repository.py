@@ -12,9 +12,7 @@ from models.reservation import Reservation
 from models.ship import Ship
 from repository.base_repository import BaseRepository
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import asc, desc, inspect
-
-from schema.all_schemas import AllReservationInfo
+from sqlalchemy import asc, desc, func
 
 class ReservationRepository(BaseRepository[Reservation]):
     def __init__(self):
@@ -34,7 +32,9 @@ class ReservationRepository(BaseRepository[Reservation]):
         try:
             db_obj = self.get_by_id(session, reservation_id)
             if db_obj:
-                #[cabres.is_enabled = False for cabres in db_obj.cabin_associations]
+                cabin_associations = session.query(CabRes).filter(CabRes.reservation_id == reservation_id).all()
+                for cabres in cabin_associations:
+                    cabres.is_enabled = False
                 db_obj.cancelled = True
                 db_obj.cancelled_at = datetime.now()
                 db_obj.is_enabled = False
@@ -130,7 +130,8 @@ class ReservationRepository(BaseRepository[Reservation]):
         session.refresh(association)
         return association
     
-
+    def logged_customer_res_count(self, session: Session, customer_id):
+        return session.query(func.count(self.model.id).filter(self.model.customer_id == customer_id)).scalar()
 
     def filter_reservations(
         self, 

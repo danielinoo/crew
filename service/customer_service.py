@@ -8,7 +8,7 @@ from repository.reservation_repository import ReservationRepository
 from repository.user_repository import UserRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
-from schema.all_schemas import AllReservationInfo, BaseCruiseSchema, CustomerReservationInfo, CustomerDB, FilterInput, TotalCustomerSchema
+from schema.all_schemas import AllReservationInfo, BaseCruiseSchema, CustomerReservationInfo, CustomerDB, FilterInput, LoggedCustomerDetails, TotalCustomerSchema
 from dateutil import parser
 
 user_repository = UserRepository()
@@ -118,6 +118,52 @@ class CustomerService(BaseService):
           "date_birth": customer.date_birth,
           "address_customer": customer.address_customer,
           "is_enabled": customer.is_enabled
+        })
+      except (ValidationError, TypeError, AttributeError) as e:
+        raise HTTPException(status_code=422)
+      except Exception as e:
+        raise HTTPException(status_code=500)
+      
+  def get_logged_customer_details(self, customer_id: UUID):
+    with db_manager.get_session() as session:
+      try: 
+        user = self.user_repository.get_by_id(session, customer_id)
+        if user is None: raise TypeError("Invalid response")
+        customer = self.customer_repository.get_by_id(session, customer_id)
+        if customer is None: raise TypeError("Invalid response")
+        return LoggedCustomerDetails.model_validate({
+          "id": user.id,
+          "email": user.email,
+          "name_customer": customer.name_customer,
+          "surname": customer.surname,
+          "date_birth": customer.date_birth,
+          "address_customer": customer.address_customer,
+          "created_at": user.created_at,
+          "updated_at": customer.updated_at,
+          "reservations": self.reservation_repository.logged_customer_res_count(session, customer_id)
+        })
+      except (ValidationError, TypeError, AttributeError) as e:
+        raise HTTPException(status_code=422)
+      except Exception as e:
+        raise HTTPException(status_code=500)
+
+  def put_update(self, customer_id: UUID, updatedData):
+    with db_manager.get_session() as session:
+      try: 
+        user = self.user_repository.get_by_id(session, customer_id)
+        if user is None: raise TypeError("Invalid response")
+        customer = self.customer_repository.update(session, customer_id, **updatedData.model_dump())
+        if customer is None: raise TypeError
+        return LoggedCustomerDetails.model_validate({
+          "id": user.id,
+          "email": user.email,
+          "name_customer": customer.name_customer,
+          "surname": customer.surname,
+          "date_birth": customer.date_birth,
+          "address_customer": customer.address_customer,
+          "created_at": user.created_at,
+          "updated_at": customer.updated_at,
+          "reservations": self.reservation_repository.logged_customer_res_count(session, customer_id)
         })
       except (ValidationError, TypeError, AttributeError) as e:
         raise HTTPException(status_code=422)

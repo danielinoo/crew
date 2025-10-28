@@ -247,7 +247,6 @@ class CruiseService(BaseService):
             except Exception as e:
                 raise HTTPException(status_code=500)
 
-    
     def get_stat(self):
         with db_manager.get_session() as session:
             return self.cruise_repository.get_stat(session)

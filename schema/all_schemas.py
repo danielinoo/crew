@@ -3,7 +3,7 @@ import decimal
 from typing import List, Literal, Optional
 from uuid import UUID
 from dateutil import parser
-from pydantic import BaseModel, ConfigDict, EmailStr, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_serializer, model_validator
 from schema.base_schema import ModelBaseInfo
 from schema.custom_types import NonEmptyStr
 
@@ -281,10 +281,11 @@ class DestinationLimitInfo(BaseModel):
     is_enabled : bool
     class Config:
         orm_mode = True
+
 class BaseItinerarySchema(ModelBaseInfo):
     name_itinerary: str
     is_enabled: bool
-    destinations: List[DestinationLimitInfo]
+    destinations: Optional[List[DestinationLimitInfo]] = None
 
     class Config:
         orm_mode = True
@@ -354,6 +355,18 @@ class CruiseSummary(BaseModel):
 class ItineraryReservations(BaseModel):
     itinerary_name: str
     count_reservations : int
+
+class ReservationsChart(BaseModel):
+    continent: str
+    itineraries: List[ItineraryReservations | None]
+    tot_res: int = Field(default=0)
+
+    class Config:
+        orm_mode = True
+
+    @field_serializer("tot_res")
+    def compute_tot_res(self, value, info):
+        return sum(it.count_reservations for it in self.itineraries)
 
 class SummaryItinerary(BaseModel):
     id: UUID

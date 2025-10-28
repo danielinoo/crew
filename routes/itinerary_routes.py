@@ -2,7 +2,7 @@ from typing import Annotated, List, Optional
 from uuid import UUID
 from fastapi import APIRouter, Body, Depends
 from models.itinerary import Itinerary
-from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, FilterInput, ItineraryReservations, ItineraryUpdateSchema, SummaryItinerary,  UserSchema, newItinerany
+from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, FilterInput, ItineraryUpdateSchema, ReservationsChart, SummaryItinerary,  UserSchema, newItinerany
 from service.itinerary_service import ItineraryService
 from utility.dependencies import is_user_authorized, session_user
 from utility.exceptions import NotFoundError
@@ -26,9 +26,9 @@ def get_itinerary_summary():
 def get_itinerary_summary(text: Optional[str] = Body(None)):
     return itinerary_service.get_summary(text)
 
-@router.get("/reservations", response_model=List[ItineraryReservations]) 
-def get_reservations(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
-    return itinerary_service.get_itinerary_reservation()
+@router.get("/reservations_chart", response_model=List[ReservationsChart])
+def get_continents_reservations(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+    return itinerary_service.get_continents_reservations() 
 
 @router.get("/{itinerary_id}", response_model=AllItineraryInfo)
 def get_itinerary(itinerary_id: UUID):

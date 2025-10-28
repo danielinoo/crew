@@ -2,7 +2,7 @@ from typing import Optional
 from uuid import UUID
 from fastapi import HTTPException
 from pydantic import ValidationError
-from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, ItineraryReservations, SummaryItinerary
+from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, ItineraryReservations, ReservationsChart, SummaryItinerary
 from repository.destination_repository import DestinationRepository
 from repository.itinerary_repository import ItineraryRepository
 from service.base_service import BaseService
@@ -81,33 +81,38 @@ class ItineraryService(BaseService):
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422)
             
-    def get_itinerary_reservation(self):
+    def get_continents_reservations(self):
         with db_manager.get_session() as session:
             try:
-                res_iti = self.itinerary_repository.get_itinerary_reservation(session)
-                if res_iti is None: raise TypeError
-                return [ItineraryReservations.model_validate({"itinerary_name": itinerary.name_itinerary, "count_reservations": sum(len(cruise.reservations) for cruise in itinerary.cruises)}, from_attributes=True) for itinerary in res_iti]
-            except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422)
-
+                continents = ["Europe", "North America", "South America", "Central America", "Asia", "Africa", "Oceania"]
+                return [ReservationsChart.model_validate({
+                    "continent": continent,
+                    "itineraries": self.itinerary_repository.get_itinerary_reservations(session, continent)
+                }, from_attributes=True) for continent in continents]
+            except ValidationError as e:
+                raise HTTPException(status_code=422, detail=e)
+            except Exception:
+                raise HTTPException(status_code=500)
     
     def get_summary(self, text: Optional[str] = None):
         with db_manager.get_session() as session:
-            results = self.itinerary_repository.get_summary(session,text = text)
-
-            summary_list = [
-                SummaryItinerary(
-                    id=row.id,
-                    name_itinerary=row.name_itinerary,
-                    is_enabled=row.is_enabled,
-                    count_cruise=row.count_cruise,
-                    count_destination=row.count_destination
-                )
-                for row in results
-                if row.count_cruise > 0 and row.count_destination > 0  #ci deve essere almeno 1 destinazione e una crociera
-            ]
-            return summary_list
-
+            try:
+                results = self.itinerary_repository.get_summary(session,text = text)
+                summary_list = [
+                    SummaryItinerary(
+                        id=row.id,
+                        name_itinerary=row.name_itinerary,
+                        is_enabled=row.is_enabled,
+                        count_cruise=row.count_cruise,
+                        count_destination=row.count_destination
+                    )
+                    for row in results
+                    if row.count_cruise > 0 and row.count_destination > 0  #ci deve essere almeno 1 destinazione e una crociera
+                ]
+                return summary_list
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)
+            
     def remove_destination(self, itinerary_id: UUID, destination_id: UUID):
         with db_manager.get_session() as session:
             try: 

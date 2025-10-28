@@ -8,6 +8,7 @@ from models.reservation import Reservation
 from models.destination import Destination
 from models.itinerary import Itinerary
 from repository.base_repository import BaseRepository
+from schema.all_schemas import ItineraryReservations
 
 class ItineraryRepository(BaseRepository[Itinerary]):
     def __init__(self):
@@ -26,19 +27,26 @@ class ItineraryRepository(BaseRepository[Itinerary]):
         session.refresh(itinerary)
         return itinerary
     
-    def get_itinerary_reservation(self, session: Session):
-        return (session.query(Itinerary)
+    def get_itinerary_reservations(self, session: Session, continent: str):
+        itineraries = (session.query(Itinerary)
             .options(
                 selectinload(Itinerary.cruises)
                     .selectinload(Cruise.reservations)
                         .load_only(Reservation.id),
                 load_only(Itinerary.name_itinerary),
-                with_loader_criteria(Cruise, Cruise.is_enabled == True),
-                with_loader_criteria(Reservation, Reservation.is_enabled == True)
+                #with_loader_criteria(Cruise, Cruise.is_enabled == True),
+                with_loader_criteria(Reservation, Reservation.is_enabled == True),
             ).filter(
                 Itinerary.is_enabled == True,
-            ) .all()
+            ).filter(
+                Itinerary.destinations.any(Destination.continent == continent)
+            ).all()
         )
+        iti_res = [ItineraryReservations.model_validate({
+            "itinerary_name": itinerary.name_itinerary,
+            "count_reservations": sum(len(cruise.reservations) for cruise in itinerary.cruises)
+        }) for itinerary in itineraries]
+        return iti_res
     
     def get_summary(self, session: Session, text: Optional[str] = None):
         query = (

@@ -1,7 +1,8 @@
 from datetime import datetime
 from typing import Optional
+from uuid import UUID
 import sqlalchemy
-from sqlalchemy.orm import Session, selectinload, load_only
+from sqlalchemy.orm import Session, selectinload, load_only, joinedload
 from models.cab_res import CabRes
 from models.cabins import Cabin
 from models.cruise import Cruise
@@ -129,3 +130,25 @@ class ReservationRepository(BaseRepository[Reservation]):
     
     def logged_customer_res_count(self, session: Session, customer_id):
         return session.query(func.count(self.model.id).filter(self.model.customer_id == customer_id)).scalar()
+
+    def filter_reservations(
+        self, 
+        session: Session, 
+        customer_id: UUID, 
+        column_sort: Optional[str] = None, 
+        ascending: bool = True, 
+        skip: int = 0, 
+        limit: int = 100
+    ):
+        query = (
+            session.query(self.model)
+            .join(Cruise, self.model.cruise_id == Cruise.id)
+            .options(joinedload(self.model.cruise))  
+            .filter(self.model.customer_id == customer_id)
+        )
+        if column_sort:
+            sort_attr = getattr(Cruise, column_sort)  
+            order_func = asc if ascending else desc
+            query = query.order_by(order_func(sort_attr))
+        query = query.offset(skip).limit(limit)
+        return query.all()

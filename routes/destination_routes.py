@@ -55,7 +55,7 @@ def get_list_places(destination_id: UUID):
     return places
 
 @router.post("", response_model=AllDestinationInfo)
-def create_destination(destination: DestinationCreationSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+def create_destination(destination: DestinationCreationSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return destination_service.add_dest(destination)
 
 @router.put("/{destination_id}", response_model=AllDestinationInfo) 

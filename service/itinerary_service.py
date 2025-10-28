@@ -2,7 +2,7 @@ from typing import Optional
 from uuid import UUID
 from fastapi import HTTPException
 from pydantic import ValidationError
-from schema.all_schemas import AllItineraryInfo, ItineraryReservations, SummaryItinerary
+from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, ItineraryReservations, SummaryItinerary
 from repository.destination_repository import DestinationRepository
 from repository.itinerary_repository import ItineraryRepository
 from service.base_service import BaseService
@@ -18,7 +18,36 @@ class ItineraryService(BaseService):
         self.destination_repository = DestinationRepository()
         super().__init__(self.itinerary_repository)
 
-    def add_destination(self, itinerary_id: UUID, destination_id: UUID):
+    def get_all_itineraries(self):
+        with db_manager.get_session() as session:
+            try:
+                itineraries = self.itinerary_repository.get_list_itinerary(session)
+                
+                # Assicuriamoci di leggere le destinazioni dentro la sessione
+                result = []
+                for itinerary in itineraries:
+                    destinations = [
+                        {"id": d.id, "name_destination": d.name_destination, "is_enabled": d.is_enabled}
+                        for d in itinerary.destinations
+                    ]
+                    result.append({
+                        "id": itinerary.id,
+                        "name_itinerary": itinerary.name_itinerary,
+                        "created_at": itinerary.created_at,
+                        "updated_at": itinerary.updated_at,
+                        "is_enabled": itinerary.is_enabled,
+                        "destinations": destinations
+                    })
+                
+                return [BaseItinerarySchema.model_validate(i) for i in result]
+
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422, detail=str(e))
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=str(e))
+        
+
+    def add_destination(self, itinerary_id, destination_id):
         with db_manager.get_session() as session:
             try:
                 itinerary = self.itinerary_repository.get_by_id(session, itinerary_id)

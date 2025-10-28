@@ -13,6 +13,13 @@ class ItineraryRepository(BaseRepository[Itinerary]):
     def __init__(self):
         super().__init__(Itinerary)
 
+    def get_list_itinerary(self, session: Session):
+        return (session.query(Itinerary)
+            .options(
+                selectinload(Itinerary.destinations) 
+            ).all()
+        )
+
     def add_destination(self, session: Session, itinerary: Itinerary, destination: Destination):
         itinerary.destinations.append(destination)
         session.commit()

@@ -93,6 +93,7 @@ class ReservationSchema(ModelBaseInfo):
 
 class PlaceBaseSchema(BaseModel):
     name_place: str
+    img_url: Optional[str] = None
 
     class Config:
         orm_mode = True
@@ -116,12 +117,6 @@ class BaseShipSchema(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-class BaseItinerarySchema(ModelBaseInfo):
-    name_itinerary: str
-    is_enabled: bool
-
-    class Config:
-        orm_mode = True
 
 class BaseDestinationSchema(BaseModel):
     id: UUID
@@ -176,6 +171,7 @@ class AllShipInfo(BaseShipSchema):
 
 class AllItineraryInfo(ModelBaseInfo):
     name_itinerary : str
+    is_enabled: Optional[bool] = None
     cruises: List[BaseCruiseSchema]
     destinations: List[BaseDestinationSchema]
     
@@ -285,6 +281,14 @@ class DestinationLimitInfo(BaseModel):
     is_enabled : bool
     class Config:
         orm_mode = True
+class BaseItinerarySchema(ModelBaseInfo):
+    name_itinerary: str
+    is_enabled: bool
+    destinations: List[DestinationLimitInfo]
+
+    class Config:
+        orm_mode = True
+
 
 class placeBase(BaseModel):
     id: UUID

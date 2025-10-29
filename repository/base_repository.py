@@ -102,20 +102,41 @@ class BaseRepository(Generic[T]):
             session.rollback()
             raise e
 
-    def filter_all( self, session: Session, column_sort: Optional[str] = None, ascending: bool = True, columns_search: Optional[str] = None, text: Optional[str] = None, skip: int = 0, limit: int = 100 ):
+    def filter_all(
+        self,
+        session: Session,
+        column_sort: Optional[str] = None,
+        order: Optional[str] = "asc",  # solo order
+        columns_search: Optional[str] = None,
+        text: Optional[str] = None,
+        skip: int = 0,
+        limit: int = 100,
+    ):
+        # Normalizza order
+        if order is None:
+            order = "asc"
+        order = order.lower()
+        if order not in ("asc", "desc"):
+            raise ValueError("order must be 'asc' or 'desc'")
+        is_ascending = order == "asc"
+
+        # Carica tutte le colonne
         columns = [getattr(self.model, c.key) for c in inspect(self.model).mapper.column_attrs]
         query = session.query(self.model).options(load_only(*columns))
+
+        # Filtro testo
         if columns_search and text is not None:
             if not hasattr(self.model, columns_search):
                 raise ValueError(f"Model {self.model.__name__} has no column '{columns_search}'")
             column_attr = getattr(self.model, columns_search)
-            search_pattern = f"%{text}%"
-            query = query.filter(column_attr.ilike(search_pattern))
+            query = query.filter(column_attr.ilike(f"%{text}%"))
+
+        # Ordinamento
         if column_sort:
             if not hasattr(self.model, column_sort):
                 raise ValueError(f"Model {self.model.__name__} has no column '{column_sort}'")
             sort_attr = getattr(self.model, column_sort)
-            order_func = asc if ascending else desc
-            query = query.order_by(order_func(sort_attr))
+            query = query.order_by(asc(sort_attr) if is_ascending else desc(sort_attr))
+
         query = query.offset(skip).limit(limit)
         return query.all()

@@ -84,24 +84,35 @@ class ReservationRepository(BaseRepository[Reservation]):
                     load_only(Reservation.customer_id)
                 ).filter(Reservation.is_enabled == True).all())
     
-    def filter_summary(self, session: Session, column_sort: Optional[str] = None, ascending: bool = True, 
-        column_search: Optional[str] = None, text: Optional[str] = None, skip: int = 0, limit: int = 100):
-        query = (session.query(Reservation)
-                .join(User, User.id == Reservation.customer_id)
-                .join(Cruise, Cruise.id == Reservation.cruise_id)
-                .options(
-                    selectinload(Reservation.cruise)
-                        .load_only(Cruise.id, Cruise.name_cruise),
-                    selectinload(Reservation.cabins)
-                        .load_only(Cabin.num_places),
-                    load_only(Reservation.customer_id, Reservation.cruise_id, Reservation.id)
-                ).filter(Reservation.is_enabled == True))
+    def filter_summary(
+        self,
+        session: Session,
+        column_sort: Optional[str] = None,
+        order: Optional[str] = "asc",
+        column_search: Optional[str] = None,
+        text: Optional[str] = None,
+        skip: int = 0,
+        limit: int = 100
+    ):
+        query = (
+            session.query(Reservation)
+            .join(User, User.id == Reservation.customer_id)
+            .join(Cruise, Cruise.id == Reservation.cruise_id)
+            .options(
+                selectinload(Reservation.cruise).load_only(Cruise.id, Cruise.name_cruise),
+                selectinload(Reservation.cabins).load_only(Cabin.num_places),
+                load_only(Reservation.customer_id, Reservation.cruise_id, Reservation.id)
+            )
+            .filter(Reservation.is_enabled == True)
+        )
         if column_search and text is not None:
             search_pattern = f"%{text}%"
             if column_search == "customer_email":
                 query = query.filter(User.email.ilike(search_pattern))
             elif hasattr(Reservation, column_search):
                 query = query.filter(getattr(Reservation, column_search).ilike(search_pattern))
+            elif hasattr(Cruise, column_search):
+                query = query.filter(getattr(Cruise, column_search).ilike(search_pattern))
             else:
                 raise ValueError(f"Column '{column_search}' not found for search")
         if column_sort:
@@ -113,10 +124,12 @@ class ReservationRepository(BaseRepository[Reservation]):
                 sort_attr = getattr(Cruise, column_sort)
             else:
                 raise ValueError(f"Cannot sort by column '{column_sort}'")
-            order_func = asc if ascending else desc
-            query = query.order_by(order_func(sort_attr))
+            is_ascending = order.lower() == "asc"
+            query = query.order_by(asc(sort_attr) if is_ascending else desc(sort_attr))
+
         query = query.offset(skip).limit(limit)
         return query.all()
+
     
     def create_cab_res(self, session: Session, reservation_id, cabin_id):
         cabin_price = session.execute(sqlalchemy.select(Cabin.price).filter(Cabin.id == cabin_id)).first()

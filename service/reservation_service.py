@@ -90,7 +90,7 @@ class ReservationService(BaseService):
     def filter_summary(self, filters: FilterInput) -> List[ReservationSummarySchema]:
         with db_manager.get_session() as session:
             try: 
-                reservations = self.reservation_repository.filter_summary(session=session,column_search= filters.column_search,text= filters.text, column_sort = filters.column_sort, ascending = filters.order)
+                reservations = self.reservation_repository.filter_summary(session=session,column_search= filters.column_search,text= filters.text, column_sort = filters.column_sort, order = filters.order)
                 if reservations is None: raise TypeError
                 return [ReservationSummarySchema.model_validate({
                     "cruise_id": res.cruise.id,

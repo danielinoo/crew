@@ -81,4 +81,4 @@ class BaseService:
 
     def filter_all(self,filters: FilterInput):
         with db_manager.get_session() as session:
-            return self._repository.filter_all(session, column_sort = filters.column_sort, ascending = filters.order, columns_search = filters.column_search, text = filters.text)
+            return self._repository.filter_all(session, column_sort = filters.column_sort, order = filters.order, columns_search = filters.column_search, text = filters.text)

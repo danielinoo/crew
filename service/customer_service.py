@@ -115,7 +115,9 @@ class CustomerService(BaseService):
           "surname": customer.surname,
           "date_birth": customer.date_birth,
           "address_customer": customer.address_customer,
-          "is_enabled": customer.is_enabled
+          "is_enabled": customer.is_enabled,
+          "created_at": user.created_at,
+          "updated_at": user.updated_at
         })
       except (ValidationError, TypeError, AttributeError) as e:
         raise HTTPException(status_code=422)

@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from shapely import Point
 from models.destination import Destination
 from repository.destination_repository import DestinationRepository
-from schema.all_schemas import DestinationDetails, DestinationMapData, ItineraryMap, SearchDestinations, DestinationCreationSchema
+from schema.all_schemas import DestinationDetails, DestinationMapData, ItineraryLimitInfo, SearchDestinations, DestinationCreationSchema
 from schema.all_schemas import SearchDestinations
 from service.base_service import BaseService
 from database.database_manager import db_manager
@@ -43,7 +43,7 @@ class DestinationService(BaseService):
                         is_enabled=destination.is_enabled,
                         img_url=destination.img_url if destination.img_url else None,
                         itineraries=[
-                            ItineraryMap(
+                            ItineraryLimitInfo(
                                 id=iti.id,
                                 name_itinerary=iti.name_itinerary
                             )
@@ -94,7 +94,7 @@ class DestinationService(BaseService):
                     is_enabled=destination.is_enabled,
                     img_url=destination.img_url if destination.img_url else None,
                     itineraries=[
-                        ItineraryMap(id=iti.id, name_itinerary=iti.name_itinerary)
+                        ItineraryLimitInfo(id=iti.id, name_itinerary=iti.name_itinerary)
                         for iti in destination.itineraries
                     ]
                 )

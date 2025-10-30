@@ -33,7 +33,9 @@ class CustomerDB(BaseModel):
     
 class TotalCustomerSchema(UserSchema, CustomerDB):
     is_enabled: bool
-
+    created_at: datetime
+    updated_at: datetime
+    
     class Config:
         orm_mode = True
 
@@ -466,15 +468,6 @@ class CruiseFiltersInput(BaseModel):
             if parser.parse(self.date_start) > parser.parse(self.date_end):
                 raise ValueError("Start date can't be greater than end date")
         return self
-    
-
-
-class ItineraryMap(BaseModel):
-    id: UUID
-    name_itinerary: str
-
-    class Config:
-        orm_mode = True
 
 class DestinationMapData(BaseModel):
     id: UUID
@@ -483,9 +476,7 @@ class DestinationMapData(BaseModel):
     longitude: float
     is_enabled: bool
     img_url : Optional[str]
-    itineraries: List[
-        ItineraryMap
-    ]
+    itineraries: List[ItineraryLimitInfo]
 
     class Config:
         orm_mode = True

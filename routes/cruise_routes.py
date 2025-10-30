@@ -1,10 +1,10 @@
 from typing import Annotated, List
 from uuid import UUID
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Depends
 from models.cruise import Cruise
 from service.ship_service import ShipService
 from utility.dependencies import is_user_authorized, session_user
-from schema.all_schemas import BaseCruiseSchema, CabinDB, CabinsFiltersInput, CabinsListData, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersInput, CruiseListData, CruiseSummary, CruiseUpdateSchema, DepArrDelete, DepArrInput, DepArrOutput, DepArrSchema, FilterInput, StatData, UserSchema, CruiseResponse
+from schema.all_schemas import BaseCruiseSchema, CabinDB, CabinsFiltersInput, CabinsListData, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersInput, CruiseListData, CruiseSummary, CruiseUpdateSchema, DepArrDelete, DepArrInput, DepArrOutput, FilterInput, StatData, UserSchema, CruiseResponse
 from service.cruise_service import CruiseService
 from utility.exceptions import NotFoundError
 
@@ -94,4 +94,3 @@ def get_filtered_cabins(cruise_id: UUID, data: CabinsFiltersInput):
     if not isinstance(cruise, Cruise):
         raise TypeError("Invalid response")
     return ship_service.get_filtered_cabins(cruise.ship_id, cruise_id, data.singola, data.doppia, data.famigliare, data.min_price, data.max_price)
-

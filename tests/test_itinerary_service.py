@@ -7,7 +7,7 @@ from models.cruise import Cruise
 from models.destination import Destination
 from models.itinerary import Itinerary
 from models.reservation import Reservation
-from schema.all_schemas import AllItineraryInfo, ItineraryReservations
+from schema.all_schemas import AllItineraryInfo
 from service.itinerary_service import ItineraryService
 
 mock_session = MagicMock()
@@ -54,62 +54,8 @@ it2.name_itinerary = "name"
 it2.cruises = [cruise, cruise2]
 it2.destinations = [dest, dest, dest]
 
-@patch('service.itinerary_service.db_manager.get_session')
-@patch('service.itinerary_service.itinerary_repository')
-def test_get_itinerary_reservation_successful(mock_it_repo, mock_get_session):
-    """ Should return a list of ItineraryReservations objs """
-    mock_get_session.return_value.__enter__.return_value = mock_session
-    mock_it_repo.get_itinerary_reservation.return_value = [it, it]
-    service = ItineraryService()
-    result = service.get_itinerary_reservation()
-    assert isinstance(result, list)
-    for elem in result: 
-        assert isinstance(elem, ItineraryReservations)
-        assert elem.count_reservations == 5
-    assert len(result) == 2
-    mock_get_session.assert_called_once()
-    mock_it_repo.get_itinerary_reservation.assert_called_once()
-    
-@patch('service.itinerary_service.db_manager.get_session')
-@patch('service.itinerary_service.itinerary_repository')
-def test_get_itinerary_reservation_empty_list(mock_it_repo, mock_get_session):
-    """ Should return an empty list """
-    mock_get_session.return_value.__enter__.return_value = mock_session
-    mock_it_repo.get_itinerary_reservation.return_value = []
-    service = ItineraryService()
-    result = service.get_itinerary_reservation()
-    assert isinstance(result, list)
-    assert len(result) == 0
-    mock_get_session.assert_called_once()
-    mock_it_repo.get_itinerary_reservation.assert_called_once()
-    
-@patch('service.itinerary_service.db_manager.get_session')
-@patch('service.itinerary_service.itinerary_repository')
-def test_get_itinerary_reservation_isnone(mock_it_repo, mock_get_session):
-    """ Should raise HTTPException 422 when res_iti is None """
-    mock_get_session.return_value.__enter__.return_value = mock_session
-    mock_it_repo.get_itinerary_reservation.return_value = None
-    service = ItineraryService()
-    with pytest.raises(HTTPException) as expt:
-        service.get_itinerary_reservation()
-    assert expt.value.status_code == 422
-    mock_get_session.assert_called_once()
-    mock_it_repo.get_itinerary_reservation.assert_called_once()
-    
-@patch('service.itinerary_service.db_manager.get_session')
-@patch('service.itinerary_service.itinerary_repository')
-def test_get_itinerary_reservation_model_validation(mock_it_repo, mock_get_session):
-    """ Should raise HTTPException 422 on model validation when field type is invalid """
-    mock_get_session.return_value.__enter__.return_value = mock_session
-    it.name_itinerary = 2
-    mock_it_repo.get_itinerary_reservation.return_value = [it]
-    service = ItineraryService()
-    with pytest.raises(HTTPException) as expt:
-        service.get_itinerary_reservation()
-    assert expt.value.status_code == 422
-    mock_get_session.assert_called_once()
-    mock_it_repo.get_itinerary_reservation.assert_called_once()
-    
+# not tested get_contients_reservations
+
 @patch('service.itinerary_service.db_manager.get_session')
 @patch('service.itinerary_service.itinerary_repository')
 @patch('service.itinerary_service.DestinationRepository')

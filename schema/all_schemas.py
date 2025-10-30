@@ -296,6 +296,13 @@ class DestinationLimitInfo(BaseModel):
     class Config:
         orm_mode = True
 
+class ItineraryLimitInfo(BaseModel):
+    name_itinerary: str
+    id: UUID
+
+    class Config:
+        orm_mode = True
+
 class BaseItinerarySchema(ModelBaseInfo):
     name_itinerary: str
     is_enabled: bool

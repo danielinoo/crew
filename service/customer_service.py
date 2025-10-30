@@ -42,8 +42,8 @@ class CustomerService(BaseService):
     with db_manager.get_session() as session:
         try:
             reservations = self.customer_repository.query_lite_res(session, customer_id)
-            if not reservations:
-                raise TypeError("No reservations found")
+            if reservations is None:
+                raise TypeError
             results = [
                 CustomerReservationInfo.model_validate({
                     "customer_id": res.customer.id,
@@ -62,15 +62,13 @@ class CustomerService(BaseService):
                     } for cabin in res.cabins],
                     "cancelled": bool(res.cancelled) if res.cancelled is not None else False,
                     "cancelled_at": res.cancelled_at,
-                    "price": decimal.Decimal(str(self.reservation_repository.get_total_price(session, res.id) or 0))
+                    "price": self.reservation_repository.get_total_price(session, res.id)
                 })
                 for res in reservations
             ]
             for r in results:
                 print(r.model_dump())
-
             return results
-
         except ValidationError as e:
             raise HTTPException(status_code=422, detail=e.errors())
         except (TypeError, AttributeError) as e:

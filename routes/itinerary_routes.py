@@ -2,7 +2,7 @@ from typing import Annotated, List, Optional
 from uuid import UUID
 from fastapi import APIRouter, Body, Depends
 from models.itinerary import Itinerary
-from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, FilterInput, ItineraryUpdateSchema, ReservationsChart, SummaryItinerary,  UserSchema, newItinerany
+from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, FilterInput, ItineraryLimitInfo, ItineraryUpdateSchema, ReservationsChart, SummaryItinerary,  UserSchema, newItinerany
 from service.itinerary_service import ItineraryService
 from utility.dependencies import is_user_authorized, session_user
 from utility.exceptions import NotFoundError
@@ -15,8 +15,12 @@ router = APIRouter(
 itinerary_service = ItineraryService()
 
 @router.get("", response_model=List[BaseItinerarySchema])
-def get_itinerary_list():
+def get_itinerary_list_with_destinations():
     return itinerary_service.get_all_itineraries()
+
+@router.get("/limitInfo", response_model=List[ItineraryLimitInfo])
+def get_itinerary_list():
+    return itinerary_service.get_list()
 
 @router.get("/summary", response_model=List[SummaryItinerary])
 def get_itinerary_summary():
@@ -65,7 +69,6 @@ def add_destination(itinerary_id: UUID, destination_id: UUID, session: session_u
 
 @router.put("/remove_destination/{itinerary_id}", response_model=bool)
 def remove_destination(itinerary_id: UUID, destination_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
-    print("\n\n\n CALLING REMOVE DESTINATION \n\n\n")
     return itinerary_service.remove_destination(itinerary_id, destination_id)
 
 @router.post("/filter", response_model=List[BaseItinerarySchema])

@@ -12,6 +12,7 @@ place = create_autospec(Place, instance=True)
 place.id = uuid4()
 place.name_place = "name"
 place.is_enabled = True
+place.img_url = "string"
 
 @patch('service.place_service.db_manager.get_session')
 @patch('service.place_service.PlaceRepository')

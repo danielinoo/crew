@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 import pytest
 from models.itinerary import Itinerary
 from routes.list_routes import main_routers
-from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, ItineraryReservations
+from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, ItineraryLimitInfo, ItineraryReservations, ReservationsChart
 
 app = FastAPI()
 app.include_router(main_routers)
@@ -23,9 +23,20 @@ mocked_baseItinerarySchema = BaseItinerarySchema(
     is_enabled=True
 )
 
+itineraryLimitInfo = ItineraryLimitInfo(
+    id=uuid4(),
+    name_itinerary="Mediterranean Escape",
+)
+
 mocked_itineraryReservations = ItineraryReservations(
     itinerary_name="Mediterranean Escape",
     count_reservations=160
+)
+
+reservations_chart = ReservationsChart(
+    continent="Europe",
+    itineraries=[mocked_itineraryReservations, mocked_itineraryReservations],
+    tot_res=100
 )
 
 mocked_allItineraryInfo = AllItineraryInfo(
@@ -49,8 +60,8 @@ destination_id = uuid4()
 @patch('routes.itinerary_routes.itinerary_service')
 def test_get_itinerary_list_successful(mock_service):
     """ Should return 200 OK and a list of BaseItinerarySchema obj """
-    mock_service.get_list.return_value = [mocked_baseItinerarySchema]
-    response = client.get(base_url)
+    mock_service.get_list.return_value = [itineraryLimitInfo]
+    response = client.get(f"{base_url}/limitInfo")
     assert response.status_code == 200
     mock_service.get_list.assert_called_once()
 
@@ -58,73 +69,73 @@ def test_get_itinerary_list_successful(mock_service):
 def test_get_itinerary_list_empty(mock_service):
     """ Should return 200 OK and an empty list """
     mock_service.get_list.return_value = []
-    response = client.get(base_url)
+    response = client.get(f"{base_url}/limitInfo")
     assert response.status_code == 200
     mock_service.get_list.assert_called_once()
 
 @patch('routes.itinerary_routes.itinerary_service')
-def test_get_itinerary_invalid_response(mock_service):
+def test_get_itinerary_list_invalid_response(mock_service):
     """ Should raise ResponseValidationError """
     mock_service.get_list.return_value = [mocked_itineraryReservations]
     with pytest.raises(ResponseValidationError):
-        client.get(base_url)
+        client.get(f"{base_url}/limitInfo")
     mock_service.get_list.assert_called_once()
 
 @patch('routes.itinerary_routes.itinerary_service')
-def test_get_itinerary_none_response(mock_service):
+def test_get_itinerary_list_none_response(mock_service):
     """ Should raise ResponseValidationError """
     mock_service.get_list.return_value = None
     with pytest.raises(ResponseValidationError):
-        client.get(base_url)
+        client.get(f"{base_url}/limitInfo")
     mock_service.get_list.assert_called_once()
     
 @patch('routes.itinerary_routes.itinerary_service')
 def test_get_reservations_no_user(mock_service, client_mocked_session_user_error):
     """ Should return 401 AuthError and message Token non presente """
-    response = client_mocked_session_user_error.get(f"{base_url}/reservations")
+    response = client_mocked_session_user_error.get(f"{base_url}/reservations_chart")
     assert response.status_code == 401
     assert response.json()["detail"] == "Token non presente"
-    mock_service.get_itinerary_reservation.assert_not_called()
+    mock_service.get_continents_reservations.assert_not_called()
 
 @patch('routes.itinerary_routes.itinerary_service')
 def test_get_reservations_unauthorized(mock_service, client_mocked_session_user_unauthorized):
     """ Should return 403 Fobridden and message Utente non autorizzato """
-    response = client_mocked_session_user_unauthorized.get(f"{base_url}/reservations")
+    response = client_mocked_session_user_unauthorized.get(f"{base_url}/reservations_chart")
     assert response.status_code == 403
     assert response.json()["detail"] == "Utente non autorizzato"
-    mock_service.get_itinerary_reservation.assert_not_called()
+    mock_service.get_continents_reservations.assert_not_called()
     
 @patch('routes.itinerary_routes.itinerary_service')
 def test_get_reservations_successful(mock_service, client_mocked_session_user):
     """ Should return 200 OK and a list of ItineraryReservations obj """
-    mock_service.get_itinerary_reservation.return_value = [mocked_itineraryReservations]
-    response = client_mocked_session_user.get(f"{base_url}/reservations")
+    mock_service.get_continents_reservations.return_value = [reservations_chart]
+    response = client_mocked_session_user.get(f"{base_url}/reservations_chart")
     assert response.status_code == 200
-    mock_service.get_itinerary_reservation.assert_called_once()
+    mock_service.get_continents_reservations.assert_called_once()
 
 @patch('routes.itinerary_routes.itinerary_service')
 def test_get_reservations_empty_list(mock_service, client_mocked_session_user):
     """ Should return 200 OK and an empty list """
-    mock_service.get_itinerary_reservation.return_value = []
-    response = client_mocked_session_user.get(f"{base_url}/reservations")
+    mock_service.get_continents_reservations.return_value = []
+    response = client_mocked_session_user.get(f"{base_url}/reservations_chart")
     assert response.status_code == 200
-    mock_service.get_itinerary_reservation.assert_called_once()
+    mock_service.get_continents_reservations.assert_called_once()
 
 @patch('routes.itinerary_routes.itinerary_service')
 def test_get_reservations_invalid_response(mock_service, client_mocked_session_user):
     """ Should raise ResponseValidationError """
-    mock_service.get_itinerary_reservation.return_value = [mocked_baseItinerarySchema]
+    mock_service.get_continents_reservations.return_value = [mocked_baseItinerarySchema]
     with pytest.raises(ResponseValidationError):
-        client_mocked_session_user.get(f"{base_url}/reservations")
-    mock_service.get_itinerary_reservation.assert_called_once()
+        client_mocked_session_user.get(f"{base_url}/reservations_chart")
+    mock_service.get_continents_reservations.assert_called_once()
 
 @patch('routes.itinerary_routes.itinerary_service')
 def test_get_reservations_none_response(mock_service, client_mocked_session_user):
     """ Should raise ResponseValidationError """
-    mock_service.get_itinerary_reservation.return_value = None
+    mock_service.get_continents_reservations.return_value = None
     with pytest.raises(ResponseValidationError):
-        client_mocked_session_user.get(f"{base_url}/reservations")
-    mock_service.get_itinerary_reservation.assert_called_once()
+        client_mocked_session_user.get(f"{base_url}/reservations_chart")
+    mock_service.get_continents_reservations.assert_called_once()
     
 @patch('routes.itinerary_routes.itinerary_service')
 def test_get_itinerary_successful(mock_service):

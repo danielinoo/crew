@@ -4,10 +4,8 @@ from uuid import UUID
 from fastapi import HTTPException
 from pydantic import BaseModel, ValidationError
 from models.cruise import Cruise
-from models.destination import Destination
 from repository.ship_repository import ShipRepository
 from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseListData, CruiseSummary, DepArrDelete, DepArrInput, DepArrOutput, FilterInput
-from models.dep_arr import DepArr
 from repository.cruise_repository import CruiseRepository
 from repository.destination_repository import DestinationRepository
 from service.base_service import BaseService
@@ -59,7 +57,7 @@ class CruiseService(BaseService):
             try: 
                 cruise_data = self.cruise_repository.get_cruise_details(session, cruise_id)
                 if not cruise_data: 
-                    raise NotFoundError("Cruise not found")
+                    raise NotFoundError
                 return AllCruiseInfo.model_validate({
                     "id": cruise_data.id,
                     "created_at": cruise_data.created_at,
@@ -99,7 +97,6 @@ class CruiseService(BaseService):
             except Exception as e:
                 raise HTTPException(status_code=500) 
 
-
     def get_depArr(self, cruise_id):
         with db_manager.get_session() as session:
             dep_arr_list = self.cruise_repository.get_depArr(session, cruise_id)
@@ -116,23 +113,22 @@ class CruiseService(BaseService):
                 for dep in dep_arr_list
             ]
 
-
     def add_destinations(self, cruise_id: UUID, data: List[DepArrInput]):
         with db_manager.get_session() as session:
             try:
                 cruise = self.cruise_repository.get_by_id(session, cruise_id)
-                if not cruise or not isinstance(cruise, Cruise):
-                    raise NotFoundError("Cruise not found")
+                if cruise is None: raise NotFoundError
+                if not isinstance(cruise, Cruise): raise TypeError
                 self.cruise_repository.add_many(session, cruise_id, data)
-
                 session.refresh(cruise)
                 return cruise
-
+            except NotFoundError:
+                raise HTTPException(status_code=404)
+            except TypeError:
+                raise HTTPException(status_code=422)
             except Exception as e:
                 session.rollback()
                 raise HTTPException(status_code=500, detail=str(e))
-
-
 
     def delete_destinations(self, cruise_id: UUID, data: List[DepArrDelete]):
         with db_manager.get_session() as session:
@@ -174,9 +170,9 @@ class CruiseService(BaseService):
             try: 
                 result = self.cruise_repository.add_img(session, cruise_id, file_name)
                 if not isinstance(result, Cruise):
-                    raise HTTPException(status_code=422)
+                    raise TypeError
                 return result
-            except Exception as e:
+            except TypeError:
                 raise HTTPException(status_code=422)
 
     def partizioni_nonordinate(self, guests: int, cabins: int):

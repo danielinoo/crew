@@ -82,6 +82,7 @@ def client_mocked_session_user_unauthorized(fake_user_customer):
 # 3) user does not exist
 @pytest.fixture
 def client_mocked_session_user_error():
+    
     async def override_get_current_user(request: Request, session=None):
         raise AuthError("Token non presente")
     

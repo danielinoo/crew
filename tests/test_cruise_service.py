@@ -10,7 +10,6 @@ from models.itinerary import Itinerary
 from models.ship import Ship
 from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseListData, CruiseSummary
 from service.cruise_service import CruiseService
-from utility.exceptions import NotFoundError
 
 mock_session = MagicMock()
 
@@ -198,6 +197,7 @@ def create_mock_cruise_data():
     mock_destination.continent = "North America"
     mock_destination.type_destination = "Divertente"
     mock_destination.is_enabled = True
+    mock_destination.img_url = "string"
 
     mock_deparr = create_autospec(DepArr, instance=True)
     mock_deparr.id = uuid4()
@@ -223,6 +223,8 @@ def create_mock_cruise_data():
     mock_cruise_data.type_cruise = "Per famiglia"
     mock_cruise_data.img_url = "string"
     mock_cruise_data.is_enabled = True
+    mock_cruise_data.created_at = datetime(2025, 9, 9, 10, 5)
+    mock_cruise_data.updated_at = datetime(2025, 9, 9, 10, 5)
     mock_cruise_data.ship = mock_ship
     mock_cruise_data.itinerary = mock_itinerary
     mock_cruise_data.destination_associations = [mock_deparr]
@@ -248,7 +250,7 @@ def test_get_cruise_details_isnone(mock_cruise_repo, mock_get_session):
     mock_get_session.return_value.__enter__.return_value = mock_session
     mock_cruise_repo.get_cruise_details.return_value = None
     service = CruiseService()
-    with pytest.raises(NotFoundError) as expt:
+    with pytest.raises(HTTPException) as expt:
         service.get_cruise_details(cruiseID)
     assert expt.value.status_code == 404
     mock_get_session.assert_called_once()
@@ -408,193 +410,74 @@ def test_add_img_returns_none(mock_cruise_repo, mock_get_session):
     mock_cruise_repo.add_img.assert_called_once()
 
 mocked_deparr = create_autospec(DepArr, instance=True)
-mocked_deparr.cruise_id = uuid4()
 mocked_deparr.destination_id = uuid4()
 mocked_deparr.arrive = datetime(2025, 10, 8, 9, 0)
 mocked_deparr.departure = datetime(2025, 10, 8, 10, 0)
 
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
-@patch('service.cruise_service.DestinationRepository')
-def test_add_destination_successful(mock_dest_repo, mock_cruise_repo, mock_get_session):
+def test_add_destinations_successful(mock_cruise_repo, mock_get_session):
     """ Should return Cruise obj """
     mock_session = MagicMock()
     mock_get_session.return_value.__enter__.return_value = mock_session
-    mock_cruise_repo.get_by_id.return_value = Cruise()
-    mock_dest_repo_instance = MagicMock()
-    mock_dest_repo_instance.get_by_id.return_value = Destination()
-    mock_dest_repo.return_value = mock_dest_repo_instance
-    association = mocked_deparr
-    mock_session.add.return_value = None
-    mock_session.commit.return_value = None
+    mock_cruise_repo.get_by_id.return_value = mocked_cruise
+    mock_cruise_repo.add_many.return_value = True
     mock_session.refresh.return_value = None
     service = CruiseService()
-    result = service.add_destination(mocked_deparr.cruise_id, mocked_deparr.arrive, mocked_deparr.departure, mocked_deparr.destination_id)
+    result = service.add_destinations(cruiseID, [mocked_deparr])
     assert isinstance(result, Cruise)
     mock_get_session.assert_called_once()
     mock_cruise_repo.get_by_id.assert_called_once()
-    mock_dest_repo_instance.get_by_id.assert_called_once()
-    mock_session.add.assert_called_once()
-    mock_session.commit.assert_called_once()
+    mock_cruise_repo.add_many.assert_called_once()
     mock_session.refresh.assert_called_once()
 
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
-@patch('service.cruise_service.DestinationRepository')
-def test_add_destination_cruise_isnone(mock_dest_repo, mock_cruise_repo, mock_get_session):
-    """ Should raise NotFoundError on cruise get_by_id """
+def test_add_destinations_cruise_isnone( mock_cruise_repo, mock_get_session):
+    """ Should raise HTTPException 404 on cruise get_by_id """
     mock_session = MagicMock()
     mock_get_session.return_value.__enter__.return_value = mock_session
     mock_cruise_repo.get_by_id.return_value = None
-    mock_dest_repo_instance = MagicMock()
-    mock_dest_repo.return_value = mock_dest_repo_instance
     service = CruiseService()
-    with pytest.raises(NotFoundError) as expt:
-        service.add_destination(mocked_deparr.cruise_id, mocked_deparr.arrive, mocked_deparr.departure, mocked_deparr.destination_id)
+    with pytest.raises(HTTPException) as expt:
+        service.add_destinations(cruiseID, [mocked_deparr])
     assert expt.value.status_code == 404
     mock_get_session.assert_called_once()
     mock_cruise_repo.get_by_id.assert_called_once()
-    mock_dest_repo_instance.get_by_id.assert_not_called()
-    mock_session.add.assert_not_called()
-    mock_session.commit.assert_not_called()
+    mock_cruise_repo.add_many.assert_not_called()
     mock_session.refresh.assert_not_called()
 
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
-@patch('service.cruise_service.DestinationRepository')
-def test_add_destination_cruise_invalid(mock_dest_repo, mock_cruise_repo, mock_get_session):
-    """ Should raise TypeError on cruise get_by_id """
+def test_add_destinations_cruise_invalid(mock_cruise_repo, mock_get_session):
+    """ Should raise HTTPException 422 on cruise get_by_id """
     mock_session = MagicMock()
     mock_get_session.return_value.__enter__.return_value = mock_session
     mock_cruise_repo.get_by_id.return_value = {"id": 4}
-    mock_dest_repo_instance = MagicMock()
-    mock_dest_repo.return_value = mock_dest_repo_instance
     service = CruiseService()
-    with pytest.raises(TypeError):
-        service.add_destination(mocked_deparr.cruise_id, mocked_deparr.arrive, mocked_deparr.departure, mocked_deparr.destination_id)
+    with pytest.raises(HTTPException):
+        service.add_destinations(cruiseID, [mocked_deparr])
     mock_get_session.assert_called_once()
     mock_cruise_repo.get_by_id.assert_called_once()
-    mock_dest_repo_instance.get_by_id.assert_not_called()
-    mock_session.add.assert_not_called()
-    mock_session.commit.assert_not_called()
+    mock_cruise_repo.add_many.assert_not_called()
     mock_session.refresh.assert_not_called()
 
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
-@patch('service.cruise_service.DestinationRepository')
-def test_add_destination_isnone(mock_dest_repo, mock_cruise_repo, mock_get_session):
-    """ Should raise NotFoundError on destination get_by_id """
-    mock_session = MagicMock()
-    mock_get_session.return_value.__enter__.return_value = mock_session
-    mock_cruise_repo.get_by_id.return_value = Cruise()
-    mock_dest_repo_instance = MagicMock()
-    mock_dest_repo_instance.get_by_id.return_value = None
-    mock_dest_repo.return_value = mock_dest_repo_instance
-    service = CruiseService()
-    with pytest.raises(NotFoundError) as expt:
-        service.add_destination(mocked_deparr.cruise_id, mocked_deparr.arrive, mocked_deparr.departure, mocked_deparr.destination_id)
-    assert expt.value.status_code == 404
-    mock_get_session.assert_called_once()
-    mock_cruise_repo.get_by_id.assert_called_once()
-    mock_dest_repo_instance.get_by_id.assert_called_once()
-    mock_session.add.assert_not_called()
-    mock_session.commit.assert_not_called()
-    mock_session.refresh.assert_not_called()
-
-@patch('service.cruise_service.db_manager.get_session')
-@patch('service.cruise_service.cruise_repository')
-@patch('service.cruise_service.DestinationRepository')
-def test_add_destination_invalid_response(mock_dest_repo, mock_cruise_repo, mock_get_session):
-    """ Should raise TypeError on destination get_by_id """
-    mock_session = MagicMock()
-    mock_get_session.return_value.__enter__.return_value = mock_session
-    mock_cruise_repo.get_by_id.return_value = Cruise()
-    mock_dest_repo_instance = MagicMock()
-    mock_dest_repo_instance.get_by_id.return_value = 1
-    mock_dest_repo.return_value = mock_dest_repo_instance
-    service = CruiseService()
-    with pytest.raises(TypeError):
-        service.add_destination(mocked_deparr.cruise_id, mocked_deparr.arrive, mocked_deparr.departure, mocked_deparr.destination_id)
-    mock_get_session.assert_called_once()
-    mock_cruise_repo.get_by_id.assert_called_once()
-    mock_dest_repo_instance.get_by_id.assert_called_once()
-    mock_session.add.assert_not_called()
-    mock_session.commit.assert_not_called()
-    mock_session.refresh.assert_not_called()
-
-@patch('service.cruise_service.db_manager.get_session')
-@patch('service.cruise_service.cruise_repository')
-@patch('service.cruise_service.DestinationRepository')
-def test_add_destination_add_exception(mock_dest_repo, mock_cruise_repo, mock_get_session):
-    """ Should raise HTTPException 500 when add raises Exception """
-    mock_session = MagicMock()
-    mock_get_session.return_value.__enter__.return_value = mock_session
-    mock_cruise_repo.get_by_id.return_value = Cruise()
-    mock_dest_repo_instance = MagicMock()
-    mock_dest_repo_instance.get_by_id.return_value = Destination()
-    mock_dest_repo.return_value = mock_dest_repo_instance
-    association = mocked_deparr
-    mock_session.add.side_effect = Exception
-    service = CruiseService()
-    with pytest.raises(HTTPException) as expt:
-        service.add_destination(mocked_deparr.cruise_id, mocked_deparr.arrive, mocked_deparr.departure, mocked_deparr.destination_id)
-    assert expt.value.status_code == 500
-    mock_get_session.assert_called_once()
-    mock_cruise_repo.get_by_id.assert_called_once()
-    mock_dest_repo_instance.get_by_id.assert_called_once()
-    mock_session.add.assert_called_once()
-    mock_session.commit.assert_not_called()
-    mock_session.refresh.assert_not_called()
-
-@patch('service.cruise_service.db_manager.get_session')
-@patch('service.cruise_service.cruise_repository')
-@patch('service.cruise_service.DestinationRepository')
-def test_add_destination_commit_exception(mock_dest_repo, mock_cruise_repo, mock_get_session):
-    """ Should raise HTTPException 500 when commit raises Exception """
-    mock_session = MagicMock()
-    mock_get_session.return_value.__enter__.return_value = mock_session
-    mock_cruise_repo.get_by_id.return_value = Cruise()
-    mock_dest_repo_instance = MagicMock()
-    mock_dest_repo_instance.get_by_id.return_value = Destination()
-    mock_dest_repo.return_value = mock_dest_repo_instance
-    association = mocked_deparr
-    mock_session.add.return_value = None
-    mock_session.commit.side_effect = Exception
-    service = CruiseService()
-    with pytest.raises(HTTPException) as expt:
-        service.add_destination(mocked_deparr.cruise_id, mocked_deparr.arrive, mocked_deparr.departure, mocked_deparr.destination_id)
-    assert expt.value.status_code == 500
-    mock_get_session.assert_called_once()
-    mock_cruise_repo.get_by_id.assert_called_once()
-    mock_dest_repo_instance.get_by_id.assert_called_once()
-    mock_session.add.assert_called_once()
-    mock_session.commit.assert_called_once()
-    mock_session.refresh.assert_not_called()
-
-@patch('service.cruise_service.db_manager.get_session')
-@patch('service.cruise_service.cruise_repository')
-@patch('service.cruise_service.DestinationRepository')
-def test_add_destination_refresh_exception(mock_dest_repo, mock_cruise_repo, mock_get_session):
+def test_add_destinations_refresh_exception(mock_cruise_repo, mock_get_session):
     """ Should raise HTTPException 500 when refresh raises Exception """
     mock_session = MagicMock()
     mock_get_session.return_value.__enter__.return_value = mock_session
     mock_cruise_repo.get_by_id.return_value = Cruise()
-    mock_dest_repo_instance = MagicMock()
-    mock_dest_repo_instance.get_by_id.return_value = Destination()
-    mock_dest_repo.return_value = mock_dest_repo_instance
-    association = mocked_deparr
-    mock_session.add.return_value = None
-    mock_session.commit.return_value = None
+    mock_cruise_repo.add_many.return_value = True
     mock_session.refresh.side_effect = Exception
     service = CruiseService()
     with pytest.raises(HTTPException) as expt:
-        service.add_destination(mocked_deparr.cruise_id, mocked_deparr.arrive, mocked_deparr.departure, mocked_deparr.destination_id)
+        service.add_destinations(cruiseID, [mocked_deparr])
     assert expt.value.status_code == 500
     mock_get_session.assert_called_once()
     mock_cruise_repo.get_by_id.assert_called_once()
-    mock_dest_repo_instance.get_by_id.assert_called_once()
-    mock_session.add.assert_called_once()
-    mock_session.commit.assert_called_once()
+    mock_cruise_repo.add_many.assert_called_once()
     mock_session.refresh.assert_called_once()
 
 filters_input = MagicMock()
@@ -643,7 +526,7 @@ def test_filter_cruises_empty_list(mock_cruise_repo, mock_get_session):
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
 def test_filter_invalid_response(mock_cruise_repo, mock_get_session):
-    """ Should raise TypeError when filter_all response is invalid """
+    """ Should raise HTTPException 422 when filter_all response is invalid """
     mock_get_session.return_value.__enter__.return_value = mock_session
     mock_cruise_repo.filter_all.return_value = 2
     service = CruiseService()

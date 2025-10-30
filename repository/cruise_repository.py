@@ -44,6 +44,7 @@ class CruiseRepository(BaseRepository[Cruise]):
         )
         session.commit()
         return deleted_count
+    
     def add_many(self, session: Session, cruise_id: UUID, data: list):
         try:
             for item in data:

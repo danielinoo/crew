@@ -28,6 +28,88 @@ mocked_placeBase = placeBase(
 )
 
 @patch('routes.place_route.place_service')
+@patch('routes.place_route.des_service')
+def test_create_place_no_user(mock_des_service, mock_place_service, client_mocked_session_user_error):
+    """ Should return 401 AuthError and message Token non presente """
+    response = client_mocked_session_user_error.post(base_url, json=mocked_creationSchema)
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Token non presente"
+    mock_des_service.get_by_id.assert_not_called()
+    mock_place_service.add.assert_not_called()
+ 
+@patch('routes.place_route.place_service')
+@patch('routes.place_route.des_service')
+def test_create_place_unauthorized(mock_des_service, mock_place_service, client_mocked_session_user_unauthorized):
+    """ Should return 403 Forbidden and message Utente non autorizzato """
+    response = client_mocked_session_user_unauthorized.post(base_url, json=mocked_creationSchema)
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Utente non autorizzato"
+    mock_des_service.get_by_id.assert_not_called()
+    mock_place_service.add.assert_not_called()
+
+@patch('routes.place_route.place_service')
+@patch('routes.place_route.des_service')
+def test_create_place_successful(mock_des_service, mock_place_service, client_mocked_session_user):
+    """ Should return 200 OK """
+    mock_des_service.get_by_id.return_value = Destination()
+    mock_place_service.add.return_value = mocked_placeBase
+    response = client_mocked_session_user.post(base_url, json=mocked_creationSchema)
+    assert response.status_code == 200
+    mock_des_service.get_by_id.assert_called_once()
+    mock_place_service.add.assert_called_once()
+    
+@patch('routes.place_route.place_service')
+@patch('routes.place_route.des_service')
+def test_create_place_invalid_body(mock_des_service, mock_place_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity """
+    response = client_mocked_session_user.post(base_url, json=mocked_updateSchema)
+    assert response.status_code == 422
+    mock_des_service.get_by_id.assert_not_called()
+    mock_place_service.add.assert_not_called()
+
+@patch('routes.place_route.place_service')
+@patch('routes.place_route.des_service')
+def test_create_place_destination_isnone(mock_des_service, mock_place_service, client_mocked_session_user):
+    """ Should return 404 NotFoundError on destination get_by_id """
+    mock_des_service.get_by_id.return_value = None
+    response = client_mocked_session_user.post(base_url, json=mocked_creationSchema)
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Destination not found"
+    mock_des_service.get_by_id.assert_called_once()
+    mock_place_service.add.assert_not_called()
+
+@patch('routes.place_route.place_service')
+@patch('routes.place_route.des_service')
+def test_create_place_invalid_destination(mock_des_service, mock_place_service, client_mocked_session_user):
+    """ Should raise TypeError on destination get_by_id """
+    mock_des_service.get_by_id.return_value = []
+    with pytest.raises(TypeError):   
+        client_mocked_session_user.post(base_url, json=mocked_creationSchema)
+    mock_des_service.get_by_id.assert_called_once()
+    mock_place_service.add.assert_not_called()
+
+@patch('routes.place_route.place_service')
+@patch('routes.place_route.des_service')
+def test_create_place_invalid_response(mock_des_service, mock_place_service, client_mocked_session_user):
+    """ Should raise ResponseValidationError on add """
+    mock_des_service.get_by_id.return_value = Destination()
+    mock_place_service.add.return_value = []
+    with pytest.raises(ResponseValidationError):   
+        client_mocked_session_user.post(base_url, json=mocked_creationSchema)
+    mock_des_service.get_by_id.assert_called_once()
+    mock_place_service.add.assert_called_once()
+
+@patch('routes.place_route.place_service')
+@patch('routes.place_route.des_service')
+def test_create_place_empty_str(mock_des_service, mock_place_service, client_mocked_session_user):
+    """ Should return 422 Unprocessable Entity """
+    mocked_creationSchema["name_place"] = ""
+    response = client_mocked_session_user.post(base_url, json=mocked_creationSchema)
+    assert response.status_code == 422
+    mock_des_service.get_by_id.assert_not_called()
+    mock_place_service.add.assert_not_called()
+
+@patch('routes.place_route.place_service')
 def test_update_place_no_user(mock_service, client_mocked_session_user_error):
     """ Should return 401 AuthError and message Token non presente """
     response = client_mocked_session_user_error.put(f"{base_url}/{place_id}", json=mocked_updateSchema)
@@ -111,88 +193,6 @@ def test_update_place_invalid_response(mock_service, client_mocked_session_user)
         client_mocked_session_user.put(f"{base_url}/{place_id}", json=mocked_updateSchema)
     mock_service.get_by_id.assert_called_once()
     mock_service.put_update.assert_called_once()
-
-@patch('routes.place_route.place_service')
-@patch('routes.place_route.des_service')
-def test_create_place_no_user(mock_des_service, mock_place_service, client_mocked_session_user_error):
-    """ Should return 401 AuthError and message Token non presente """
-    response = client_mocked_session_user_error.post(base_url, json=mocked_updateSchema)
-    assert response.status_code == 401
-    assert response.json()["detail"] == "Token non presente"
-    mock_des_service.get_by_id.assert_not_called()
-    mock_place_service.add.assert_not_called()
- 
-@patch('routes.place_route.place_service')
-@patch('routes.place_route.des_service')
-def test_create_place_unauthorized(mock_des_service, mock_place_service, client_mocked_session_user_unauthorized):
-    """ Should return 403 Forbidden and message Utente non autorizzato """
-    response = client_mocked_session_user_unauthorized.post(base_url, json=mocked_creationSchema)
-    assert response.status_code == 403
-    assert response.json()["detail"] == "Utente non autorizzato"
-    mock_des_service.get_by_id.assert_not_called()
-    mock_place_service.add.assert_not_called()
-
-@patch('routes.place_route.place_service')
-@patch('routes.place_route.des_service')
-def test_create_place_successful(mock_des_service, mock_place_service, client_mocked_session_user):
-    """ Should return 200 OK """
-    mock_des_service.get_by_id.return_value = Destination()
-    mock_place_service.add.return_value = mocked_placeBase
-    response = client_mocked_session_user.post(base_url, json=mocked_creationSchema)
-    assert response.status_code == 200
-    mock_des_service.get_by_id.assert_called_once()
-    mock_place_service.add.assert_called_once()
-    
-@patch('routes.place_route.place_service')
-@patch('routes.place_route.des_service')
-def test_create_place_invalid_body(mock_des_service, mock_place_service, client_mocked_session_user):
-    """ Should return 422 Unprocessable Entity """
-    response = client_mocked_session_user.post(base_url, json=mocked_updateSchema)
-    assert response.status_code == 422
-    mock_des_service.get_by_id.assert_not_called()
-    mock_place_service.add.assert_not_called()
-
-@patch('routes.place_route.place_service')
-@patch('routes.place_route.des_service')
-def test_create_place_destination_isnone(mock_des_service, mock_place_service, client_mocked_session_user):
-    """ Should return 404 NotFoundError on destination get_by_id """
-    mock_des_service.get_by_id.return_value = None
-    response = client_mocked_session_user.post(base_url, json=mocked_creationSchema)
-    assert response.status_code == 404
-    assert response.json()["detail"] == "Destination not found"
-    mock_des_service.get_by_id.assert_called_once()
-    mock_place_service.add.assert_not_called()
-
-@patch('routes.place_route.place_service')
-@patch('routes.place_route.des_service')
-def test_create_place_invalid_destination(mock_des_service, mock_place_service, client_mocked_session_user):
-    """ Should raise TypeError on destination get_by_id """
-    mock_des_service.get_by_id.return_value = []
-    with pytest.raises(TypeError):   
-        client_mocked_session_user.post(base_url, json=mocked_creationSchema)
-    mock_des_service.get_by_id.assert_called_once()
-    mock_place_service.add.assert_not_called()
-
-@patch('routes.place_route.place_service')
-@patch('routes.place_route.des_service')
-def test_create_place_invalid_response(mock_des_service, mock_place_service, client_mocked_session_user):
-    """ Should raise ResponseValidationError on add """
-    mock_des_service.get_by_id.return_value = Destination()
-    mock_place_service.add.return_value = []
-    with pytest.raises(ResponseValidationError):   
-        client_mocked_session_user.post(base_url, json=mocked_creationSchema)
-    mock_des_service.get_by_id.assert_called_once()
-    mock_place_service.add.assert_called_once()
-
-@patch('routes.place_route.place_service')
-@patch('routes.place_route.des_service')
-def test_create_place_empty_str(mock_des_service, mock_place_service, client_mocked_session_user):
-    """ Should return 422 Unprocessable Entity """
-    mocked_creationSchema["name_place"] = ""
-    response = client_mocked_session_user.post(base_url, json=mocked_creationSchema)
-    assert response.status_code == 422
-    mock_des_service.get_by_id.assert_not_called()
-    mock_place_service.add.assert_not_called()
 
 @patch('routes.place_route.place_service')
 def test_delete_place_no_user(mock_place_service, client_mocked_session_user_error):

@@ -1,6 +1,6 @@
 from typing import Optional
 from fastapi import HTTPException
-from sqlalchemy import delete, func
+from sqlalchemy import delete, exists, func
 from sqlalchemy.orm import Session, selectinload, load_only, with_loader_criteria
 from models.cruise import Cruise
 from models.iti_des import ItiDes
@@ -34,7 +34,6 @@ class ItineraryRepository(BaseRepository[Itinerary]):
                     .selectinload(Cruise.reservations)
                         .load_only(Reservation.id),
                 load_only(Itinerary.name_itinerary),
-                #with_loader_criteria(Cruise, Cruise.is_enabled == True),
                 with_loader_criteria(Reservation, Reservation.is_enabled == True),
             ).filter(
                 Itinerary.is_enabled == True,
@@ -80,3 +79,6 @@ class ItineraryRepository(BaseRepository[Itinerary]):
         except Exception as e:
             session.rollback()
             raise HTTPException(status_code=500, detail=f"COMMIT EXCEPTION, {e}")
+    
+    def get_all_active(self, session: Session):
+        return session.query(self.model).where(self.model.is_enabled == True).where(exists().where(Cruise.itinerary_id == self.model.id)).all()

@@ -20,7 +20,7 @@ def get_itinerary_list_with_destinations():
 
 @router.get("/limitInfo", response_model=List[ItineraryLimitInfo])
 def get_itinerary_list():
-    return itinerary_service.get_list()
+    return itinerary_service.get_list_active()
 
 @router.get("/summary", response_model=List[SummaryItinerary])
 def get_itinerary_summary():

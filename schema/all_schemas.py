@@ -31,11 +31,34 @@ class CustomerDB(BaseModel):
     date_birth: date
     address_customer: str
     
+class CabinAllInfo(BaseModel):
+    id: UUID
+    num: str
+    ship_id: UUID
+    type_cabin: Literal['singola', 'doppia', 'famigliare']
+    num_places: int
+    price: Optional[float] = None
+    is_enabled: bool
+
+    class Config:
+        orm_mode = True
+
+class CustomerReservationInfo(BaseModel):
+    reservation_id: UUID
+    name_cruise: str
+    cabins: List[CabinAllInfo]
+    cancelled: bool
+    cancelled_at: Optional[datetime] = None
+    price: decimal.Decimal
+    
+    class Config:
+        orm_mode = True
+
 class TotalCustomerSchema(UserSchema, CustomerDB):
     is_enabled: bool
     created_at: datetime
     updated_at: datetime
-    
+    reservations: List[CustomerReservationInfo]
     class Config:
         orm_mode = True
 
@@ -60,18 +83,6 @@ class NewCabinSchema(BaseModel):
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     num_places: int
     price: float
-
-class CabinAllInfo(BaseModel):
-    id: UUID
-    num: str
-    ship_id: UUID
-    type_cabin: Literal['singola', 'doppia', 'famigliare']
-    num_places: int
-    price: Optional[float] = None
-    is_enabled: bool
-
-    class Config:
-        orm_mode = True
 
 class BaseReservationSchema(BaseModel):
     num_places: int
@@ -434,20 +445,6 @@ class UserDetails(ModelBaseInfo):
 
     class Config:
         orm_mode = True 
-
-class CustomerReservationInfo(BaseModel):
-    customer_id: UUID
-    name_customer: str
-    reservation_id: UUID
-    name_cruise: str
-    cruise_id: UUID
-    cabins: List[CabinAllInfo]
-    cancelled: bool
-    cancelled_at: Optional[datetime] = None
-    price: decimal.Decimal
-    
-    class Config:
-        orm_mode = True
 
 class CruiseFiltersInput(BaseModel):
     num_guests: int

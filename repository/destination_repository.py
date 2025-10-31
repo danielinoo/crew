@@ -18,7 +18,6 @@ class DestinationRepository(BaseRepository[Destination]):
         if type_dest:
             query = query.filter(self.model.type_destination == type_dest)
         results = query.all()
-
         return results
 
     def get_map_data(self, session: Session) -> List[Destination]:

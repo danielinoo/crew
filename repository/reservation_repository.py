@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Optional
 from uuid import UUID
 import sqlalchemy
-from sqlalchemy.orm import Session, selectinload, load_only, joinedload
+from sqlalchemy.orm import Session, selectinload, load_only, joinedload, with_loader_criteria
 from models.cab_res import CabRes
 from models.cabins import Cabin
 from models.cruise import Cruise
@@ -18,7 +18,7 @@ class ReservationRepository(BaseRepository[Reservation]):
     def __init__(self):
         super().__init__(Reservation)
 
-    def get_customer_reservations(self, session: Session, customer_id):
+    def get_customer_reservations(self, session: Session, customer_id: UUID):
         reservations = (session.query(self.model)
             .options(
                 selectinload(Reservation.cruise)
@@ -28,7 +28,7 @@ class ReservationRepository(BaseRepository[Reservation]):
             .all()) 
         return reservations
 
-    def cancel_reservation(self, session: Session, reservation_id) -> bool:
+    def cancel_reservation(self, session: Session, reservation_id: UUID) -> bool:
         try:
             db_obj = self.get_by_id(session, reservation_id)
             if db_obj:
@@ -47,13 +47,12 @@ class ReservationRepository(BaseRepository[Reservation]):
             session.rollback()
             raise e  
         
-    def get_total_price(self, session: Session, reservation_id):
+    def get_total_price(self, session: Session, reservation_id: UUID):
         total = session.execute(sqlalchemy.select(sqlalchemy.func.sum(CabRes.price)).where(CabRes.reservation_id == reservation_id)).scalar()
-        if total is None:
-            raise TypeError
+        if total is None: raise TypeError
         return round(total, 2)
     
-    def get_reservation_details(self, session: Session, reservation_id):
+    def get_reservation_details(self, session: Session, reservation_id: UUID):
         reservation = (
             session.query(Reservation)
             .options(
@@ -70,19 +69,18 @@ class ReservationRepository(BaseRepository[Reservation]):
             .filter(Reservation.id == reservation_id)
             .first()
         )
-        if not reservation:
-            raise ValueError("Reservation not found.")
+        if not reservation: raise ValueError("Reservation not found.")
         return reservation
     
     def get_reservation_summary(self, session: Session):
         return (session.query(Reservation)
-                .options(
-                    selectinload(Reservation.cruise)
-                        .load_only(Cruise.id, Cruise.name_cruise),
-                    selectinload(Reservation.cabins)
-                        .load_only(Cabin.num_places),
-                    load_only(Reservation.customer_id)
-                ).filter(Reservation.is_enabled == True).all())
+            .options(
+                selectinload(Reservation.cruise)
+                    .load_only(Cruise.id, Cruise.name_cruise),
+                selectinload(Reservation.cabins)
+                    .load_only(Cabin.num_places),
+                load_only(Reservation.customer_id)
+            ).filter(Reservation.is_enabled == True).all())
     
     def filter_summary(
         self,
@@ -130,8 +128,7 @@ class ReservationRepository(BaseRepository[Reservation]):
         query = query.offset(skip).limit(limit)
         return query.all()
 
-    
-    def create_cab_res(self, session: Session, reservation_id, cabin_id):
+    def create_cab_res(self, session: Session, reservation_id: UUID, cabin_id: UUID):
         cabin_price = session.execute(sqlalchemy.select(Cabin.price).filter(Cabin.id == cabin_id)).first()
         association = CabRes(
             cabin_id = cabin_id,
@@ -143,7 +140,7 @@ class ReservationRepository(BaseRepository[Reservation]):
         session.refresh(association)
         return association
     
-    def logged_customer_res_count(self, session: Session, customer_id):
+    def logged_customer_res_count(self, session: Session, customer_id: UUID):
         return session.query(func.count(self.model.id).filter(self.model.customer_id == customer_id)).scalar()
 
     def filter_reservations(
@@ -167,3 +164,18 @@ class ReservationRepository(BaseRepository[Reservation]):
             query = query.order_by(order_func(sort_attr))
         query = query.offset(skip).limit(limit)
         return query.all()
+    
+    def get_cabin_price(self, session: Session, res_id: UUID):
+        total = session.execute(sqlalchemy.select(CabRes.price).where(CabRes.reservation_id == res_id)).scalar()
+        if total is None: raise TypeError
+        return round(total, 2)
+    
+    def check_availability(self, session: Session, cab_id: UUID, cruise_id: UUID):
+        query = (session.query(CabRes)
+            .options(
+                selectinload(CabRes.reservation)
+                    .load_only(Reservation.cruise_id),
+                with_loader_criteria(Reservation, Reservation.cruise_id == cruise_id)
+            ).filter(CabRes.cabin_id == cab_id, CabRes.is_enabled == True)).all()
+        if not query: return True
+        return False

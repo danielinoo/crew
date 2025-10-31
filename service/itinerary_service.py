@@ -2,7 +2,7 @@ from typing import Optional
 from uuid import UUID
 from fastapi import HTTPException
 from pydantic import ValidationError
-from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, ItineraryReservations, ReservationsChart, SummaryItinerary
+from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, ItineraryLimitInfo, ReservationsChart, SummaryItinerary
 from repository.destination_repository import DestinationRepository
 from repository.itinerary_repository import ItineraryRepository
 from service.base_service import BaseService
@@ -129,5 +129,19 @@ class ItineraryService(BaseService):
                 raise HTTPException(status_code=422, detail=e)
             except NotFoundError as e:
                 raise HTTPException(status_code=404, detail=e)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)
+            
+    def get_list_active(self):
+        with db_manager.get_session() as session:
+            try: 
+                activeItineraries = self.itinerary_repository.get_all_active(session)
+                if activeItineraries is None: raise TypeError
+                return [ItineraryLimitInfo.model_validate({
+                    "name_itinerary": itinerary.name_itinerary,
+                    "id": itinerary.id
+                }, from_attributes=True) for itinerary in activeItineraries]
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422, detail=e)
             except Exception as e:
                 raise HTTPException(status_code=500, detail=e)

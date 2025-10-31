@@ -35,19 +35,14 @@ def delete_reservation(reservation_id: UUID, session: session_user):
     return {"success": True}
 
 @router.post("/", response_model=UUID)
-def create_reservation(reservation: BaseReservationSchema, current_user: session_user):
-    if current_user.type_user != "customer":
+def create_reservation(reservation: BaseReservationSchema, session: session_user):
+    if session.type_user != "customer":
         raise Forbidden("Admin can't make reservations")
     cruise = cruise_service.get_by_id(reservation.cruise_id)
     if cruise is None:
         raise NotFoundError("Cruise not found")
-    return service.make_reservation(current_user.id, reservation)
+    return service.make_reservation(session.id, reservation)
      
-# da modificare / non utilizzata
-@router.put("/{reservation_id}", response_model=BaseReservationSchema)
-def update_reservation(session: session_user, reservation_id: str, updated_data: BaseReservationSchema):
-    return service.put_update(reservation_id, updated_data)
-
 @router.post("/summary/filter", response_model=List[ReservationSummarySchema])
 def search_reservations(data: FilterInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return service.filter_summary(data)

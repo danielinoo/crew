@@ -1,5 +1,4 @@
 from decimal import Decimal
-import decimal
 from uuid import UUID
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -38,44 +37,6 @@ class CustomerService(BaseService):
       except TypeError as e:
         raise HTTPException(status_code=422)
       
-  def query_lite_res(self, customer_id: UUID):
-    with db_manager.get_session() as session:
-        try:
-            reservations = self.customer_repository.query_lite_res(session, customer_id)
-            if reservations is None:
-                raise TypeError
-            results = [
-                CustomerReservationInfo.model_validate({
-                    "customer_id": res.customer.id,
-                    "name_customer": res.customer.name_customer,
-                    "reservation_id": res.id,
-                    "name_cruise": res.cruise.name_cruise,
-                    "cruise_id": res.cruise.id,
-                    "cabins": [{
-                        "id": cabin.id,
-                        "num": cabin.num,
-                        "ship_id": cabin.ship_id,
-                        "type_cabin": cabin.type_cabin,
-                        "num_places": cabin.num_places,
-                        "price": None,
-                        "is_enabled": cabin.is_enabled
-                    } for cabin in res.cabins],
-                    "cancelled": bool(res.cancelled) if res.cancelled is not None else False,
-                    "cancelled_at": res.cancelled_at,
-                    "price": self.reservation_repository.get_total_price(session, res.id)
-                })
-                for res in reservations
-            ]
-            for r in results:
-                print(r.model_dump())
-            return results
-        except ValidationError as e:
-            raise HTTPException(status_code=422, detail=e.errors())
-        except (TypeError, AttributeError) as e:
-            raise HTTPException(status_code=422, detail=str(e))
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
-
   def get_reservations_list(self, customer_id: UUID):
     with db_manager.get_session() as session:
       try:
@@ -100,13 +61,15 @@ class CustomerService(BaseService):
       except Exception as e:
         raise HTTPException(status_code=500)    
 
-  def get_customer_details(self, customer_id: UUID):
+  def get_customer_with_reservations(self, customer_id: UUID):
     with db_manager.get_session() as session:
       try: 
         user = self.user_repository.get_by_id(session, customer_id)
         if user is None: raise TypeError("Invalid response")
         customer = self.customer_repository.get_by_id(session, customer_id)
         if customer is None: raise TypeError("Invalid response")
+        reservations = self.customer_repository.query_lite_res(session, customer_id)
+        if reservations is None: raise TypeError
         return TotalCustomerSchema.model_validate({
           "id": user.id,
           "email": user.email,
@@ -117,13 +80,33 @@ class CustomerService(BaseService):
           "address_customer": customer.address_customer,
           "is_enabled": customer.is_enabled,
           "created_at": user.created_at,
-          "updated_at": user.updated_at
+          "updated_at": user.updated_at,
+          "reservations": [CustomerReservationInfo.model_validate({
+            "customer_id": res.customer.id,
+            "name_customer": res.customer.name_customer,
+            "reservation_id": res.id,
+            "name_cruise": res.cruise.name_cruise,
+            "cruise_id": res.cruise.id,
+            "cabins": [{
+                "id": cabin.id,
+                "num": cabin.num,
+                "ship_id": cabin.ship_id,
+                "type_cabin": cabin.type_cabin,
+                "num_places": cabin.num_places,
+                "price": self.reservation_repository.get_cabin_price(session, res.id),
+                "is_enabled": cabin.is_enabled
+            } for cabin in res.cabins],
+            "cancelled": bool(res.cancelled) if res.cancelled is not None else False,
+            "cancelled_at": res.cancelled_at,
+            "price": self.reservation_repository.get_total_price(session, res.id)
+          })
+          for res in reservations]
         })
       except (ValidationError, TypeError, AttributeError) as e:
-        raise HTTPException(status_code=422)
+        raise HTTPException(status_code=422, detail=e)
       except Exception as e:
-        raise HTTPException(status_code=500)
-      
+        raise HTTPException(status_code=500, detail=e)
+
   def get_logged_customer_details(self, customer_id: UUID):
     with db_manager.get_session() as session:
       try: 

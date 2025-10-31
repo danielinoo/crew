@@ -8,6 +8,7 @@ from models.reservation import Reservation
 from repository.reservation_repository import ReservationRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
+from utility.exceptions import Conflict
 
 reservation_repo = ReservationRepository()
 
@@ -20,11 +21,15 @@ class ReservationService(BaseService):
     def make_reservation(self, customer_id: UUID, data: BaseReservationSchema):
         with db_manager.get_session() as session:
             try:
+                for cab_id in data.cabins:
+                    if not self.reservation_repository.check_availability(session, cab_id, data.cruise_id): raise Conflict
                 reservation = self.reservation_repository.create(session, customer_id=customer_id, num_places=data.num_places, cruise_id=data.cruise_id)
                 if not reservation:
                     raise TypeError
                 [self.reservation_repository.create_cab_res(session, reservation.id, cab_id) for cab_id in data.cabins]
                 return reservation.id
+            except Conflict as e:
+                raise HTTPException(status_code=409, detail=e)
             except TypeError as e:
                 raise HTTPException(status_code=422, detail=e)
             except Exception as e:

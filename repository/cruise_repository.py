@@ -82,8 +82,6 @@ class CruiseRepository(BaseRepository[Cruise]):
                     session.delete(db_obj)
                 else:
                     raise HTTPException(status_code=404, detail=f"DepArr {item.deparr_id} not found")
-
-
             session.commit()
             session.refresh(cruise)
             return cruise

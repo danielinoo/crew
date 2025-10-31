@@ -1,6 +1,4 @@
-from typing import Optional
 from uuid import UUID
-from sqlalchemy import asc, desc, inspect
 from sqlalchemy.orm import Session, selectinload, load_only
 from models.cabins import Cabin
 from models.customer import Customer

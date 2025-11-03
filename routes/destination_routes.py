@@ -59,7 +59,7 @@ def create_destination(destination: DestinationCreationSchema, session: session_
     return destination_service.add_dest(destination)
 
 @router.put("/{destination_id}", response_model=AllDestinationInfo) 
-def update_destination(destination_data: DestinationUpdateSchema, destination_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+def update_destination(destination_data: DestinationUpdateSchema, destination_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     destination = destination_service.get_by_id(destination_id)
     if destination is None:
         raise NotFoundError("Destination not found")
@@ -68,7 +68,7 @@ def update_destination(destination_data: DestinationUpdateSchema, destination_id
     return destination_service.put_update(destination_id, destination_data)
 
 @router.delete("/{destination_id}", response_model=AllDestinationInfo)
-def delete_destination(destination_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+def delete_destination(destination_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     destination = destination_service.get_by_id(destination_id)
     if destination is None:
         raise NotFoundError("Destination not found")
@@ -81,5 +81,5 @@ def search_destination(data: SearchDestinations):
     return destination_service.search_destinations(filters=data)
 
 @router.post("/filter", response_model=List[BaseDestinationSchema])
-def filter_destination(data:FilterInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+def filter_destination(data:FilterInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return destination_service.filter_all(filters=data)

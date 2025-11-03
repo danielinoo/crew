@@ -59,7 +59,7 @@ def create_destination(destination: DestinationCreationSchema, session: session_
     return destination_service.add_dest(destination)
 
 @router.put("/{destination_id}", response_model=AllDestinationInfo) 
-def update_destination(destination_data: DestinationUpdateSchema, destination_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+def update_destination(destination_data: DestinationUpdateSchema, destination_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     destination = destination_service.get_by_id(destination_id)
     if destination is None:
         raise NotFoundError("Destination not found")

@@ -2,7 +2,7 @@ from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends
 from models.ship import Ship
-from schema.all_schemas import AllShipInfo, BaseShipSchema, FilterInput, ShipCreationSchema, ShipUpdateSchema, UserSchema
+from schema.all_schemas import AllShipInfo, BaseShipSchema, FilterInput, ShipCreationSchema, ShipLimitInfo, ShipUpdateSchema, UserSchema
 from service.ship_service import ShipService
 from utility.dependencies import is_user_authorized, session_user
 from utility.exceptions import NotFoundError
@@ -16,6 +16,10 @@ ship_service = ShipService()
 
 @router.get("", response_model=List[BaseShipSchema])
 def get_ship_list():
+    return ship_service.get_list()
+
+@router.get("/limitInfo", response_model=List[ShipLimitInfo])
+def get_ship_limit_info():
     return ship_service.get_list()
 
 @router.get("/{ship_id}", response_model=AllShipInfo)

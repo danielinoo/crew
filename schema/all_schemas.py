@@ -1,3 +1,4 @@
+from calendar import month_name
 from datetime import date, datetime
 import decimal
 from typing import List, Literal, Optional
@@ -448,13 +449,22 @@ class ReservationStats(BaseModel):
     class Config:
         orm_mode = True
     
+
     @field_serializer("tot_res_month")
     def compute_tot_per_month(self, value, info):
-        res = {}
+        res = {month_name[i]: 0 for i in range(1, 13)} 
+
         for cruise in self.cruises:
-            month = cruise.date.strftime("%m")  
-            res[month] = res.get(month, 0) + cruise.count_reservations
+            try:
+                month_index = int(cruise.date.strftime("%m"))  # 1–12
+                month_full_name = month_name[month_index]
+                res[month_full_name] += cruise.count_reservations
+            except Exception as e:
+                print(f"Errore nel calcolo del mese per cruise {cruise}: {e}")
+                continue
+
         return res
+
 
 
     @field_serializer("tot_res_div")

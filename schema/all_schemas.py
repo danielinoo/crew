@@ -130,6 +130,12 @@ class BaseShipSchema(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+class ShipLimitInfo(BaseModel):
+    id: UUID
+    name_ship: str
+
+    class Config:
+        orm_mode = True
 
 class BaseDestinationSchema(BaseModel):
     id: UUID

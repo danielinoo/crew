@@ -1,7 +1,7 @@
 from typing import Optional
 from fastapi import HTTPException
 from sqlalchemy import delete, exists, func
-from sqlalchemy.orm import Session, selectinload, load_only, with_loader_criteria
+from sqlalchemy.orm import Session, selectinload, load_only
 from models.cruise import Cruise
 from models.iti_des import ItiDes
 from models.reservation import Reservation
@@ -34,9 +34,9 @@ class ItineraryRepository(BaseRepository[Itinerary]):
                     .selectinload(Cruise.reservations)
                         .load_only(Reservation.id),
                 load_only(Itinerary.name_itinerary),
-                with_loader_criteria(Reservation, Reservation.is_enabled == True),
-            ).filter(
-                Itinerary.is_enabled == True,
+                # with_loader_criteria(Reservation, Reservation.is_enabled == True),
+            # ).filter(
+            #     Itinerary.is_enabled == True,
             ).filter(
                 Itinerary.destinations.any(Destination.continent == continent)
             ).all()

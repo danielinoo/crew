@@ -179,3 +179,15 @@ class ReservationRepository(BaseRepository[Reservation]):
             ).filter(CabRes.cabin_id == cab_id, CabRes.is_enabled == True)).all()
         if not query: return True
         return False
+    
+# cruise => name id datestart tot_res
+# itinerary => name, id, count
+    def get_reservation_stats_query(self, session: Session):
+        cruises = (session.query(Cruise)
+            .options(
+                load_only(Cruise.id, Cruise.name_cruise, Cruise.date_start, Cruise.reservations)
+            ))
+        itineraries = (session.query(Itinerary)
+            .options(load_only(Itinerary.id, Itinerary.name_itinerary)))
+
+

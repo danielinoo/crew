@@ -1256,7 +1256,7 @@ class CruiseSeeder:
         
         # Create 2-3 reservations per customer
         for customer in self.customers:
-            num_reservations = random.randint(1, 2)
+            num_reservations = random.randint(10, 20)
             selected_cruises = random.sample(self.cruises, min(num_reservations, len(self.cruises)))
             
             for cruise in selected_cruises:

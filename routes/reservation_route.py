@@ -1,7 +1,7 @@
 from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends 
-from schema.all_schemas import FilterInput, ReservationDetailsSchema, ReservationSummarySchema, UserSchema
+from schema.all_schemas import  CabinReservations, FilterInput, ReservationDetailsSchema, ReservationMarketingList, ReservationStats, ReservationSummarySchema, UserSchema
 from utility.dependencies import session_user, is_user_authorized
 from .cruise_routes import cruise_service
 from schema.all_schemas import BaseReservationSchema
@@ -11,6 +11,21 @@ from utility.exceptions import Forbidden, NotFoundError
 router = APIRouter(prefix="/reservation", tags=["reservation"])
 
 service = ReservationService()
+
+
+@router.get("", response_model=List[ReservationMarketingList])
+def get_reservation_list(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))] , skip: int = 0, limit: int = 100):
+    return service.get_list_marketing(skip = skip, limit = limit)
+
+@router.get("/stats", response_model=ReservationStats)
+def get_reservation_stats(
+    session: session_user,
+    authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))],):
+    return service.get_reservation_stats()
+
+@router.get("/cabins/{cruise_id}", response_model=CabinReservations)
+def get_cabin_reservations(cruise_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+    return service.get_cabin_reservations(cruise_id)
 
 @router.get("/summary", response_model=List[ReservationSummarySchema])
 def get_reservation_summary(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):

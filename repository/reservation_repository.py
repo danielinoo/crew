@@ -3,16 +3,22 @@ from typing import Optional
 from uuid import UUID
 import sqlalchemy
 from sqlalchemy.orm import Session, selectinload, load_only, joinedload, with_loader_criteria
+from models import dep_arr
 from models.cab_res import CabRes
 from models.cabins import Cabin
 from models.cruise import Cruise
+from models.customer import Customer
+from models.destination import Destination
 from models.itinerary import Itinerary
 from models.user import User
+from models.dep_arr import DepArr
 from models.reservation import Reservation
 from models.ship import Ship
 from repository.base_repository import BaseRepository
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import asc, desc, func
+from sqlalchemy import and_, asc, desc, func, or_ , distinct
+
+from schema.all_schemas import CabinLimitInfo
 
 class ReservationRepository(BaseRepository[Reservation]):
     def __init__(self):
@@ -179,6 +185,117 @@ class ReservationRepository(BaseRepository[Reservation]):
             ).filter(CabRes.cabin_id == cab_id, CabRes.is_enabled == True)).all()
         if not query: return True
         return False
+
+    def get_list_marketing(self, session: Session, skip: int = 0, limit: int = 12):
+        query = (
+            session.query(
+                Reservation.id.label("reservation_id"),
+                User.email.label("customer_email"),
+                Cruise.name_cruise.label("name_cruise"),
+                func.array_agg(Cabin.num).label("cabins"),
+                Reservation.cancelled.label("cancelled"),
+                func.sum(CabRes.price).label("price")
+            )
+            .join(Customer, Customer.id == Reservation.customer_id)
+            .join(User, User.id == Customer.id)
+            .join(Cruise, Cruise.id == Reservation.cruise_id)
+            .join(CabRes, CabRes.reservation_id == Reservation.id)
+            .join(Cabin, Cabin.id == CabRes.cabin_id)
+            
+            .group_by(
+                Reservation.id,
+                User.email,
+                Cruise.name_cruise,
+                Reservation.cancelled
+            )
+        )
+        query = query.offset(skip).limit(limit)
+
+        results = query.all()
+        return results
+
+    def get_reservation_stats_query(self, session: Session):
+        query = (
+            session.query(
+                # Crociere
+                Cruise.id.label("cruise_id"),
+                Cruise.name_cruise.label("name_cruise"),
+                Cruise.date_start.label("cruise_date"),
+                func.count(func.distinct(Reservation.id)).label("count_cruise_reservations"),
+                # Itinerari
+                Itinerary.id.label("itinerary_id"),
+                Itinerary.name_itinerary.label("itinerary_name"),
+                func.count(func.distinct(Reservation.id)).label("count_itinerary_reservations"),
+
+                # Destinazioni
+                Destination.type_destination.label("destination_type"),
+                func.count(func.distinct(Reservation.id)).label("count_destination_reservations"),
+            )
+            .join(Reservation, Reservation.cruise_id == Cruise.id)
+            .join(Itinerary, Itinerary.id == Cruise.itinerary_id)
+            .join(DepArr, DepArr.cruise_id == Cruise.id)
+            .join(Destination, Destination.id == DepArr.destination_id)
+            
+            .group_by(
+                Cruise.id,
+                Cruise.name_cruise,
+                Cruise.date_start,
+                Itinerary.id,
+                Itinerary.name_itinerary,
+                Destination.type_destination
+            )
+        )
+
+        return query.all()
+
+    def get_cabin_reservations(self, session: Session, cruise_id: UUID):
+        cruise = (
+            session.query(Cruise)
+            .filter(Cruise.id == cruise_id)
+            .first()
+        )
+        if not cruise:
+            return None
+
+        # Tutte le cabine della crociera
+        cabins = (
+            session.query(Cabin)
+            .filter(Cabin.ship_id == cruise.ship_id)
+            .all()
+        )
+
+        # Cabine prenotate per quella crociera
+        booked_cabins = (
+            session.query(Cabin.id)
+            .join(CabRes, CabRes.cabin_id == Cabin.id)
+            .join(Reservation, Reservation.id == CabRes.reservation_id)
+            .join(Cruise, Cruise.id == Reservation.cruise_id) 
+            .filter(
+                and_(
+                    Cruise.id == cruise_id,
+                    or_(Reservation.cancelled == False, Reservation.cancelled.is_(None))
+                )
+            )
+            .all()
+        )
+
+        booked_ids = {c.id for c in booked_cabins}
+
+        cabin_list = [
+            {
+                "id": c.id,
+                "num": c.num,
+                "available": (c.id not in booked_ids),
+                "type_cabin": c.type_cabin
+            }
+            for c in cabins
+        ]
+
+        return {
+            "name_cruise": cruise.name_cruise,
+            "cruise_id": cruise.id,
+            "cabins": cabin_list
+        }
     
 # cruise => name id datestart tot_res
 # itinerary => name, id, count
@@ -189,5 +306,3 @@ class ReservationRepository(BaseRepository[Reservation]):
             ))
         itineraries = (session.query(Itinerary)
             .options(load_only(Itinerary.id, Itinerary.name_itinerary)))
-
-

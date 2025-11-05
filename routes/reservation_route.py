@@ -12,15 +12,12 @@ router = APIRouter(prefix="/reservation", tags=["reservation"])
 
 service = ReservationService()
 
-
 @router.get("", response_model=List[ReservationMarketingList])
 def get_reservation_list(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))] , skip: int = 0, limit: int = 100):
     return service.get_list_marketing(skip = skip, limit = limit)
 
 @router.get("/stats", response_model=ReservationStats)
-def get_reservation_stats(
-    session: session_user,
-    authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))],):
+def get_reservation_stats(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return service.get_reservation_stats()
 
 @router.get("/cabins/{cruise_id}", response_model=CabinReservations)

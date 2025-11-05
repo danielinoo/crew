@@ -1,10 +1,9 @@
-import decimal
 from typing import List
 from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import UUID
 from repository.user_repository import UserRepository
-from schema.all_schemas import BaseReservationSchema, CabinLimitInfo, CabinReservations, FilterInput, ItineraryReservations, LimitCruiseInfo, ReservationDetailsSchema, ReservationMarketingList, ReservationStats, ReservationSummarySchema, destinationReservations
+from schema.all_schemas import BaseReservationSchema, CabinReservations, FilterInput, ReservationDetailsSchema, ReservationMarketingList, ReservationStats, ReservationSummarySchema
 from models.reservation import Reservation
 from repository.reservation_repository import ReservationRepository
 from service.base_service import BaseService
@@ -106,83 +105,59 @@ class ReservationService(BaseService):
                     "customer_id": res.customer_id
                 }, from_attributes=True) for res in reservations]
             except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)
             
     def get_list_marketing(self, skip, limit ):
         with db_manager.get_session() as session:
             try: 
                 reservations = self.reservation_repository.get_list_marketing(session=session,skip=skip,limit=limit)
-
-                results = []
-                for res in reservations:
-                    results.append(ReservationMarketingList.model_validate({
-                        "customer_email": res.customer_email,
+                if reservations is None: raise TypeError
+                return [ReservationMarketingList.model_validate({
+                     "customer_email": res.customer_email,
                         "reservation_id": res.reservation_id,
                         "name_cruise": res.name_cruise,
                         "cabins": list(res.cabins or []),
                         "cancelled": bool(res.cancelled) if res.cancelled is not None else False,            
-                        "price": self.reservation_repository.get_total_price(session, res.reservation_id),
-                    }))
-
-                return results
+                        "price": self.reservation_repository.get_total_price(session, res.reservation_id)
+                }, from_attributes=True) for res in reservations]
             except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422)
-
-
-
+                raise HTTPException(status_code=422, detail=e)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)
 
     def get_reservation_stats(self):
         with db_manager.get_session() as session:
             try:
                 result_stats = self.reservation_repository.get_reservation_stats_query(session=session)
-                
+                if result_stats is None: raise TypeError
                 return ReservationStats.model_validate({
-                    "cruises": [
-                        {
-                            "cruise_id": str(r.cruise_id),
-                            "name_cruise": r.name_cruise,
-                            "date": r.cruise_date.isoformat(),
-                            "count_reservations": r.count_cruise_reservations
-                        }
-                        for r in result_stats
-                    ],
-                    "itineraries": [
-                        {
-                            "itinerary_id": str(r.itinerary_id),
-                            "itinerary_name": r.itinerary_name,
-                            "count_reservations": r.count_itinerary_reservations
-                        }
-                        for r in result_stats
-                    ],
-                    "destinations": [
-                        {
-                            "type_destination": r.destination_type,
-                            "count_reservations": r.count_destination_reservations
-                        }
-                        for r in result_stats
-                    ],
-                    
+                    "cruises": [{
+                        "cruise_id": str(cruise.id),
+                        "name_cruise": cruise.name_cruise,
+                        "date": cruise.date_start,
+                        "count_reservations": len(cruise.reservations)
+                    } for itinerary in result_stats for cruise in itinerary.cruises],
+                    "itineraries": [{
+                        "itinerary_id": str(itinerary.id),
+                        "itinerary_name": itinerary.name_itinerary,
+                        "count_reservations": sum(len(cruise.reservations) for cruise in itinerary.cruises)
+                    } for itinerary in result_stats],
+                    "tot_res_div": self.reservation_repository.get_destination_type_reservations(session, "Divertente"),
+                    "tot_res_rom": self.reservation_repository.get_destination_type_reservations(session, "Romantica"),
                 }, from_attributes=True)
-
-
-            except ValidationError as e:
-                raise HTTPException(status_code=422, detail=e.errors())
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422, detail=e)
             except Exception as e:
-                raise HTTPException(status_code=500, detail=str(e))
+                raise HTTPException(status_code=500, detail=e)
 
     def get_cabin_reservations(self, cruise_id: UUID):
         with db_manager.get_session() as session:
             try:
                 res = self.reservation_repository.get_cabin_reservations(session=session, cruise_id=cruise_id)
-
-                if not res:
-                    raise HTTPException(status_code=404, detail="Cruise not found")
-
-               
+                if res is None: raise TypeError
                 result = CabinReservations(**res)
-
-
                 return result
-
+            except TypeError as e:
+                raise HTTPException(status_code=422, detail=e)
             except Exception as e:
                 raise HTTPException(status_code=500, detail=str(e))

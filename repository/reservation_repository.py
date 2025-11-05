@@ -3,7 +3,6 @@ from typing import Optional
 from uuid import UUID
 import sqlalchemy
 from sqlalchemy.orm import Session, selectinload, load_only, joinedload, with_loader_criteria
-from models import dep_arr
 from models.cab_res import CabRes
 from models.cabins import Cabin
 from models.cruise import Cruise
@@ -11,14 +10,11 @@ from models.customer import Customer
 from models.destination import Destination
 from models.itinerary import Itinerary
 from models.user import User
-from models.dep_arr import DepArr
 from models.reservation import Reservation
 from models.ship import Ship
 from repository.base_repository import BaseRepository
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import and_, asc, desc, func, or_ , distinct
-
-from schema.all_schemas import CabinLimitInfo
+from sqlalchemy import and_, asc, desc, func, or_, select
 
 class ReservationRepository(BaseRepository[Reservation]):
     def __init__(self):
@@ -185,7 +181,6 @@ class ReservationRepository(BaseRepository[Reservation]):
             ).filter(CabRes.cabin_id == cab_id, CabRes.is_enabled == True)).all()
         if not query: return True
         return False
-    
 
     def get_list_marketing(self, session: Session, skip: int = 0, limit: int = 12):
         query = (
@@ -215,39 +210,39 @@ class ReservationRepository(BaseRepository[Reservation]):
         results = query.all()
         return results
 
-    def get_reservation_stats_query(self, session: Session):
-        query = (
-            session.query(
-                # Crociere
-                Cruise.id.label("cruise_id"),
-                Cruise.name_cruise.label("name_cruise"),
-                Cruise.date_start.label("cruise_date"),
-                func.count(func.distinct(Reservation.id)).label("count_cruise_reservations"),
-                # Itinerari
-                Itinerary.id.label("itinerary_id"),
-                Itinerary.name_itinerary.label("itinerary_name"),
-                func.count(func.distinct(Reservation.id)).label("count_itinerary_reservations"),
+    # def get_reservation_stats_query(self, session: Session):
+    #     query = (
+    #         session.query(
+    #             # Crociere
+    #             Cruise.id.label("cruise_id"),
+    #             Cruise.name_cruise.label("name_cruise"),
+    #             Cruise.date_start.label("cruise_date"),
+    #             func.count(func.distinct(Reservation.id)).label("count_cruise_reservations"),
+    #             # Itinerari
+    #             Itinerary.id.label("itinerary_id"),
+    #             Itinerary.name_itinerary.label("itinerary_name"),
+    #             func.count(func.distinct(Reservation.id)).label("count_itinerary_reservations"),
 
-                # Destinazioni
-                Destination.type_destination.label("destination_type"),
-                func.count(func.distinct(Reservation.id)).label("count_destination_reservations"),
-            )
-            .join(Reservation, Reservation.cruise_id == Cruise.id)
-            .join(Itinerary, Itinerary.id == Cruise.itinerary_id)
-            .join(DepArr, DepArr.cruise_id == Cruise.id)
-            .join(Destination, Destination.id == DepArr.destination_id)
+    #             # Destinazioni
+    #             Destination.type_destination.label("destination_type"),
+    #             func.count(func.distinct(Reservation.id)).label("count_destination_reservations"),
+    #         )
+    #         .join(Reservation, Reservation.cruise_id == Cruise.id)
+    #         .join(Itinerary, Itinerary.id == Cruise.itinerary_id)
+    #         .join(DepArr, DepArr.cruise_id == Cruise.id)
+    #         .join(Destination, Destination.id == DepArr.destination_id)
             
-            .group_by(
-                Cruise.id,
-                Cruise.name_cruise,
-                Cruise.date_start,
-                Itinerary.id,
-                Itinerary.name_itinerary,
-                Destination.type_destination
-            )
-        )
+    #         .group_by(
+    #             Cruise.id,
+    #             Cruise.name_cruise,
+    #             Cruise.date_start,
+    #             Itinerary.id,
+    #             Itinerary.name_itinerary,
+    #             Destination.type_destination
+    #         )
+    #     )
 
-        return query.all()
+    #     return query.all()
 
     def get_cabin_reservations(self, session: Session, cruise_id: UUID):
         cruise = (
@@ -297,3 +292,24 @@ class ReservationRepository(BaseRepository[Reservation]):
             "cruise_id": cruise.id,
             "cabins": cabin_list
         }
+    
+    def get_reservation_stats_query(self, session: Session):
+        return (session.query(Itinerary)
+            .options(
+                selectinload(Itinerary.cruises)
+                    .load_only(Cruise.id, Cruise.name_cruise, Cruise.date_start)
+                    .selectinload(Cruise.reservations)
+                        .load_only(Reservation.id),
+                load_only(Itinerary.id, Itinerary.name_itinerary)
+            ).all()
+        )
+    
+    def get_destination_type_reservations(self, session: Session, type_dest: str):
+        return (session.scalar(select(func.count())
+            .select_from(Reservation)
+            .filter(Reservation.cruise.has(
+                Cruise.itinerary.has(
+                    Itinerary.destinations.any(Destination.type_destination == type_dest)
+                )
+            ))
+        ))

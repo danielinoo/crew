@@ -3,7 +3,7 @@ from pydantic import ValidationError
 from sqlalchemy import UUID
 from models.cabins import Cabin
 from repository.cabin_repository import CabinRepository
-from schema.all_schemas import ListCabinShip
+from schema.all_schemas import ListCabinShip, NewCabinSchema
 from service.base_service import BaseService
 from database.database_manager import db_manager
 
@@ -45,3 +45,21 @@ class CabinService(BaseService):
                 })
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422)
+        
+    def add_cabin(self, schema: NewCabinSchema):
+        with db_manager.get_session() as session:
+            try:
+                return self.cabins_repository.create(session, num=schema.num, ship_id=schema.ship_id, type_cabin=schema.type_cabin, num_places=schema.num_places, price=schema.price)
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422, detail=e)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)
+    
+    def deactivate(self, cabin_id: UUID, ship_id: UUID):
+        with db_manager.get_session() as session:
+            try:
+                return self.cabins_repository.deactivate(session, cabin_id, ship_id)
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422, detail=e)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)

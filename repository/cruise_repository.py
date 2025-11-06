@@ -22,6 +22,8 @@ class CruiseRepository(BaseRepository[Cruise]):
         
         self.destination_repo = DestinationRepository()
         
+    # def create(self, session: Session, **kwargs):
+    #     db_obj = self.model(**kwargs)
 
     def get_all_cruises_data(self, session: Session):
         records = session.query(self.model.id, self.model.name_cruise, self.model.date_start, 

@@ -210,40 +210,6 @@ class ReservationRepository(BaseRepository[Reservation]):
         results = query.all()
         return results
 
-    # def get_reservation_stats_query(self, session: Session):
-    #     query = (
-    #         session.query(
-    #             # Crociere
-    #             Cruise.id.label("cruise_id"),
-    #             Cruise.name_cruise.label("name_cruise"),
-    #             Cruise.date_start.label("cruise_date"),
-    #             func.count(func.distinct(Reservation.id)).label("count_cruise_reservations"),
-    #             # Itinerari
-    #             Itinerary.id.label("itinerary_id"),
-    #             Itinerary.name_itinerary.label("itinerary_name"),
-    #             func.count(func.distinct(Reservation.id)).label("count_itinerary_reservations"),
-
-    #             # Destinazioni
-    #             Destination.type_destination.label("destination_type"),
-    #             func.count(func.distinct(Reservation.id)).label("count_destination_reservations"),
-    #         )
-    #         .join(Reservation, Reservation.cruise_id == Cruise.id)
-    #         .join(Itinerary, Itinerary.id == Cruise.itinerary_id)
-    #         .join(DepArr, DepArr.cruise_id == Cruise.id)
-    #         .join(Destination, Destination.id == DepArr.destination_id)
-            
-    #         .group_by(
-    #             Cruise.id,
-    #             Cruise.name_cruise,
-    #             Cruise.date_start,
-    #             Itinerary.id,
-    #             Itinerary.name_itinerary,
-    #             Destination.type_destination
-    #         )
-    #     )
-
-    #     return query.all()
-
     def get_cabin_reservations(self, session: Session, cruise_id: UUID):
         cruise = (
             session.query(Cruise)
@@ -313,3 +279,24 @@ class ReservationRepository(BaseRepository[Reservation]):
                 )
             ))
         ))
+    
+    # WIP
+    def get_cabin_res_stats(self, session: Session, cruise_id: UUID):
+        booked = session.execute(select(func.count(Cabin.id))
+            .select_from(Cabin)
+            .where(
+                and_(
+                    CabRes.cabin_id == Cabin.id,
+                    CabRes.is_enabled == True,
+                    Reservation.cruise_id == cruise_id,
+                    CabRes.reservation_id == Reservation.id
+                )
+            )
+        )
+        return (session.query(Cruise)
+            .options(
+                load_only(Cruise.name_cruise, Cruise.id, Cruise.tot_cabins),
+                selectinload(Cruise.ship)
+                    .load_only(Ship.id, Ship.name_ship)
+                        .selectinload(Ship.cabins)                
+            ).filter(Cruise.id == cruise_id))

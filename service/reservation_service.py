@@ -3,7 +3,7 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import UUID
 from repository.user_repository import UserRepository
-from schema.all_schemas import BaseReservationSchema, CabinReservations, FilterInput, ReservationDetailsSchema, ReservationMarketingList, ReservationStats, ReservationSummarySchema
+from schema.all_schemas import BaseReservationSchema, CabinReservations, FilterInput, ReservationDetailsSchema, ReservationMarketingList, ReservationMarketingResponse, ReservationStats, ReservationSummarySchema
 from models.reservation import Reservation
 from repository.reservation_repository import ReservationRepository
 from service.base_service import BaseService
@@ -107,48 +107,114 @@ class ReservationService(BaseService):
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422, detail=e)
             
-    def get_list_marketing(self, skip, limit ):
+    def get_list_marketing(self, skip: int, limit: int):
         with db_manager.get_session() as session:
             try: 
-                reservations = self.reservation_repository.get_list_marketing(session=session,skip=skip,limit=limit)
-                if reservations is None: raise TypeError
-                return [ReservationMarketingList.model_validate({
-                     "customer_email": res.customer_email,
+                data = self.reservation_repository.get_list_marketing(session=session, skip=skip, limit=limit)
+                if data is None or "results" not in data:
+                    raise TypeError("Invalid response from repository")
+
+                reservations = data["results"]
+                total = data["total"]
+
+                results = [
+                    ReservationMarketingList.model_validate({
+                        "customer_email": res.customer_email,
                         "reservation_id": res.reservation_id,
                         "name_cruise": res.name_cruise,
                         "cabins": list(res.cabins or []),
-                        "cancelled": bool(res.cancelled) if res.cancelled is not None else False,            
-                        "price": self.reservation_repository.get_total_price(session, res.reservation_id)
-                }, from_attributes=True) for res in reservations]
+                        "cancelled": bool(res.cancelled) if res.cancelled is not None else False,
+                        "price": self.reservation_repository.get_total_price(session, res.reservation_id),
+                    }, from_attributes=True)
+                    for res in reservations
+                ]
+
+                return ReservationMarketingResponse(total=total, results=results)
+
             except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422, detail=e)
+                raise HTTPException(status_code=422, detail=str(e))
             except Exception as e:
-                raise HTTPException(status_code=500, detail=e)
+                raise HTTPException(status_code=500, detail=str(e))
+
+    def filter_marketing(self, cruise_id: UUID, skip: int = 0, limit: int = 9):        
+        with db_manager.get_session() as session:
+            try: 
+                data = self.reservation_repository.filter_list_marketing(session=session,cruise_id=cruise_id, skip=skip, limit=limit)
+                if data is None or "results" not in data:
+                    raise TypeError("Invalid response from repository")
+
+                reservations = data["results"]
+                total = data["total"]
+
+                results = [
+                    ReservationMarketingList.model_validate({
+                        "customer_email": res.customer_email,
+                        "reservation_id": res.reservation_id,
+                        "name_cruise": res.name_cruise,
+                        "cabins": list(res.cabins or []),
+                        "cancelled": bool(res.cancelled) if res.cancelled is not None else False,
+                        "price": self.reservation_repository.get_total_price(session, res.reservation_id),
+                    }, from_attributes=True)
+                    for res in reservations
+                ]
+
+                return ReservationMarketingResponse(total=total, results=results)
+
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422, detail=str(e))
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=str(e))
+
 
     def get_reservation_stats(self):
         with db_manager.get_session() as session:
             try:
                 result_stats = self.reservation_repository.get_reservation_stats_query(session=session)
-                if result_stats is None: raise TypeError
-                return ReservationStats.model_validate({
-                    "cruises": [{
-                        "cruise_id": str(cruise.id),
-                        "name_cruise": cruise.name_cruise,
-                        "date": cruise.date_start,
-                        "count_reservations": len(cruise.reservations)
-                    } for itinerary in result_stats for cruise in itinerary.cruises],
-                    "itineraries": [{
+                if result_stats is None:
+                    raise TypeError
+
+                cruises_data = []
+                for itinerary in result_stats:
+                    for cruise in itinerary.cruises:
+                        # 🔍 Controllo di coerenza tra itinerary e cruise
+                        if cruise.itinerary_id == itinerary.id:
+                            itinerary_name = itinerary.name_itinerary
+                            
+                        else:
+                            # fallback nel caso non corrispondano
+                            itinerary_name = None
+
+                        cruises_data.append({
+                            "cruise_id": str(cruise.id),
+                            "name_cruise": cruise.name_cruise,
+                            "itinerary_name": itinerary_name,
+                            "date": cruise.date_start,
+                            "count_reservations": len(cruise.reservations),
+                        })
+
+                itineraries_data = [
+                    {
                         "itinerary_id": str(itinerary.id),
                         "itinerary_name": itinerary.name_itinerary,
-                        "count_reservations": sum(len(cruise.reservations) for cruise in itinerary.cruises)
-                    } for itinerary in result_stats],
-                    "tot_res_div": self.reservation_repository.get_destination_type_reservations(session, "Divertente"),
-                    "tot_res_rom": self.reservation_repository.get_destination_type_reservations(session, "Romantica"),
-                }, from_attributes=True)
+                        "count_reservations": sum(len(cruise.reservations) for cruise in itinerary.cruises),
+                    }
+                    for itinerary in result_stats
+                ]
+
+                return ReservationStats.model_validate(
+                    {
+                        "cruises": cruises_data,
+                        "itineraries": itineraries_data,
+                        "tot_res_div": self.reservation_repository.get_destination_type_reservations(session, "Divertente"),
+                        "tot_res_rom": self.reservation_repository.get_destination_type_reservations(session, "Romantica"),
+                    },
+                    from_attributes=True,
+                )
+
             except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422, detail=e)
+                raise HTTPException(status_code=422, detail=str(e))
             except Exception as e:
-                raise HTTPException(status_code=500, detail=e)
+                raise HTTPException(status_code=500, detail=str(e))
 
     def get_cabin_reservations(self, cruise_id: UUID):
         with db_manager.get_session() as session:

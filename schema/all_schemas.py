@@ -1,4 +1,4 @@
-from calendar import month_name
+from calendar import  month_name
 from datetime import date, datetime
 import decimal
 from typing import List, Literal, Optional
@@ -405,14 +405,14 @@ class ItineraryReservations(BaseModel):
 
 
 
-# itinerario
-class LimitCruiseInfo(BaseModel):
-    name_cruise : str
-    cruise_id : UUID
-    date: datetime
-    count_reservations : int
-    class Config:
-        orm_mode = True
+# # itinerario
+# class LimitCruiseInfo(BaseModel):
+#     name_cruise : str
+#     cruise_id : UUID
+#     date: datetime
+#     count_reservations : int
+#     class Config:
+#         orm_mode = True
 
 class destinationReservations(BaseModel):
     type_destination : str
@@ -424,70 +424,57 @@ class destinationReservations(BaseModel):
 
 
 
-class ReservationStats(BaseModel):
-    cruises : List[LimitCruiseInfo]
-    # tot_res_cruise: int = Field(default=0)
+# class ReservationStats(BaseModel):
+#     cruises : List[LimitCruiseInfo]
+#     # tot_res_cruise: int = Field(default=0)
 
-    itineraries : List[ItineraryReservations]
-    # tot_res_iti: int = Field(default=0)
+#     itineraries : List[ItineraryReservations]
+#     # tot_res_iti: int = Field(default=0)
 
-    destinations:  List[destinationReservations]
+#     destinations:  List[destinationReservations]
 
-    tot_res_div: int = Field(default=0)
-    tot_res_rom: int = Field(default=0)
-    tot_res_month: dict[str, int] = Field(default_factory=dict)
+#     tot_res_div: int = Field(default=0)
+#     tot_res_rom: int = Field(default=0)
+#     tot_res_month: dict[str, int] = Field(default_factory=dict)
 
-    tot_res: int = Field(default=0)
+#     tot_res: int = Field(default=0)
     
 
-    class Config:
-        orm_mode = True
+#     class Config:
+#         orm_mode = True
     
 
-    @field_serializer("tot_res_month")
-    def compute_tot_per_month(self, value, info):
-        res = {month_name[i]: 0 for i in range(1, 13)} 
-
-        for cruise in self.cruises:
-            try:
-                month_index = int(cruise.date.strftime("%m"))  # 1–12
-                month_full_name = month_name[month_index]
-                res[month_full_name] += cruise.count_reservations
-            except Exception as e:
-                print(f"Errore nel calcolo del mese per cruise {cruise}: {e}")
-                continue
-
-        return res
+ 
 
 
 
-    @field_serializer("tot_res_div")
-    def compute_tot_div(self, value, info):
-        return sum(it.count_reservations for it in self.destinations if it.type_destination == "Divertente")
+#     @field_serializer("tot_res_div")
+#     def compute_tot_div(self, value, info):
+#         return sum(it.count_reservations for it in self.destinations if it.type_destination == "Divertente")
     
-    @field_serializer("tot_res_rom")
-    def compute_tot_rom(self, value, info):
-        return sum(it.count_reservations for it in self.destinations if it.type_destination == "Romantica")
+#     @field_serializer("tot_res_rom")
+#     def compute_tot_rom(self, value, info):
+#         return sum(it.count_reservations for it in self.destinations if it.type_destination == "Romantica")
 
 
-    @field_serializer("tot_res")
-    def compute_tot_res(self, value, info):
-        return sum(it.count_reservations for it in self.cruises)
+#     @field_serializer("tot_res")
+#     def compute_tot_res(self, value, info):
+#         return sum(it.count_reservations for it in self.cruises)
 
 
 
 
-# per get all reservation marketing
-class ReservationMarketingList(BaseModel):
-    customer_email: EmailStr
-    reservation_id: UUID
-    name_cruise: str
-    cabins: List[str]
-    cancelled: bool
-    price: decimal.Decimal
+# # per get all reservation marketing
+# class ReservationMarketingList(BaseModel):
+#     customer_email: EmailStr
+#     reservation_id: UUID
+#     name_cruise: str
+#     cabins: List[str]
+#     cancelled: bool
+#     price: decimal.Decimal
     
-    class Config:
-        orm_mode = True
+#     class Config:
+#         orm_mode = True
 
 class CabinLimitInfo(BaseModel):
     id : UUID
@@ -683,16 +670,12 @@ class CabinsListData(BaseModel):
 class LimitCruiseInfo(BaseModel):
     name_cruise : str
     cruise_id : UUID
+    itinerary_name : str
     date: datetime
     count_reservations : int
     class Config:
         orm_mode = True
 
-class destinationReservations(BaseModel):
-    type_destination : str
-    count_reservations : int
-    class Config:
-        orm_mode = True
 
 class ReservationStats(BaseModel):
     cruises : List[LimitCruiseInfo]
@@ -705,13 +688,17 @@ class ReservationStats(BaseModel):
     class Config:
         orm_mode = True
 
+
     @field_serializer("tot_res_month")
     def compute_tot_per_month(self, value, info):
-        res = {}
+        res = {month_name[m]: 0 for m in range(1, 13)}
         for cruise in self.cruises:
-            month = cruise.date.strftime("%m")
-            res[month] = res.get(month, 0) + cruise.count_reservations
+            month_num = cruise.date.month
+            month_full_name = month_name[month_num]
+            res[month_full_name] += cruise.count_reservations
+
         return res
+
     
     @field_serializer("tot_res")
     def compute_tot_res(self, value, info):
@@ -727,6 +714,16 @@ class ReservationMarketingList(BaseModel):
     price: decimal.Decimal
     class Config:
         orm_mode = True
+
+class ReservationMarketingResponse(BaseModel):
+    total: int
+    results: List[ReservationMarketingList]
+
+
+class ReservationFilterRequest(BaseModel):
+    cruise_id: UUID
+    skip: int = 0
+    limit: int = 9
 
 class CabinLimitInfo(BaseModel):
     id : UUID

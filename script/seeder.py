@@ -671,7 +671,6 @@ import os
 import string
 import sys
 from datetime import datetime, date, timedelta
-from uuid import uuid4
 import random
 from geoalchemy2.shape import from_shape
 from shapely.geometry import Point
@@ -724,6 +723,7 @@ class CruiseSeeder:
         self.cabins = []
         self.reservations = []
     
+        
     def seed_all(self):
         """Seed all entities in the correct order"""
         print("🚢 Starting database seeding...")
@@ -739,8 +739,8 @@ class CruiseSeeder:
                 self.seed_destinations()
                 self.seed_places()
                 self.seed_itineraries()
-                self.seed_cruises()
                 self.seed_cabins()
+                self.seed_cruises()
                 self.seed_reservations()
                 self.seed_itinerary_destinations()
                 self.seed_departure_arrivals()
@@ -1152,6 +1152,33 @@ class CruiseSeeder:
         self.session.flush()
         print(f"   ✓ Created {len(self.itineraries)} itineraries")
 
+# -----------------------------CABINS---------------------------------
+    def seed_cabins(self):
+        """Seed cabins table for each ship"""
+        print("🏠 Seeding cabins...")
+        
+        cabin_types = ["singola", "doppia", "famigliare"]
+        cabin_places = {"singola": 1, "doppia": 2, "famigliare": 4}
+        
+        for ship in self.ships:
+            # Create different cabin types for each ship
+            for cabin_type in cabin_types:
+                # Create 3-5 cabins of each type per ship
+                for _ in range(random.randint(10, 15)):
+                    cabin = Cabin(
+                        type_cabin=cabin_type,
+                        num_places=cabin_places[cabin_type],
+                        ship_id=ship.id,
+                        price =random.uniform(10, 300),
+                        num = ''.join(random.choices(string.ascii_uppercase + string.digits, k=5))
+                    )
+                    self.session.add(cabin)
+                    self.cabins.append(cabin)
+        
+        self.session.flush()
+        print(f"   ✓ Created {len(self.cabins)} cabins")
+        self.session.flush()
+        print(f"   ✓ Created {len(self.cruises)} cruises")
 
 # ------------------------------CRUISES-------------------------------------------------------
     def seed_cruises(self):
@@ -1201,13 +1228,17 @@ class CruiseSeeder:
 
         base_date = datetime.now() + timedelta(days=30)
         for cruise_data in cruises_data:
+            ship = next((s for s in self.ships if s.id == cruise_data["ship_id"]), None)
+            if ship is None: continue
+            tot_cabins = len(ship.cabins or [])
             cruise = Cruise(
                 name_cruise=cruise_data["name_cruise"],
                 type_cruise=cruise_data["type_cruise"],
                 ship_id=cruise_data["ship_id"],
                 itinerary_id=cruise_data["itinerary_id"],
                 date_start=base_date + timedelta(days=cruise_data["days_start_offset"]),
-                date_end=base_date + timedelta(days=cruise_data["days_start_offset"] + cruise_data["days_duration"])
+                date_end=base_date + timedelta(days=cruise_data["days_start_offset"] + cruise_data["days_duration"]),
+                tot_cabins=tot_cabins
             )
             self.session.add(cruise)
             self.session.flush()
@@ -1218,36 +1249,6 @@ class CruiseSeeder:
             if remote_img_url:
                 local_path = store_image("cruises", str(cruise.id), remote_img_url)
                 cruise.img_url = local_path
-
-        self.session.flush()
-        print(f"   ✓ Created {len(self.cruises)} cruises")
-
-
-# -----------------------------CABINS---------------------------------
-    def seed_cabins(self):
-        """Seed cabins table for each ship"""
-        print("🏠 Seeding cabins...")
-        
-        cabin_types = ["singola", "doppia", "famigliare"]
-        cabin_places = {"singola": 1, "doppia": 2, "famigliare": 4}
-        
-        for ship in self.ships:
-            # Create different cabin types for each ship
-            for cabin_type in cabin_types:
-                # Create 3-5 cabins of each type per ship
-                for _ in range(random.randint(10, 15)):
-                    cabin = Cabin(
-                        type_cabin=cabin_type,
-                        num_places=cabin_places[cabin_type],
-                        ship_id=ship.id,
-                        price =random.uniform(10, 300),
-                        num = ''.join(random.choices(string.ascii_uppercase + string.digits, k=5))
-                    )
-                    self.session.add(cabin)
-                    self.cabins.append(cabin)
-        
-        self.session.flush()
-        print(f"   ✓ Created {len(self.cabins)} cabins")
     
 # -------------------------------RESERVATIONS---------------------------------
     def seed_reservations(self):

@@ -41,7 +41,7 @@ def get_depArr(cruise_id: UUID):
 
 @router.post("", response_model=CruiseCreationSchema)
 def create_cruise(cruise: CruiseCreationSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
-    return cruise_service.add(cruise)
+    return cruise_service.create_cruise(cruise)
 
 @router.put("/{cruise_id}", response_model=CruiseResponse) 
 def update_cruise(data: CruiseUpdateSchema, cruise_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):

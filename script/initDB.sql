@@ -44,6 +44,7 @@ create table if not exists  cruises(
     itinerary_id UUID NOT NULL,
     type_cruise tipocrociera NOT NULL,
     img_url VARCHAR,
+    tot_cabins INT NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
     is_enabled boolean NOT NULL DEFAULT true,

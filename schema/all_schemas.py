@@ -144,7 +144,7 @@ class BaseDestinationSchema(BaseModel):
     continent: str
     type_destination: Literal["Divertente", "Romantica"]
     is_enabled: Optional[bool] = None
-    img_url : Optional[str] = None
+    img_url: Optional[str] = None
 
     class Config:
         orm_mode = True
@@ -204,7 +204,7 @@ class AllShipInfo(BaseShipSchema):
         orm_mode = True
 
 class AllItineraryInfo(ModelBaseInfo):
-    name_itinerary : str
+    name_itinerary: str
     is_enabled: Optional[bool] = None
     cruises: List[BaseCruiseSchema]
     destinations: List[BaseDestinationSchema]
@@ -257,7 +257,7 @@ class PlaceCreationSchema(BaseModel):
     destination_id: UUID
 
 class CruiseUpdateSchema(BaseModel):
-    name_cruise : Optional[NonEmptyStr] = None
+    name_cruise: Optional[NonEmptyStr] = None
     date_start: Optional[datetime] = None
     date_end: Optional[datetime] = None
     type_cruise: Optional[Literal["Per famiglia e bambini", "Luna di miele tradizionale", "Per famiglia", "Luna di miele alternativa"]] = None
@@ -292,7 +292,7 @@ class ItineraryUpdateSchema(BaseModel):
 class DestinationUpdateSchema(BaseModel):
     name_destination: Optional[NonEmptyStr]
     continent: Optional[NonEmptyStr]
-    img_url : Optional[str] = None
+    img_url: Optional[str] = None
     type_destination: Optional[Literal["Divertente", "Romantica"]]
 
     class Config:
@@ -310,9 +310,9 @@ class ListCabinShip(BaseModel):
         orm_mode = True
 
 class DestinationLimitInfo(BaseModel):
-    id : UUID
-    name_destination : str
-    is_enabled : bool
+    id: UUID
+    name_destination: str
+    is_enabled: bool
     class Config:
         orm_mode = True
 
@@ -333,9 +333,9 @@ class BaseItinerarySchema(ModelBaseInfo):
 
 class placeBase(BaseModel):
     id: UUID
-    name_place : str
-    is_enabled : bool
-    img_url : Optional[str] = None
+    name_place: str
+    is_enabled: bool
+    img_url: Optional[str] = None
 
     class Config:
         orm_mode = True
@@ -358,9 +358,9 @@ class DestinationDetails(BaseDestinationSchema):
         orm_mode = True
 
 class StatData(BaseModel):
-    count_reservations : int
-    count_cruise : int
-    count_destination : int
+    count_reservations: int
+    count_cruise: int
+    count_destination: int
     
     class Config:
         orm_mode = True
@@ -390,7 +390,7 @@ class CruiseSummary(BaseModel):
     cruise_name: str
     ship_name: str
     itinerary_name: str
-    continent : str
+    continent: str
 
 # roba per stats reservations marketing
 class ItineraryReservations(BaseModel):
@@ -529,8 +529,8 @@ class ReservationsChart(BaseModel):
 class SummaryItinerary(BaseModel):
     id: UUID
     name_itinerary: str
-    count_cruise : int
-    count_destination : int
+    count_cruise: int
+    count_destination: int
     is_enabled: bool
 
     class Config:
@@ -597,7 +597,7 @@ class DestinationMapData(BaseModel):
     latitude: float
     longitude: float
     is_enabled: bool
-    img_url : Optional[str]
+    img_url: Optional[str]
     itineraries: List[ItineraryLimitInfo]
 
     class Config:
@@ -672,14 +672,14 @@ class LimitCruiseInfo(BaseModel):
     cruise_id : UUID
     itinerary_name : str
     date: datetime
-    count_reservations : int
+    count_reservations: int
     class Config:
         orm_mode = True
 
 
 class ReservationStats(BaseModel):
-    cruises : List[LimitCruiseInfo]
-    itineraries : List[ItineraryReservations]
+    cruises: List[LimitCruiseInfo]
+    itineraries: List[ItineraryReservations]
     tot_res_div: int
     tot_res_rom: int
     tot_res_month: dict[str, int] = Field(default_factory=dict)
@@ -712,6 +712,7 @@ class ReservationMarketingList(BaseModel):
     cabins: List[str]
     cancelled: bool
     price: decimal.Decimal
+    
     class Config:
         orm_mode = True
 
@@ -726,29 +727,28 @@ class ReservationFilterRequest(BaseModel):
     limit: int = 9
 
 class CabinLimitInfo(BaseModel):
-    id : UUID
+    id: UUID
     num: str
-    available : bool
-    type_cabin : str
+    available: bool
+    type_cabin: str
+
     class Config:
         orm_mode = True
 
-# singola CROCIERA
-class CabinReservations(BaseModel):
-    name_cruise : str
-    cruise_id : UUID
-    cabins : List[CabinLimitInfo]
-    tot_cabins : int = Field(default=0)
-    booked_cabins : int = Field(default=0)
-    available_cabins : int = Field(default=0)
+class CabinReservationsStats(BaseModel):
+    name_cruise: str
+    cruise_id: UUID
+    tot_cabins: int
+    booked_cabins: int
+    available_cabins: int
+
     class Config:
         orm_mode = True
-    @field_serializer("tot_cabins")
-    def compute_tot_cabins(self, value, info):
-        return len(self.cabins)
-    @field_serializer("booked_cabins")
-    def compute_booked_cabins(self, value, info):
-        return len([c for c in self.cabins if c.available == False])
-    @field_serializer("available_cabins")
-    def compute_available_cabins(self, value, info):
-        return len([c for c in self.cabins if c.available == True])
+
+class CabinReservations(CabinReservationsStats):
+    name_ship: str
+    ship_id: UUID
+    cabins: List[CabinLimitInfo]
+
+    class Config:
+        orm_mode = True

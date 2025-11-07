@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ValidationError
 from models.cruise import Cruise
 from repository.ship_repository import ShipRepository
-from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseListData, CruiseSummary, DepArrDelete, DepArrInput, DepArrOutput, FilterInput
+from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseCreationSchema, CruiseListData, CruiseSummary, DepArrDelete, DepArrInput, DepArrOutput, FilterInput
 from repository.cruise_repository import CruiseRepository
 from repository.destination_repository import DestinationRepository
 from service.base_service import BaseService
@@ -273,8 +273,26 @@ class CruiseService(BaseService):
                 self.cruise_repository.del_depArr(session, id)
             return self.cruise_repository.update(session, id, **schema.model_dump())
 
-
-
     def get_stat(self):
         with db_manager.get_session() as session:
             return self.cruise_repository.get_stat(session)
+
+    def create_cruise(self, schema: CruiseCreationSchema):
+        with db_manager.get_session() as session:
+            try:
+                ship = self.ship_repository.get_by_id(session, schema.ship_id)
+                if ship is None: raise TypeError
+                cruise = self.cruise_repository.create(session=session, ship_id=schema.ship_id, itinerary_id=schema.itinerary_id, name_cruise=schema.name_cruise, 
+                    date_start=schema.date_start, date_end=schema.date_end, type_cruise=schema.type_cruise, tot_cabins=len(ship.cabins))
+                return CruiseCreationSchema.model_validate({
+                    "ship_id": cruise.ship_id,
+                    "itinerary_id": cruise.itinerary_id,
+                    "name_cruise": cruise.name_cruise,
+                    "date_start": cruise.date_start,
+                    "date_end":  cruise.date_end,
+                    "type_cruise":   cruise.type_cruise
+                })
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422, detail=e)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)

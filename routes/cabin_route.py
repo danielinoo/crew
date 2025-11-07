@@ -34,7 +34,7 @@ def get_list_cabin(ship_id: UUID):
 def create_cabin(cabin_data: NewCabinSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     if cabin_service.check_unique_constr(cabin_data.ship_id, cabin_data.num):
         raise DuplicatedError("Cabin already exists")
-    return cabin_service.add(cabin_data)
+    return cabin_service.add_cabin(cabin_data)
 
 @router.delete("/{cabin_id}", response_model=CabinAllInfo)
 def delete_cabin(cabin_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
@@ -43,7 +43,7 @@ def delete_cabin(cabin_id: UUID, session: session_user, authorization: Annotated
         raise NotFoundError("Cabin not found")
     if not isinstance(cabin, Cabin):
         raise TypeError("Invalid response")
-    return cabin_service.deactivate(cabin_id)
+    return cabin_service.deactivate(cabin_id, cabin.ship_id)
 
 @router.put("/{cabin_id}", response_model=CabinAllInfo)
 def update_cabin(cabin_data: NewCabinSchema, cabin_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
@@ -53,4 +53,3 @@ def update_cabin(cabin_data: NewCabinSchema, cabin_id: UUID, session: session_us
     if not isinstance(cabin, Cabin):
         raise TypeError("Invalid response")
     return cabin_service.put_update(cabin_id, cabin_data)
-    

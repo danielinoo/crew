@@ -282,7 +282,7 @@ class ReservationRepository(BaseRepository[Reservation]):
     
     # WIP
     def get_cabin_res_stats(self, session: Session, cruise_id: UUID):
-        booked = session.execute(select(func.count(Cabin.id))
+        booked = (select(func.count(Cabin.id))
             .select_from(Cabin)
             .where(
                 and_(
@@ -291,12 +291,10 @@ class ReservationRepository(BaseRepository[Reservation]):
                     Reservation.cruise_id == cruise_id,
                     CabRes.reservation_id == Reservation.id
                 )
-            )
+            ).scalar_subquery()
         )
-        return (session.query(Cruise)
+        return (session.query(Cruise, booked.label("booked"))
             .options(
-                load_only(Cruise.name_cruise, Cruise.id, Cruise.tot_cabins),
-                selectinload(Cruise.ship)
-                    .load_only(Ship.id, Ship.name_ship)
-                        .selectinload(Ship.cabins)                
-            ).filter(Cruise.id == cruise_id))
+                load_only(Cruise.name_cruise, Cruise.id, Cruise.tot_cabins)           
+            ).filter(Cruise.id == cruise_id)
+        ).first()

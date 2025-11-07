@@ -205,10 +205,47 @@ class ReservationRepository(BaseRepository[Reservation]):
                 Reservation.cancelled
             )
         )
+
+        total_count = session.query(func.count(Reservation.id)).scalar()
         query = query.offset(skip).limit(limit)
 
         results = query.all()
-        return results
+        return {
+            "results": results,
+            "total": total_count}
+    
+    def filter_list_marketing(self, session: Session, cruise_id: UUID, skip: int = 0, limit: int = 9):
+        query = (
+            session.query(
+                Reservation.id.label("reservation_id"),
+                User.email.label("customer_email"),
+                Cruise.name_cruise.label("name_cruise"),
+                func.array_agg(Cabin.num).label("cabins"),
+                Reservation.cancelled.label("cancelled"),
+                func.sum(CabRes.price).label("price")
+            ).filter(Reservation.cruise_id == cruise_id)
+            .join(Customer, Customer.id == Reservation.customer_id)
+            .join(User, User.id == Customer.id)
+            .join(Cruise, Cruise.id == Reservation.cruise_id)
+            .join(CabRes, CabRes.reservation_id == Reservation.id)
+            .join(Cabin, Cabin.id == CabRes.cabin_id)
+            
+            .group_by(
+                Reservation.id,
+                User.email,
+                Cruise.name_cruise,
+                Reservation.cancelled
+            )
+        )
+
+        total_count = session.query(func.count(Reservation.id)).filter(Reservation.cruise_id == cruise_id).scalar()
+        query = query.offset(skip).limit(limit)
+
+        results = query.all()
+        return {
+            "results": results,
+            "total": total_count}
+
 
     def get_cabin_reservations(self, session: Session, cruise_id: UUID):
         cruise = (
@@ -263,7 +300,7 @@ class ReservationRepository(BaseRepository[Reservation]):
         return (session.query(Itinerary)
             .options(
                 selectinload(Itinerary.cruises)
-                    .load_only(Cruise.id, Cruise.name_cruise, Cruise.date_start)
+                    .load_only(Cruise.id, Cruise.name_cruise, Cruise.date_start,Cruise.itinerary_id)
                     .selectinload(Cruise.reservations)
                         .load_only(Reservation.id),
                 load_only(Itinerary.id, Itinerary.name_itinerary)

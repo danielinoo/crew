@@ -1,7 +1,7 @@
 from typing import Annotated, List
 from uuid import UUID
 from fastapi import APIRouter, Depends 
-from schema.all_schemas import  CabinReservations, CabinReservationsStats, FilterInput, ReservationDetailsSchema, ReservationMarketingList, ReservationStats, ReservationSummarySchema, UserSchema
+from schema.all_schemas import  CabinReservations, CabinReservationsStats, FilterInput, ReservationDetailsSchema, ReservationFilterRequest,  ReservationMarketingResponse, ReservationStats, ReservationSummarySchema, UserSchema
 from utility.dependencies import session_user, is_user_authorized
 from .cruise_routes import cruise_service
 from schema.all_schemas import BaseReservationSchema
@@ -12,7 +12,7 @@ router = APIRouter(prefix="/reservation", tags=["reservation"])
 
 service = ReservationService()
 
-@router.get("", response_model=List[ReservationMarketingList])
+@router.get("", response_model=ReservationMarketingResponse)
 def get_reservation_list(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))] , skip: int = 0, limit: int = 100):
     return service.get_list_marketing(skip = skip, limit = limit)
 
@@ -58,7 +58,10 @@ def create_reservation(reservation: BaseReservationSchema, session: session_user
     if cruise is None:
         raise NotFoundError("Cruise not found")
     return service.make_reservation(session.id, reservation)
-     
+
+@router.post("/filter", response_model=ReservationMarketingResponse)
+def search_reservations(reservations: ReservationFilterRequest, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+    return service.filter_marketing(reservations.cruise_id, skip=reservations.skip, limit=reservations.limit)     
 @router.post("/summary/filter", response_model=List[ReservationSummarySchema])
 def search_reservations(data: FilterInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return service.filter_summary(data)

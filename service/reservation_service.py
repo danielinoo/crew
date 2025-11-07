@@ -221,12 +221,13 @@ class ReservationService(BaseService):
             try:
                 stats = self.reservation_repository.get_cabin_res_stats(session=session, cruise_id=cruise_id)
                 if stats is None: raise TypeError
+                cruise, booked = stats
                 return CabinReservationsStats.model_validate({
-                    "name_cruise": stats.name_cruise,
-                    "cruise_id": stats.cruise_id,
-                    "tot_cabins": stats.tot_cabins,
-                    "booked_cabins": stats.booked_cabins,
-                    "available_cabins": stats.available_cabins
+                    "name_cruise": cruise.name_cruise,
+                    "cruise_id": cruise.id,
+                    "tot_cabins": cruise.tot_cabins,
+                    "booked_cabins": booked,
+                    "available_cabins": cruise.tot_cabins - booked
                 })
             except TypeError as e:
                 raise HTTPException(status_code=422, detail=e)

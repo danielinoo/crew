@@ -14,7 +14,7 @@ from models.reservation import Reservation
 from models.ship import Ship
 from repository.base_repository import BaseRepository
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import and_, asc, desc, func, or_, select
+from sqlalchemy import and_, asc, desc, func, select
 
 class ReservationRepository(BaseRepository[Reservation]):
     def __init__(self):
@@ -245,56 +245,6 @@ class ReservationRepository(BaseRepository[Reservation]):
         return {
             "results": results,
             "total": total_count}
-
-
-    def get_cabin_reservations(self, session: Session, cruise_id: UUID):
-        cruise = (
-            session.query(Cruise)
-            .filter(Cruise.id == cruise_id)
-            .first()
-        )
-        if not cruise:
-            return None
-
-        # Tutte le cabine della crociera
-        cabins = (
-            session.query(Cabin)
-            .filter(Cabin.ship_id == cruise.ship_id)
-            .all()
-        )
-
-        # Cabine prenotate per quella crociera
-        booked_cabins = (
-            session.query(Cabin.id)
-            .join(CabRes, CabRes.cabin_id == Cabin.id)
-            .join(Reservation, Reservation.id == CabRes.reservation_id)
-            .join(Cruise, Cruise.id == Reservation.cruise_id) 
-            .filter(
-                and_(
-                    Cruise.id == cruise_id,
-                    or_(Reservation.cancelled == False, Reservation.cancelled.is_(None))
-                )
-            )
-            .all()
-        )
-
-        booked_ids = {c.id for c in booked_cabins}
-
-        cabin_list = [
-            {
-                "id": c.id,
-                "num": c.num,
-                "available": (c.id not in booked_ids),
-                "type_cabin": c.type_cabin
-            }
-            for c in cabins
-        ]
-
-        return {
-            "name_cruise": cruise.name_cruise,
-            "cruise_id": cruise.id,
-            "cabins": cabin_list
-        }
     
     def get_reservation_stats_query(self, session: Session):
         return (session.query(Itinerary)
@@ -317,7 +267,6 @@ class ReservationRepository(BaseRepository[Reservation]):
             ))
         ))
     
-    # WIP
     def get_cabin_res_stats(self, session: Session, cruise_id: UUID):
         booked = (select(func.count(Cabin.id))
             .select_from(Cabin)
@@ -334,4 +283,20 @@ class ReservationRepository(BaseRepository[Reservation]):
             .options(
                 load_only(Cruise.name_cruise, Cruise.id, Cruise.tot_cabins)           
             ).filter(Cruise.id == cruise_id)
+        ).first()
+    
+    def get_cabin_reservations(self, session: Session, cruise_id: UUID):
+
+        date_start = session.query(Cruise.date_start).filter(Cruise.id == cruise_id).scalar()
+ 
+        return(session
+            .query(Ship)
+            .options(
+                selectinload(Ship.cabins)
+                    .load_only(Cabin.id, Cabin.num, Cabin.type_cabin),
+                with_loader_criteria(Cabin, Cabin.created_at < date_start),
+                load_only(Ship.id, Ship.name_ship),
+            ).filter(
+                Ship.cruises.any(Cruise.id == cruise_id)
+            )
         ).first()

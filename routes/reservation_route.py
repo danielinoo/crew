@@ -22,10 +22,12 @@ def get_reservation_stats(session: session_user, authorization: Annotated[UserSc
 
 @router.get("/cabinsStats/{cruise_id}", response_model=CabinReservationsStats)
 def get_cabin_reservations_stats(cruise_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+    if cruise_service.get_by_id(cruise_id) is None: raise NotFoundError("Cruise not found")
     return service.get_cabin_res_stats(cruise_id)
 
 @router.get("/cabins/{cruise_id}", response_model=CabinReservations)
 def get_cabin_reservations(cruise_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+    if cruise_service.get_by_id(cruise_id) is None: raise NotFoundError("Cruise not found")
     return service.get_cabin_reservations(cruise_id)
 
 @router.get("/summary", response_model=List[ReservationSummarySchema])

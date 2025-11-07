@@ -78,7 +78,7 @@ class ShipRepository(BaseRepository[Ship]):
             ).where(
                 and_((CabRes.cabin_id == Cabin.id), (CabRes.is_enabled == True)),
                 Reservation.cruise_id == cruise_id
-            )
+        )
         query = session.query(Cabin).where(
             Cabin.ship_id == ship_id,
             and_((Cabin.price >= min_price) if min_price is not None else True,

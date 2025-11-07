@@ -3,7 +3,7 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import UUID
 from repository.user_repository import UserRepository
-from schema.all_schemas import BaseReservationSchema, CabinReservationsStats, FilterInput, ReservationDetailsSchema, ReservationMarketingList, ReservationMarketingResponse, ReservationStats, ReservationSummarySchema
+from schema.all_schemas import BaseReservationSchema, CabinReservations, CabinReservationsStats, FilterInput, ReservationDetailsSchema, ReservationMarketingList, ReservationMarketingResponse, ReservationStats, ReservationSummarySchema
 from models.reservation import Reservation
 from repository.reservation_repository import ReservationRepository
 from service.base_service import BaseService
@@ -219,7 +219,7 @@ class ReservationService(BaseService):
     def get_cabin_res_stats(self, cruise_id: UUID):
         with db_manager.get_session() as session:
             try:
-                stats = self.reservation_repository.get_cabin_res_stats(session=session, cruise_id=cruise_id)
+                stats = self.reservation_repository.get_cabin_res_stats(session, cruise_id=cruise_id)
                 if stats is None: raise TypeError
                 cruise, booked = stats
                 return CabinReservationsStats.model_validate({
@@ -229,7 +229,37 @@ class ReservationService(BaseService):
                     "booked_cabins": booked,
                     "available_cabins": cruise.tot_cabins - booked
                 })
-            except TypeError as e:
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422, detail=e)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=str(e))
+            
+    def get_cabin_reservations(self, cruise_id):
+        with db_manager.get_session() as session:
+            try:
+                stats = self.reservation_repository.get_cabin_res_stats(session, cruise_id=cruise_id)
+                if stats is None: raise TypeError
+                cruise, booked = stats  
+                cabins_res = self.reservation_repository.get_cabin_reservations(session, cruise_id)
+                if cabins_res is None: raise TypeError
+                return CabinReservations.model_validate({
+                    "name_cruise": cruise.name_cruise,
+                    "cruise_id": cruise.id,
+                    "tot_cabins": cruise.tot_cabins,
+                    "booked_cabins": booked,
+                    "available_cabins": cruise.tot_cabins - booked,
+                    "ship": {
+                        "id": cabins_res.id,
+                        "name_ship": cabins_res.name_ship
+                    },
+                    "cabins": [{
+                        "id": cabin.id,
+                        "num": cabin.num,
+                        "available": not self.reservation_repository.check_availability(session, cabin.id, cruise_id),
+                        "type_cabin": cabin.type_cabin
+                    } for cabin in cabins_res.cabins]
+                })
+            except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422, detail=e)
             except Exception as e:
                 raise HTTPException(status_code=500, detail=str(e))

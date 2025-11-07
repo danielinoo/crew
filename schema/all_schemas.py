@@ -60,6 +60,7 @@ class TotalCustomerSchema(UserSchema, CustomerDB):
     created_at: datetime
     updated_at: datetime
     reservations: List[CustomerReservationInfo]
+    
     class Config:
         orm_mode = True
 
@@ -164,17 +165,14 @@ class DepArrInput(BaseModel):
 
 class DepArrDelete(BaseModel):
     deparr_id: UUID
-    model_config = {
-        "from_attributes": True
-    }
+
+    model_config = {"from_attributes": True}
 
 class DepArrOutput(DepArrInput):
     id: UUID
     name_destination: str
-    model_config = {
-        "from_attributes": True  
-    }
 
+    model_config = {"from_attributes": True}
 
 class DepArrSchema(BaseModel):
     id: UUID
@@ -563,7 +561,6 @@ class LimitCruiseInfo(BaseModel):
     class Config:
         orm_mode = True
 
-
 class ReservationStats(BaseModel):
     cruises: List[LimitCruiseInfo]
     itineraries: List[ItineraryReservations]
@@ -575,7 +572,6 @@ class ReservationStats(BaseModel):
     class Config:
         orm_mode = True
 
-
     @field_serializer("tot_res_month")
     def compute_tot_per_month(self, value, info):
         res = {month_name[m]: 0 for m in range(1, 13)}
@@ -583,10 +579,8 @@ class ReservationStats(BaseModel):
             month_num = cruise.date.month
             month_full_name = month_name[month_num]
             res[month_full_name] += cruise.count_reservations
-
         return res
 
-    
     @field_serializer("tot_res")
     def compute_tot_res(self, value, info):
         return sum(cruise.count_reservations for cruise in self.cruises)
@@ -606,7 +600,6 @@ class ReservationMarketingList(BaseModel):
 class ReservationMarketingResponse(BaseModel):
     total: int
     results: List[ReservationMarketingList]
-
 
 class ReservationFilterRequest(BaseModel):
     cruise_id: UUID
@@ -633,8 +626,7 @@ class CabinReservationsStats(BaseModel):
         orm_mode = True
 
 class CabinReservations(CabinReservationsStats):
-    name_ship: str
-    ship_id: UUID
+    ship: ShipLimitInfo
     cabins: List[CabinLimitInfo]
 
     class Config:

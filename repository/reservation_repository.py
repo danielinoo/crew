@@ -14,7 +14,7 @@ from models.reservation import Reservation
 from models.ship import Ship
 from repository.base_repository import BaseRepository
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import and_, asc, case, desc, func, select
+from sqlalchemy import and_, asc, desc, func, select
 
 class ReservationRepository(BaseRepository[Reservation]):
     def __init__(self):

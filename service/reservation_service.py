@@ -213,70 +213,50 @@ class ReservationService(BaseService):
                 raise HTTPException(status_code=422, detail=str(e))
             except Exception as e:
                 raise HTTPException(status_code=500, detail=str(e))
-
+            
     def get_cabin_res_stats(self, cruise_id: UUID):
         with db_manager.get_session() as session:
             try:
                 stats = self.reservation_repository.get_cabin_res_stats(session, cruise_id=cruise_id)
                 if stats is None: raise TypeError
                 cruise, booked = stats
-                
                 return CabinReservationsStats.model_validate({
                     "name_cruise": cruise.name_cruise,
                     "cruise_id": cruise.id,
                     "tot_cabins": cruise.tot_cabins,
                     "booked_cabins": booked,
                     "available_cabins": cruise.tot_cabins - booked
-                    
                 })
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422, detail=e)
             except Exception as e:
                 raise HTTPException(status_code=500, detail=str(e))
-            
  
     def get_cabin_reservations(self, cruise_id: UUID):
         with db_manager.get_session() as session:
             try:
                 stats = self.reservation_repository.get_cabin_res_stats(session, cruise_id=cruise_id)
-                if stats is None:
-                    raise TypeError("Nessuna prenotazione trovata per questo cruise_id")
-
-                cruise_obj, booked_total= stats
-
-                results = self.reservation_repository.get_cabin_reservations(session, cruise_id)
-                cabins_res = results["ship"]
-                totals = results["totals"]
-
-                if cabins_res is None:
-                    raise TypeError("Nessuna cabina trovata per questo cruise_id")
-
-                tot_sing = totals.tot_sing or 0
-                tot_dop = totals.tot_dop or 0
-                tot_fam = totals.tot_fam or 0
+                if stats is None: raise TypeError
+                cruise, booked = stats  
+                cabins_res = self.reservation_repository.get_cabin_reservations(session, cruise_id)
+                if cabins_res is None: raise TypeError
                 return CabinReservations.model_validate({
-                    "name_cruise": cruise_obj.name_cruise,
-                    "cruise_id": cruise_obj.id,
-                    "tot_cabins": cruise_obj.tot_cabins,
-                    "booked_cabins": booked_total,
-                    "available_cabins": cruise_obj.tot_cabins - booked_total,
-                    "tot_sing": tot_sing,
-                    "tot_dop": tot_dop,
-                    "tot_fam": tot_fam,
+                    "name_cruise": cruise.name_cruise,
+                    "cruise_id": cruise.id,
+                    "tot_cabins": cruise.tot_cabins,
+                    "booked_cabins": booked,
+                    "available_cabins": cruise.tot_cabins - booked,
                     "ship": {
                         "id": cabins_res.id,
                         "name_ship": cabins_res.name_ship
                     },
-                    "cabins": [
-                        {
-                            "id": cabin.id,
-                            "num": cabin.num,
-                            "available": not self.reservation_repository.check_availability(session, cabin.id, cruise_id),
-                            "type_cabin": cabin.type_cabin
-                        } for cabin in cabins_res.cabins
-                    ]
+                    "cabins": [{
+                        "id": cabin.id,
+                        "num": cabin.num,
+                        "available": not self.reservation_repository.check_availability(session, cabin.id, cruise_id),
+                        "type_cabin": cabin.type_cabin
+                    } for cabin in cabins_res.cabins]
                 })
-
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422, detail=str(e))
             except Exception as e:

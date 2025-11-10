@@ -14,7 +14,7 @@ from models.reservation import Reservation
 from models.ship import Ship
 from repository.base_repository import BaseRepository
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import and_, asc, desc, func, select
+from sqlalchemy import and_, asc, case, desc, func, select
 
 class ReservationRepository(BaseRepository[Reservation]):
     def __init__(self):
@@ -268,30 +268,30 @@ class ReservationRepository(BaseRepository[Reservation]):
         ))
     
     def get_cabin_res_stats(self, session: Session, cruise_id: UUID):
-        booked = (select(func.count(Cabin.id))
-            .select_from(Cabin)
-            .where(
-                and_(
-                    CabRes.cabin_id == Cabin.id,
-                    CabRes.is_enabled == True,
-                    Reservation.cruise_id == cruise_id,
-                    CabRes.reservation_id == Reservation.id
-                )
-            ).scalar_subquery()
+
+        return (
+            session.query(
+                Cruise,
+                func.count(CabRes.id).label("booked_total"),
+            )
+            .join(Reservation, Reservation.cruise_id == Cruise.id)
+            .join(CabRes, CabRes.reservation_id == Reservation.id)
+            .join(Cabin, Cabin.id == CabRes.cabin_id)
+            .filter(
+                Cruise.id == cruise_id,
+                CabRes.is_enabled == True
+            )
+            .group_by(Cruise.id)
+            .first()
         )
-        return (session.query(Cruise, booked.label("booked"))
-            .options(
-                load_only(Cruise.name_cruise, Cruise.id, Cruise.tot_cabins)           
-            ).filter(Cruise.id == cruise_id)
-        ).first()
+
     
     def get_cabin_reservations(self, session: Session, cruise_id: UUID):
 
         date_start = session.query(Cruise.date_start).filter(Cruise.id == cruise_id).scalar()
  
-        return(session
-            .query(Ship)
-            .options(
+        query = (session.query(Ship)
+                 .options(
                 selectinload(Ship.cabins)
                     .load_only(Cabin.id, Cabin.num, Cabin.type_cabin),
                 with_loader_criteria(Cabin, Cabin.created_at < date_start),
@@ -300,3 +300,22 @@ class ReservationRepository(BaseRepository[Reservation]):
                 Ship.cruises.any(Cruise.id == cruise_id)
             )
         ).first()
+
+        totals = (
+                session.query(
+                    func.sum(case((Cabin.type_cabin == "singola", 1), else_=0)).label("tot_sing"),
+                    func.sum(case((Cabin.type_cabin == "doppia", 1), else_=0)).label("tot_dop"),
+                    func.sum(case((Cabin.type_cabin == "famigliare", 1), else_=0)).label("tot_fam"),
+                )
+                .join(CabRes, CabRes.cabin_id == Cabin.id)
+                .join(Reservation, CabRes.reservation_id == Reservation.id)
+                .filter(
+                    Reservation.cruise_id == cruise_id,
+                    CabRes.is_enabled == True
+                )
+            ).one()
+
+        return  {
+            "ship": query,
+            "totals": totals    
+        }

@@ -622,12 +622,16 @@ class CabinReservationsStats(BaseModel):
     booked_cabins: int
     available_cabins: int
 
+
     class Config:
         orm_mode = True
 
 class CabinReservations(CabinReservationsStats):
     ship: ShipLimitInfo
     cabins: List[CabinLimitInfo]
+    tot_sing: int
+    tot_dop: int 
+    tot_fam: int 
 
     class Config:
         orm_mode = True

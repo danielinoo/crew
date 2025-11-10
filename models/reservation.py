@@ -22,4 +22,4 @@ class Reservation(BaseModel):
     #relazione one-to-many con >1 CabRes
     cabin_associations: Mapped[List["CabRes"]] = relationship("CabRes", back_populates="reservation", post_update=True,lazy="joined")
 
-    cabins: Mapped[List["Cabin"]] = relationship(secondary="cab_res", back_populates="reservations")
+    cabins: Mapped[List["Cabin"]] = relationship(secondary="cab_res", back_populates="reservations", post_update=True,  lazy="selectin")

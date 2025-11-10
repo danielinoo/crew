@@ -233,6 +233,12 @@ class CruiseCreationSchema(BaseModel):
     date_end:  datetime
     type_cruise:Literal['Per famiglia e bambini', 'Luna di miele tradizionale', 'Per famiglia', 'Luna di miele alternativa']     
 
+    @model_validator(mode='after')
+    def check_date_consistency(self):
+        if self.date_start.date() < datetime.now().date() or self.date_end.date() < datetime.now().date() or self.date_start.date() > self.date_end.date():
+            raise ValueError("Dates inconsistency")
+        return self
+
 class ShipCreationSchema(BaseModel):
     name_ship: NonEmptyStr
     gradoconf: Literal["1", "2", "3", "4", "5"]

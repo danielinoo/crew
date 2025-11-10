@@ -628,16 +628,27 @@ class CabinReservationsStats(BaseModel):
     booked_cabins: int
     available_cabins: int
 
-
     class Config:
         orm_mode = True
 
 class CabinReservations(CabinReservationsStats):
     ship: ShipLimitInfo
     cabins: List[CabinLimitInfo]
-    tot_sing: int
-    tot_dop: int 
-    tot_fam: int 
+    tot_sing: int = Field(default=0)
+    tot_dop: int = Field(default=0) 
+    tot_fam: int = Field(default=0) 
 
     class Config:
         orm_mode = True
+
+    @field_serializer("tot_sing")
+    def compute_tot_sing(self, value, info):
+        return sum(1 for cab in self.cabins if cab.type_cabin == "singola")
+    
+    @field_serializer("tot_dop")
+    def compute_tot_dop(self, value, info):
+        return sum(1 for cab in self.cabins if cab.type_cabin == "doppia")
+    
+    @field_serializer("tot_fam")
+    def compute_tot_fam(self, value, info):
+        return sum(1 for cab in self.cabins if cab.type_cabin == "famigliare")

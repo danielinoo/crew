@@ -173,13 +173,26 @@ class ReservationRepository(BaseRepository[Reservation]):
         return round(total, 2)
     
     def check_availability(self, session: Session, cab_id: UUID, cruise_id: UUID):
-        query = (session.query(CabRes)
-            .options(
-                selectinload(CabRes.reservation)
-                    .load_only(Reservation.cruise_id),
-                with_loader_criteria(Reservation, Reservation.cruise_id == cruise_id)
-            ).filter(CabRes.cabin_id == cab_id, CabRes.is_enabled == True)).all()
-        if not query: return True
+        # query = (session.query(CabRes)
+        #     .options(
+        #         selectinload(CabRes.reservation)
+        #             .load_only(Reservation.cruise_id),
+        #         #with_loader_criteria(Reservation, Reservation.cruise_id == cruise_id)
+        #     ).filter(CabRes.cabin_id == cab_id, CabRes.is_enabled == True, Reservation.cruise_id == cruise_id)).all()
+        # if not query: return True
+        # return False
+        query = (
+            select(CabRes)
+            .join(CabRes.reservation)
+            .filter(
+                CabRes.cabin_id == cab_id,
+                CabRes.is_enabled.is_(True),
+                Reservation.cruise_id == cruise_id
+            )
+            .exists()
+        )
+        is_taken = session.query(query).scalar()
+        if not is_taken: return True 
         return False
 
     def get_list_marketing(self, session: Session, skip: int = 0, limit: int = 12):

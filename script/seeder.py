@@ -923,29 +923,67 @@ class CruiseSeeder:
         print(f"   ✓ Created departure and arrival records for {len(self.cruises)} cruises")
 
 # ----------------------------CABIN_RESERVATIONS---------------------------------
+    # def seed_cabin_reservations(self):
+    #     """Seed cabin-reservation relationships"""
+    #     print("🏠 Seeding cabin-reservation relationships...")
+
+    #     for reservation in self.reservations:
+    #         # Ottieni le cabine della nave della crociera associata alla prenotazione
+    #         cruise_ship_cabins = [c for c in self.cabins if c.ship_id == reservation.cruise.ship_id]
+
+    #         if cruise_ship_cabins:
+    #             # Filtra le cabine che possono ospitare il numero di posti richiesti
+    #             suitable_cabins = [c for c in cruise_ship_cabins if c.num_places >= reservation.num_places]
+
+    #             if suitable_cabins:
+    #                 # Seleziona una cabina casuale tra quelle adatte
+    #                 selected_cabin = random.choice(suitable_cabins)
+
+    #                 # Crea il record di associazione cabin-reservation
+    #                 cab_res = CabRes(
+    #                     cabin_id=selected_cabin.id,
+    #                     reservation_id=reservation.id,
+    #                     price=round(random.uniform(50, 500), 2)  # prezzo casuale tra 50 e 500 arrotondato a 2 decimali
+    #                 )
+    #                 self.session.add(cab_res)
+
+    #     self.session.flush()
+    #     print(f"   ✓ Created cabin-reservation relationships for {len(self.reservations)} reservations")
+
     def seed_cabin_reservations(self):
-        """Seed cabin-reservation relationships"""
+        """Seed cabin-reservation relationships (CabRes pivot table)"""
         print("🏠 Seeding cabin-reservation relationships...")
 
+        # Track which (cruise_id, cabin_id) pairs are already used
+        used_pairs = set()
+
         for reservation in self.reservations:
-            # Ottieni le cabine della nave della crociera associata alla prenotazione
-            cruise_ship_cabins = [c for c in self.cabins if c.ship_id == reservation.cruise.ship_id]
+            cruise = reservation.cruise
+            cruise_ship_cabins = [c for c in self.cabins if c.ship_id == cruise.ship_id]
 
-            if cruise_ship_cabins:
-                # Filtra le cabine che possono ospitare il numero di posti richiesti
-                suitable_cabins = [c for c in cruise_ship_cabins if c.num_places >= reservation.num_places]
+            if not cruise_ship_cabins:
+                continue
 
-                if suitable_cabins:
-                    # Seleziona una cabina casuale tra quelle adatte
-                    selected_cabin = random.choice(suitable_cabins)
+            # Filter cabins that fit the reservation size and aren't already taken for this cruise
+            suitable_cabins = [
+                c for c in cruise_ship_cabins
+                if c.num_places >= reservation.num_places
+                and (cruise.id, c.id) not in used_pairs
+            ]
 
-                    # Crea il record di associazione cabin-reservation
-                    cab_res = CabRes(
-                        cabin_id=selected_cabin.id,
-                        reservation_id=reservation.id,
-                        price=round(random.uniform(50, 500), 2)  # prezzo casuale tra 50 e 500 arrotondato a 2 decimali
-                    )
-                    self.session.add(cab_res)
+            if not suitable_cabins:
+                # All suitable cabins are already booked
+                continue
+
+            selected_cabin = random.choice(suitable_cabins)
+            used_pairs.add((cruise.id, selected_cabin.id))
+
+            cab_res = CabRes(
+                cabin_id=selected_cabin.id,
+                reservation_id=reservation.id,
+                price=round(random.uniform(50, 500), 2)
+            )
+            self.session.add(cab_res)
 
         self.session.flush()
         print(f"   ✓ Created cabin-reservation relationships for {len(self.reservations)} reservations")

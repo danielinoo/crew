@@ -173,18 +173,19 @@ class ReservationRepository(BaseRepository[Reservation]):
         return round(total, 2)
     
     def check_availability(self, session: Session, cab_id: UUID, cruise_id: UUID):
+
         query = (
-                    select(CabRes)
-                    .join(CabRes.reservation)
-                    .filter(
-                        CabRes.cabin_id == cab_id,
-                        CabRes.is_enabled.is_(True),
-                        Reservation.cruise_id == cruise_id
-                    )
-                    .exists()
-                )
+            select(CabRes)
+            .join(CabRes.reservation)
+            .filter(
+                CabRes.cabin_id == cab_id,
+                CabRes.is_enabled.is_(True),
+                Reservation.cruise_id == cruise_id
+            )
+            .exists()
+        )
         is_taken = session.query(query).scalar()
-        if not is_taken: return True
+        if not is_taken: return True 
         return False
 
     def get_list_marketing(self, session: Session, skip: int = 0, limit: int = 12):

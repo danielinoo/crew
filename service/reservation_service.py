@@ -22,13 +22,14 @@ class ReservationService(BaseService):
         with db_manager.get_session() as session:
             try:
                 for cab_id in data.cabins:
-                    if not self.reservation_repository.check_availability(session, cab_id, data.cruise_id): raise Conflict
+                    if self.reservation_repository.check_availability(session, cab_id, data.cruise_id) is False: raise Conflict # error
                 reservation = self.reservation_repository.create(session, customer_id=customer_id, num_places=data.num_places, cruise_id=data.cruise_id)
                 if not reservation:
                     raise TypeError
                 [self.reservation_repository.create_cab_res(session, reservation.id, cab_id) for cab_id in data.cabins]
                 return reservation.id
             except Conflict as e:
+                print(cab_id, data.cruise_id)
                 raise HTTPException(status_code=409, detail=e)
             except TypeError as e:
                 raise HTTPException(status_code=422, detail=e)
@@ -253,7 +254,7 @@ class ReservationService(BaseService):
                     "cabins": [{
                         "id": cabin.id,
                         "num": cabin.num,
-                        "available": not self.reservation_repository.check_availability(session, cabin.id, cruise_id),
+                        "available": self.reservation_repository.check_availability(session, cabin.id, cruise_id),
                         "type_cabin": cabin.type_cabin
                     } for cabin in cabins_res.cabins]
                 })

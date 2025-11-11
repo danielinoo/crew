@@ -643,12 +643,12 @@ class CabinReservations(CabinReservationsStats):
 
     @field_serializer("tot_sing")
     def compute_tot_sing(self, value, info):
-        return sum(1 for cab in self.cabins if cab.type_cabin == "singola")
+        return sum(1 for cab in self.cabins if cab.type_cabin == "singola" and cab.available == False)
     
     @field_serializer("tot_dop")
     def compute_tot_dop(self, value, info):
-        return sum(1 for cab in self.cabins if cab.type_cabin == "doppia")
+        return sum(1 for cab in self.cabins if cab.type_cabin == "doppia" and cab.available == False)
     
     @field_serializer("tot_fam")
     def compute_tot_fam(self, value, info):
-        return sum(1 for cab in self.cabins if cab.type_cabin == "famigliare")
+        return sum(1 for cab in self.cabins if cab.type_cabin == "famigliare" and cab.available == False)

@@ -21,13 +21,13 @@ class DestinationService(BaseService):
     def search_destinations(self, filters: SearchDestinations) -> List[DestinationMapData]:
         with db_manager.get_session() as session:
             # Se non ci sono filtri
-            if not filters.continent and not filters.type_destination:
+            if not filters.continent and not filters.type:
                 data = self.destination_repository.get_map_data(session)
             else:
                 data = self.destination_repository.search_destinations(
                     session,
                     continent=filters.continent,
-                    type_dest=filters.type_destination
+                    type_dest=filters.type
                 )
             if not data:
                 return []

@@ -506,7 +506,7 @@ class FilterInput(BaseModel):
 # per filtri homepage frontend
 class SearchDestinations(BaseModel):
     continent: Optional[str] = None
-    type_destination: Optional[Literal["Divertente", "Romantica"]] = None
+    type: Optional[Literal["Divertente", "Romantica"]] = None
     class Config:
         orm_mode = True
 

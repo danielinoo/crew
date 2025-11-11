@@ -1,0 +1,59 @@
+
+
+default:
+  image:
+    name: docker
+  tags:
+    - docker
+
+stages:
+  - build
+  - test
+  - sonarqube
+  - deploy
+
+variables:
+  REGISTRY_PATH: lsc/crew
+
+build_image:
+  stage: build
+  script:
+    - docker build --compress -t $REGISTRY_HOST/$REGISTRY_PATH:$CI_COMMIT_REF_NAME -f Dockerfile .
+
+deploy_image:
+  stage: deploy
+  script:
+    - echo "$REGISTRY_PASSWORD" | docker login -u "$REGISTRY_USER" $REGISTRY_HOST --password-stdin
+    - docker push $REGISTRY_HOST/$REGISTRY_PATH:$CI_COMMIT_REF_NAME
+
+test:
+  stage: test
+  image: python:3.12-bookworm
+  before_script:
+    - pip install -r requirements.txt pytest pytest-cov pytest-asyncio
+  script:
+    -  PYTHONPATH=. pytest --cov=. tests/
+  artifacts:
+    paths:
+      - coverage.xml
+  only:
+    - test
+
+sonarqube-check:
+  stage: sonarqube
+  image:
+    name: sonarsource/sonar-scanner-cli:latest
+    entrypoint: [""]
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/"
+    GIT_DEPTH: "0"
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+#      - coverage/
+      - .sonar/cache
+  script:
+    - sonar-scanner
+  allow_failure: true
+  only:
+    - test

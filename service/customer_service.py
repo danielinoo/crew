@@ -111,9 +111,9 @@ class CustomerService(BaseService):
     with db_manager.get_session() as session:
       try: 
         user = self.user_repository.get_by_id(session, customer_id)
-        if user is None: raise TypeError("Invalid response")
+        if user is None: raise TypeError
         customer = self.customer_repository.get_by_id(session, customer_id)
-        if customer is None: raise TypeError("Invalid response")
+        if customer is None: raise TypeError
         return LoggedCustomerDetails.model_validate({
           "id": user.id,
           "email": user.email,
@@ -126,15 +126,15 @@ class CustomerService(BaseService):
           "reservations": self.reservation_repository.logged_customer_res_count(session, customer_id)
         })
       except (ValidationError, TypeError, AttributeError) as e:
-        raise HTTPException(status_code=422)
+        raise HTTPException(status_code=422, detail=e)
       except Exception as e:
-        raise HTTPException(status_code=500)
+        raise HTTPException(status_code=500, detail=e)
 
   def put_update(self, customer_id: UUID, updatedData):
     with db_manager.get_session() as session:
       try: 
         user = self.user_repository.get_by_id(session, customer_id)
-        if user is None: raise TypeError("Invalid response")
+        if user is None: raise TypeError
         customer = self.customer_repository.update(session, customer_id, **updatedData.model_dump())
         if customer is None: raise TypeError
         return LoggedCustomerDetails.model_validate({
@@ -149,9 +149,9 @@ class CustomerService(BaseService):
           "reservations": self.reservation_repository.logged_customer_res_count(session, customer_id)
         })
       except (ValidationError, TypeError, AttributeError) as e:
-        raise HTTPException(status_code=422)
+        raise HTTPException(status_code=422, detail=e)
       except Exception as e:
-        raise HTTPException(status_code=500)
+        raise HTTPException(status_code=500, detail=e)
         
   def get_filter_reservations_list(self, customer: UUID, filters: FilterInput):
       with db_manager.get_session() as session:

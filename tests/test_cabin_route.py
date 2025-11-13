@@ -1,4 +1,3 @@
-from datetime import datetime
 from unittest.mock import patch
 from uuid import uuid4
 from fastapi import FastAPI
@@ -150,11 +149,11 @@ def test_create_cabin_unauthorized(mock_service, client_mocked_session_user_unau
 def test_create_cabin_successful(mock_service, client_mocked_session_user):
     """ Should return 200 OK """
     mock_service.check_unique_constr.return_value = False
-    mock_service.add.return_value = mocked_cabinAllInfo
+    mock_service.add_cabin.return_value = mocked_cabinAllInfo
     response = client_mocked_session_user.post(base_url, json=mocked_newCabinSchema)
     assert response.status_code == 200
     mock_service.check_unique_constr.assert_called_once()
-    mock_service.add.assert_called_once()
+    mock_service.add_cabin.assert_called_once()
 
 @patch('routes.cabin_route.cabin_service')
 def test_create_cabin_invalid_input(mock_service, client_mocked_session_user):
@@ -169,7 +168,7 @@ def test_create_cabin_invalid_input(mock_service, client_mocked_session_user):
     response = client_mocked_session_user.post(base_url, json=mocked_input)
     assert response.status_code == 422
     mock_service.check_unique_constr.assert_not_called()
-    mock_service.add.assert_not_called()
+    mock_service.add_cabin.assert_not_called()
 
 @patch('routes.cabin_route.cabin_service')
 def test_create_cabin_empty_str(mock_service, client_mocked_session_user):
@@ -184,7 +183,7 @@ def test_create_cabin_empty_str(mock_service, client_mocked_session_user):
     response = client_mocked_session_user.post(base_url, json=mocked_input)
     assert response.status_code == 422
     mock_service.check_unique_constr.assert_not_called()
-    mock_service.add.assert_not_called()
+    mock_service.add_cabin.assert_not_called()
 
 @patch('routes.cabin_route.cabin_service')
 def test_create_cabin_duplication_error(mock_service, client_mocked_session_user):
@@ -194,17 +193,17 @@ def test_create_cabin_duplication_error(mock_service, client_mocked_session_user
     assert response.status_code == 409
     assert response.json()["detail"] == "Cabin already exists"
     mock_service.check_unique_constr.assert_called_once()
-    mock_service.add.assert_not_called()
+    mock_service.add_cabin.assert_not_called()
 
 @patch('routes.cabin_route.cabin_service')
 def test_create_cabin_invalid_response(mock_service, client_mocked_session_user):
     """ Should raise ResponseValidationError """
     mock_service.check_unique_constr.return_value = False
-    mock_service.add.return_value = mocked_listCabinShip
+    mock_service.add_cabin.return_value = mocked_listCabinShip
     with pytest.raises(ResponseValidationError):
         client_mocked_session_user.post(base_url, json=mocked_newCabinSchema)
     mock_service.check_unique_constr.assert_called_once()
-    mock_service.add.assert_called_once()
+    mock_service.add_cabin.assert_called_once()
 
 @patch('routes.cabin_route.cabin_service')
 def test_delete_cabin_no_user(mock_service, client_mocked_session_user_error):

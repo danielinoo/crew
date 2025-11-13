@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 from models.customer import Customer
 from service.user_service import UserService
 from utility.dependencies import session_user, is_user_authorized
-from schema.all_schemas import AllReservationInfo, CustomerReservationInfo, FilterInput, LoggedCustomerDetails, NewCustomerSchema, TotalCustomerSchema, UserSchema
+from schema.all_schemas import AllReservationInfo, FilterInput, LoggedCustomerDetails, NewCustomerSchema, TotalCustomerSchema, UserSchema
 from service.customer_service import CustomerService
 from utility.exceptions import NotFoundError
 
@@ -36,11 +36,6 @@ def get_customer_with_reservations(customer_id: UUID, session: session_user, aut
 @router.put("/", response_model=LoggedCustomerDetails)
 def update_customer(session: session_user, updatedCustomer: NewCustomerSchema):
     return service_customer.put_update(session.id, updatedCustomer)
-
-# not used yet
-@router.delete("/{customer_id}")
-def delete_customer(customer_id: UUID):
-    return service_user.deactivate(customer_id)
 
 @router.post("/filter/reservations", response_model=List[AllReservationInfo])
 def search_reservations(data: FilterInput, session: session_user):

@@ -7,7 +7,7 @@ import pytest
 from models.destination import Destination
 from models.place import Place
 from routes.list_routes import main_routers
-from schema.all_schemas import placeBase
+from schema.all_schemas import placeBase, placeList
 
 app = FastAPI()
 app.include_router(main_routers)
@@ -25,6 +25,13 @@ mocked_placeBase = placeBase(
     id=uuid4(),
     name_place="name",
     is_enabled=True
+)
+
+mock_placeList = placeList(
+    id=uuid4(),
+    name_place="name",
+    is_enabled=True,
+    destination_id=uuid4()
 )
 
 @patch('routes.place_route.place_service')
@@ -258,3 +265,27 @@ def test_delete_place_invalid_response(mock_service, client_mocked_session_user)
         client_mocked_session_user.delete(f"{base_url}/{place_id}")
     mock_service.get_by_id.assert_called_once()
     mock_service.deactivate.assert_called_once()
+
+@patch('routes.place_route.place_service')
+def test_get_place_list_successful(service):
+    """ Should return 200 OK """
+    service.get_places.return_value = [mock_placeList, mock_placeList]
+    response = client.get(base_url)
+    assert response.status_code == 200
+    service.get_places.assert_called_once()
+
+@patch('routes.place_route.place_service')
+def test_get_place_list_empty_list(service):
+    """ Should return 200 OK with an empty list """
+    service.get_places.return_value = []
+    response = client.get(base_url)
+    assert response.status_code == 200
+    service.get_places.assert_called_once()
+
+@patch('routes.place_route.place_service')
+def test_get_place_list_invalid_response(service):
+    """ Should raise ResponseValidationError """
+    service.get_places.return_value = mocked_placeBase
+    with pytest.raises(ResponseValidationError):
+        client.get(base_url)
+    service.get_places.assert_called_once()

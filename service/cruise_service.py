@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ValidationError
 from models.cruise import Cruise
 from repository.ship_repository import ShipRepository
-from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseCreationSchema, CruiseListData, CruiseSummary, DepArrDelete, DepArrInput, DepArrOutput, FilterInput
+from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseCreationSchema, CruiseListData, CruiseSummary, DepArrInput, DepArrOutput, FilterInput
 from repository.cruise_repository import CruiseRepository
 from repository.destination_repository import DestinationRepository
 from service.base_service import BaseService
@@ -130,7 +130,7 @@ class CruiseService(BaseService):
                 session.rollback()
                 raise HTTPException(status_code=500, detail=str(e))
 
-    def delete_destinations(self, cruise_id: UUID, data: List[DepArrDelete]):
+    def delete_destinations(self, cruise_id: UUID, data: List[UUID]):
         with db_manager.get_session() as session:
             try:
                 cruise = self.cruise_repository.get_by_id(session, cruise_id)

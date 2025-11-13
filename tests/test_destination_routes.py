@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 import pytest
 from models.destination import Destination
 from routes.list_routes import main_routers
-from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, placeBase
+from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationDetails, DestinationLimitInfo, DestinationMapData, placeBase
 
 app = FastAPI()
 app.include_router(main_routers)
@@ -38,6 +38,30 @@ mock_placeBase = placeBase(
     is_enabled=True
 )
 
+destinationMapData = DestinationMapData(
+    id=uuid4(),
+    name="name",
+    latitude=3.5,
+    longitude=3.7,
+    is_enabled=True,
+    itineraries=[]
+)
+
+destinationLimitInfo = DestinationLimitInfo(
+    id=uuid4(),
+    name_destination="name",
+    is_enabled=True
+)
+
+destinationDetails = DestinationDetails(
+    id=uuid4(),
+    name_destination="name",
+    continent="name",
+    type_destination="Divertente",
+    itineraries=[],
+    places=[]
+)
+
 mocked_creation = {
     "name_destination": "Caraibi",
     "continent": "America",
@@ -51,6 +75,10 @@ mocked_update = {
     "name_destination": "Caraibi",
     "continent": "America",
     "type_destination": "Divertente"}
+
+searchDestinations = {
+    "continent": "Europe" 
+}
 
 destination_id = uuid4()
 
@@ -437,3 +465,114 @@ def test_filter_destination_invalid_response(mock_service, client_mocked_session
     with pytest.raises(ResponseValidationError):
         client_mocked_session_user.post(f"{base_url}/filter", json=mocked_filter)
     mock_service.filter_all.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def test_get_map_data_successful(service):
+    """ Should return 200 OK """
+    service.get_map_data.return_value = [destinationMapData, destinationMapData]
+    response = client.get(f"{base_url}/map")
+    assert response.status_code == 200
+    service.get_map_data.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def test_get_map_data_empty_list(service):
+    """ Should return 200 OK with an empty list """
+    service.get_map_data.return_value = []
+    response = client.get(f"{base_url}/map")
+    assert response.status_code == 200
+    service.get_map_data.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def test_get_map_data_invalid_response(service):
+    """ Should raise ResponseValidationError """
+    service.get_map_data.return_value = mock_placeBase
+    with pytest.raises(ResponseValidationError):
+        client.get(f"{base_url}/map")
+    service.get_map_data.assert_called_once()
+    
+@patch('routes.destination_routes.destination_service')
+def test_get_limit_list_successful(service):
+    """ Should return 200 OK """
+    service.get_list.return_value = [destinationLimitInfo]
+    response = client.get(f"{base_url}/limitInfo")
+    assert response.status_code == 200
+    service.get_list.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def test_get_limit_list_empty(service):
+    """ Should return 200 OK with empty list """
+    service.get_list.return_value = []
+    response = client.get(f"{base_url}/limitInfo")
+    assert response.status_code == 200
+    service.get_list.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def test_get_limit_list_invalid_response(service):
+    """ Should raise ResponseValidationError """
+    service.get_list.return_value = mocked_allDestinationInfo
+    with pytest.raises(ResponseValidationError):
+        client.get(f"{base_url}/limitInfo")
+    service.get_list.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def test_get_destination_details_successful(service):
+    """ Should return 200 OK """
+    service.get_destination_details.return_value = destinationDetails
+    response = client.get(f"{base_url}/details/{destination_id}")
+    assert response.status_code == 200
+    service.get_destination_details.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def test_get_destination_details_isNone(service):
+    """ Should return 404 NotFoundError """
+    service.get_destination_details.return_value = None
+    response = client.get(f"{base_url}/details/{destination_id}")
+    assert response.status_code == 404, response.json()["detail"] == "Destination not found"
+    service.get_destination_details.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def test_get_destination_details_invalidID(service):
+    """ Should return 422 Unprocessable Entity """
+    destination_id = "id"
+    response = client.get(f"{base_url}/details/{destination_id}")
+    assert response.status_code == 422
+    service.get_destination_details.assert_not_called()
+
+@patch('routes.destination_routes.destination_service')
+def test_get_destination_details_invalid_response(service):
+    """ Should raise ResponseValidationError """
+    service.get_destination_details.return_value = mock_placeBase
+    with pytest.raises(ResponseValidationError):
+        client.get(f"{base_url}/details/{destination_id}")
+    service.get_destination_details.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def test_search_destination_successful(service):
+    """ Should return 200 OK """
+    service.search_destinations.return_value = [destinationMapData]
+    response = client.post(f"{base_url}/search", json=searchDestinations)
+    assert response.status_code == 200
+    service.search_destinations.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def test_search_destination_empty_list(service):
+    """ Should return 200 OK when list is empty """
+    service.search_destinations.return_value = []
+    response = client.post(f"{base_url}/search", json=searchDestinations)
+    assert response.status_code == 200
+    service.search_destinations.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def test_search_destination_invalid_body(service):
+    """ Should return 422 Unprocessable Entity """
+    response = client.post(f"{base_url}/search", json=mocked_creation)
+    assert response.status_code == 422
+    service.search_destinations.assert_not_called()
+    
+@patch('routes.destination_routes.destination_service')
+def test_search_destination_invalid_response(service):
+    """ Should raise ResponseValidationError """
+    service.search_destinations.return_value = mocked_baseDestinationSchema
+    with pytest.raises(ResponseValidationError):
+        client.post(f"{base_url}/search", json=searchDestinations)
+    service.search_destinations.assert_called_once()

@@ -163,11 +163,6 @@ class DepArrInput(BaseModel):
     departure: datetime
     destination_id: UUID
 
-class DepArrDelete(BaseModel):
-    deparr_id: UUID
-
-    model_config = {"from_attributes": True}
-
 class DepArrOutput(DepArrInput):
     id: UUID
     name_destination: str
@@ -426,6 +421,7 @@ class SummaryItinerary(BaseModel):
 
     class Config:
         orm_mode = True
+        
 
 class ReservationDetailsSchema(AllReservationInfo):
     ship: BaseShipSchema
@@ -488,7 +484,7 @@ class DestinationMapData(BaseModel):
     latitude: float
     longitude: float
     is_enabled: bool
-    img_url: Optional[str]
+    img_url: Optional[str] = None
     itineraries: List[ItineraryLimitInfo]
 
     class Config:
@@ -507,8 +503,10 @@ class FilterInput(BaseModel):
 class SearchDestinations(BaseModel):
     continent: Optional[str] = None
     type: Optional[Literal["Divertente", "Romantica"]] = None
+
     class Config:
         orm_mode = True
+        extra = "forbid"
 
 class FilterUser(FilterInput):
     type_user: Optional[str] = None

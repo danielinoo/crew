@@ -50,7 +50,10 @@ mocked_totalCustomerSchema = TotalCustomerSchema(
     surname="Brown",
     date_birth=datetime(2025, 10, 8),
     address_customer="Via Lattea",
-    is_enabled=True
+    is_enabled=True,
+    created_at=datetime(2020,10,20),
+    updated_at=datetime(2020,10,20),
+    reservations=[]
 )
 
 customer_id = uuid4()
@@ -111,119 +114,43 @@ def test_get_logged_customer_reservations_invalid_response(mock_service, client_
         client_mocked_session_user.get(f"{base_url}/reservations")
     mock_service.get_by_id.assert_called_once()
     mock_service.get_reservations_list.assert_called_once()
-
-@patch("routes.customer_route.service_customer")
-def test_get_reservations_no_user(mock_service, client_mocked_session_user_error):
-    """ Should return 401 AuthError and message Token non presente """
-    response = client_mocked_session_user_error.get(f"{base_url}/{customer_id}/reservations")
-    assert response.status_code == 401
-    assert response.json()["detail"] == "Token non presente"
-    mock_service.get_by_id.assert_not_called()
-    mock_service.query_lite_res.assert_not_called()
-
-@patch("routes.customer_route.service_customer")
-def test_get_reservations_unauthorized(mock_service, client_mocked_session_user_unauthorized):
-    """ Should return 403 Forbidden and message Utente non autorizzato """
-    response = client_mocked_session_user_unauthorized.get(f"{base_url}/{customer_id}/reservations")
-    assert response.status_code == 403
-    assert response.json()["detail"] == "Utente non autorizzato"
-    mock_service.get_by_id.assert_not_called()
-    mock_service.query_lite_res.assert_not_called()
-
-@patch("routes.customer_route.service_customer")
-def test_get_reservations_successful(mock_service, client_mocked_session_user):
-    """ Should return 200 OK """
-    mock_service.get_by_id.return_value = Customer()
-    mock_service.query_lite_res.return_value = [mocked_customerReservationInfo]
-    response = client_mocked_session_user.get(f"{base_url}/{customer_id}/reservations")
-    assert response.status_code == 200
-    mock_service.get_by_id.assert_called_once()
-    mock_service.query_lite_res.assert_called_once()
  
 @patch("routes.customer_route.service_customer")
-def test_get_reservations_empty_list(mock_service, client_mocked_session_user):
-    """ Should return 200 OK when returned list is empty """
-    mock_service.get_by_id.return_value = Customer()
-    mock_service.query_lite_res.return_value = []
-    response = client_mocked_session_user.get(f"{base_url}/{customer_id}/reservations")
-    assert response.status_code == 200
-    mock_service.get_by_id.assert_called_once()
-    mock_service.query_lite_res.assert_called_once()
- 
-@patch("routes.customer_route.service_customer")
-def test_get_reservations_invalid_id(mock_service, client_mocked_session_user):
-    """ Should return 422 Unprocessable Entity """
-    customer_id = "1"
-    response = client_mocked_session_user.get(f"{base_url}/{customer_id}/reservations")
-    assert response.status_code == 422
-    mock_service.get_by_id.assert_not_called()
-    mock_service.query_lite_res.assert_not_called()
-
-@patch("routes.customer_route.service_customer")
-def test_get_reservations_customer_isnone(mock_service, client_mocked_session_user):
-    """ Should return 404 NotFoundError """
-    mock_service.get_by_id.return_value = None
-    response = client_mocked_session_user.get(f"{base_url}/{customer_id}/reservations")
-    assert response.status_code == 404
-    assert response.json()["detail"] == "Customer not found"
-    mock_service.get_by_id.assert_called_once()
-    mock_service.query_lite_res.assert_not_called()
-
-@patch("routes.customer_route.service_customer")
-def test_get_reservations_invalid_customer(mock_service, client_mocked_session_user):
-    """ Should raise TypeError """
-    mock_service.get_by_id.return_value = {"id": None}
-    with pytest.raises(TypeError):
-        client_mocked_session_user.get(f"{base_url}/{customer_id}/reservations")
-    mock_service.get_by_id.assert_called_once()
-    mock_service.query_lite_res.assert_not_called()
-
-@patch("routes.customer_route.service_customer")
-def test_get_reservations_invalid_response(mock_service, client_mocked_session_user):
-    """ Should raise ResponseValidationError """
-    mock_service.get_by_id.return_value = Customer()
-    mock_service.query_lite_res.return_value = mocked_allReservationInfo
-    with pytest.raises(ResponseValidationError):
-        client_mocked_session_user.get(f"{base_url}/{customer_id}/reservations")
-    mock_service.get_by_id.assert_called_once()
-    mock_service.query_lite_res.assert_called_once()
- 
-@patch("routes.customer_route.service_customer")
-def test_get_customer_no_user(mock_service, client_mocked_session_user_error):
+def test_get_customer_with_res_no_user(mock_service, client_mocked_session_user_error):
     """ Should return 401 AuthError and message Token non presente """
     response = client_mocked_session_user_error.get(f"{base_url}/{customer_id}")
     assert response.status_code == 401
     assert response.json()["detail"] == "Token non presente"
-    mock_service.get_customer_details.assert_not_called()
+    mock_service.get_customer_with_reservations.assert_not_called()
 
 @patch("routes.customer_route.service_customer")
-def test_get_customer_unauthorized(mock_service, client_mocked_session_user_unauthorized):
+def test_get_customer_with_res_unauthorized(mock_service, client_mocked_session_user_unauthorized):
     """ Should return 403 Forbidden and message Utente non autorizzato """
     response = client_mocked_session_user_unauthorized.get(f"{base_url}/{customer_id}")
     assert response.status_code == 403
     assert response.json()["detail"] == "Utente non autorizzato"
-    mock_service.get_customer_details.assert_not_called()
+    mock_service.get_customer_with_reservations.assert_not_called()
 
 @patch("routes.customer_route.service_customer")
-def test_get_customer_successful(mock_service, client_mocked_session_user_marketing):
+def test_get_customer_with_res_successful(mock_service, client_mocked_session_user_marketing):
     """ Should return 200 OK """
-    mock_service.get_customer_details.return_value = mocked_totalCustomerSchema
+    mock_service.get_customer_with_reservations.return_value = mocked_totalCustomerSchema
     response = client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
     assert response.status_code == 200 
-    mock_service.get_customer_details.assert_called_once()
+    mock_service.get_customer_with_reservations.assert_called_once()
 
 @patch("routes.customer_route.service_customer")
-def test_get_customer_invalid_id(mock_service, client_mocked_session_user_marketing):
+def test_get_customer_with_res_invalid_id(mock_service, client_mocked_session_user_marketing):
     """ Should return 422 Unprocessable Entity """
     customer_id = "1"
     response = client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
     assert response.status_code == 422
-    mock_service.get_customer_details.assert_not_called() 
+    mock_service.get_customer_with_reservations.assert_not_called() 
 
 @patch("routes.customer_route.service_customer")
-def test_get_customer_invalid_response(mock_service, client_mocked_session_user_marketing):
+def test_get_customer_with_res_invalid_response(mock_service, client_mocked_session_user_marketing):
     """ Should raise ResponseValidationError """
-    mock_service.get_customer_details.return_value = mocked_allReservationInfo
+    mock_service.get_customer_with_reservations.return_value = mocked_allReservationInfo
     with pytest.raises(ResponseValidationError):
         client_mocked_session_user_marketing.get(f"{base_url}/{customer_id}")
-    mock_service.get_customer_details.assert_called_once()
+    mock_service.get_customer_with_reservations.assert_called_once()

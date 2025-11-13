@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 from models.cruise import Cruise
 from service.ship_service import ShipService
 from utility.dependencies import is_user_authorized, session_user
-from schema.all_schemas import BaseCruiseSchema, CabinDB, CabinsFiltersInput, CabinsListData, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersInput, CruiseListData, CruiseSummary, CruiseUpdateSchema, DepArrDelete, DepArrInput, DepArrOutput, FilterInput, StatData, UserSchema, CruiseResponse
+from schema.all_schemas import BaseCruiseSchema, CabinDB, CabinsFiltersInput, CabinsListData, CruiseCreationSchema, AllCruiseInfo, CruiseFiltersInput, CruiseListData, CruiseSummary, CruiseUpdateSchema, DepArrInput, DepArrOutput, FilterInput, StatData, UserSchema, CruiseResponse
 from service.cruise_service import CruiseService
 from utility.exceptions import NotFoundError
 
@@ -37,6 +37,11 @@ def get_cruise(cruise_id: UUID):
 
 @router.get("/depArr/{cruise_id}", response_model=List[DepArrOutput])
 def get_depArr(cruise_id: UUID):
+    cruise = cruise_service.get_by_id(cruise_id)
+    if cruise is None:
+        raise NotFoundError("Cruise not found")
+    if not isinstance(cruise, Cruise):
+        raise TypeError("Invalid response")
     return cruise_service.get_depArr(cruise_id)
 
 @router.post("", response_model=CruiseCreationSchema)
@@ -66,8 +71,8 @@ def add_destinations(cruise_id: UUID, data: List[DepArrInput], session: session_
     return cruise_service.add_destinations(cruise_id, data)
 
 @router.delete("/remove_destinations/{cruise_id}", response_model=BaseCruiseSchema)
-def remove_destinations(cruise_id: UUID, session: session_user,data: List[DepArrDelete]  , authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
-    return cruise_service.delete_destinations(cruise_id,data)
+def remove_destinations(cruise_id: UUID, session: session_user, data: List[UUID], authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
+    return cruise_service.delete_destinations(cruise_id, data)
 
 @router.post("/filtered_cruises", response_model=List[CruiseListData])
 def search_filtered_cruises(data: CruiseFiltersInput):

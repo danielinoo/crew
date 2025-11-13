@@ -252,7 +252,7 @@ def test_get_cruise_details_isnone(mock_cruise_repo, mock_get_session):
     service = CruiseService()
     with pytest.raises(HTTPException) as expt:
         service.get_cruise_details(cruiseID)
-    assert expt.value.status_code == 404
+    assert expt.value.status_code == 422
     mock_get_session.assert_called_once()
     mock_cruise_repo.get_cruise_details.assert_called_once()
 

@@ -37,6 +37,6 @@ def get_password_hash(password: str) -> str:
     # generating the salt
     salt = bcrypt.gensalt()
     # Hashing the password
-    hash = bcrypt.hashpw(pass_bytes, salt)
+    pass_hash = bcrypt.hashpw(pass_bytes, salt)
     #cambia il formato da bytes a stringa
-    return hash.decode('utf-8')
+    return pass_hash.decode('utf-8')

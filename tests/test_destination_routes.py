@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 import pytest
 from models.destination import Destination
 from routes.list_routes import main_routers
-from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationDetails, DestinationLimitInfo, DestinationMapData, placeBase
+from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationDetails, DestinationLimitInfo, DestinationMapData, PlaceBase
 
 app = FastAPI()
 app.include_router(main_routers)
@@ -32,7 +32,7 @@ mocked_allDestinationInfo = AllDestinationInfo(
     places=[]
 )
 
-mock_placeBase = placeBase(
+mock_PlaceBase = PlaceBase(
     id=uuid4(),
     name_place="name",
     is_enabled=True
@@ -152,7 +152,7 @@ def test_get_destination_invalid_response(mock_service):
 def test_get_list_places_successful(mock_place_service, mock_dest_service):
     """ Should return 200 OK """
     mock_dest_service.get_by_id.return_value = Destination()
-    mock_place_service.list_places.return_value = [mock_placeBase, mock_placeBase]
+    mock_place_service.list_places.return_value = [mock_PlaceBase, mock_PlaceBase]
     response = client.get(f"{base_url}/{destination_id}/places")
     assert response.status_code == 200
     mock_dest_service.get_by_id.assert_called_once()
@@ -461,7 +461,7 @@ def test_filter_destination_invalid_body(mock_service, client_mocked_session_use
 @patch('routes.destination_routes.destination_service')
 def test_filter_destination_invalid_response(mock_service, client_mocked_session_user):
     """ Should raise ResponseValidationError """
-    mock_service.filter_all.return_value = mock_placeBase
+    mock_service.filter_all.return_value = mock_PlaceBase
     with pytest.raises(ResponseValidationError):
         client_mocked_session_user.post(f"{base_url}/filter", json=mocked_filter)
     mock_service.filter_all.assert_called_once()
@@ -485,7 +485,7 @@ def test_get_map_data_empty_list(service):
 @patch('routes.destination_routes.destination_service')
 def test_get_map_data_invalid_response(service):
     """ Should raise ResponseValidationError """
-    service.get_map_data.return_value = mock_placeBase
+    service.get_map_data.return_value = mock_PlaceBase
     with pytest.raises(ResponseValidationError):
         client.get(f"{base_url}/map")
     service.get_map_data.assert_called_once()
@@ -541,7 +541,7 @@ def test_get_destination_details_invalidID(service):
 @patch('routes.destination_routes.destination_service')
 def test_get_destination_details_invalid_response(service):
     """ Should raise ResponseValidationError """
-    service.get_destination_details.return_value = mock_placeBase
+    service.get_destination_details.return_value = mock_PlaceBase
     with pytest.raises(ResponseValidationError):
         client.get(f"{base_url}/details/{destination_id}")
     service.get_destination_details.assert_called_once()

@@ -19,12 +19,8 @@ from utility.exceptions import NotFoundError
 class CruiseRepository(BaseRepository[Cruise]):
     def __init__(self):
         super().__init__(Cruise)
-        
         self.destination_repo = DestinationRepository()
         
-    # def create(self, session: Session, **kwargs):
-    #     db_obj = self.model(**kwargs)
-
     def get_all_cruises_data(self, session: Session):
         records = session.query(self.model.id, self.model.name_cruise, self.model.date_start, 
                 self.model.date_end, self.model.type_cruise, self.model.img_url, 
@@ -134,7 +130,6 @@ class CruiseRepository(BaseRepository[Cruise]):
             .join(Destination, Destination.id == ItiDes.destination_id)
             .join(Ship, Ship.id == Cruise.ship_id)
             .filter(Cruise.is_enabled == True)
-                        #.distinct()se più destinazioni hanno lo stesso continente
             .all())
          
     def search_filtered_cruises(self, session: Session, name_itinerary=None, date_start=None, date_end=None, cruise_type=None, gradoconf=None):

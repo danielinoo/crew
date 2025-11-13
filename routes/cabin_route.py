@@ -14,11 +14,14 @@ router = APIRouter(prefix="/cabin", tags=["cabin"])
 cabin_service = CabinService()
 ship_service = ShipService()
 
+not_found_message = "Cabin not found"
+invalid_response_message = "Invalid response"
+
 @router.get("/{cabin_id}", response_model=CabinAllInfo)
 def get_cabin(cabin_id: UUID):
     cabin = cabin_service.get_by_id(cabin_id)
     if not cabin:
-        raise NotFoundError("Cabin not found")
+        raise NotFoundError(not_found_message)
     return cabin
 
 @router.get("/ship/{ship_id}/cabins",response_model=ListCabinShip)
@@ -27,7 +30,7 @@ def get_list_cabin(ship_id: UUID):
     if ship is None:
         raise NotFoundError("Ship not found")
     if not isinstance(ship, Ship):
-        raise TypeError("Invalid response")
+        raise TypeError(invalid_response_message)
     return cabin_service.get_list_cabin(ship)
      
 @router.post("/", response_model=CabinAllInfo)
@@ -40,16 +43,16 @@ def create_cabin(cabin_data: NewCabinSchema, session: session_user, authorizatio
 def delete_cabin(cabin_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cabin = cabin_service.get_by_id(cabin_id)
     if cabin is None:
-        raise NotFoundError("Cabin not found")
+        raise NotFoundError(not_found_message)
     if not isinstance(cabin, Cabin):
-        raise TypeError("Invalid response")
+        raise TypeError(invalid_response_message)
     return cabin_service.deactivate(cabin_id, cabin.ship_id)
 
 @router.put("/{cabin_id}", response_model=CabinAllInfo)
 def update_cabin(cabin_data: NewCabinSchema, cabin_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     cabin = cabin_service.get_by_id(cabin_id)
     if cabin is None:
-        raise NotFoundError("Cabin not found")
+        raise NotFoundError(not_found_message)
     if not isinstance(cabin, Cabin):
-        raise TypeError("Invalid response")
+        raise TypeError(invalid_response_message)
     return cabin_service.put_update(cabin_id, cabin_data)

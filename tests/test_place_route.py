@@ -7,7 +7,7 @@ import pytest
 from models.destination import Destination
 from models.place import Place
 from routes.list_routes import main_routers
-from schema.all_schemas import placeBase, placeList
+from schema.all_schemas import PlaceBase, PlaceList
 
 app = FastAPI()
 app.include_router(main_routers)
@@ -21,13 +21,13 @@ mocked_updateSchema = {"name_place": "string"}
 
 mocked_creationSchema = {"name_place": "string", "destination_id": str(uuid4())}
 
-mocked_placeBase = placeBase(
+mocked_PlaceBase = PlaceBase(
     id=uuid4(),
     name_place="name",
     is_enabled=True
 )
 
-mock_placeList = placeList(
+mock_PlaceList = PlaceList(
     id=uuid4(),
     name_place="name",
     is_enabled=True,
@@ -59,7 +59,7 @@ def test_create_place_unauthorized(mock_des_service, mock_place_service, client_
 def test_create_place_successful(mock_des_service, mock_place_service, client_mocked_session_user):
     """ Should return 200 OK """
     mock_des_service.get_by_id.return_value = Destination()
-    mock_place_service.add.return_value = mocked_placeBase
+    mock_place_service.add.return_value = mocked_PlaceBase
     response = client_mocked_session_user.post(base_url, json=mocked_creationSchema)
     assert response.status_code == 200
     mock_des_service.get_by_id.assert_called_once()
@@ -138,7 +138,7 @@ def test_update_place_unauthorized(mock_service, client_mocked_session_user_unau
 def test_update_place_successful(mock_service, client_mocked_session_user):
     """ Should return 200 OK """
     mock_service.get_by_id.return_value = Place()
-    mock_service.put_update.return_value = mocked_placeBase
+    mock_service.put_update.return_value = mocked_PlaceBase
     response = client_mocked_session_user.put(f"{base_url}/{place_id}", json=mocked_updateSchema)
     assert response.status_code == 200
     mock_service.get_by_id.assert_called_once()
@@ -223,7 +223,7 @@ def test_delete_place_unauthorized(mock_place_service, client_mocked_session_use
 def test_delete_place_successful(mock_place_service, client_mocked_session_user):
     """ Should return 200 OK """
     mock_place_service.get_by_id.return_value = Place()
-    mock_place_service.deactivate.return_value = mocked_placeBase
+    mock_place_service.deactivate.return_value = mocked_PlaceBase
     response = client_mocked_session_user.delete(f"{base_url}/{place_id}")
     assert response.status_code == 200
     mock_place_service.get_by_id.assert_called_once()
@@ -260,7 +260,7 @@ def test_delete_place_typeError(mock_service, client_mocked_session_user):
 def test_delete_place_invalid_response(mock_service, client_mocked_session_user):
     """ Should raise ResponseValidationError """
     mock_service.get_by_id.return_value = Place()
-    mock_service.deactivate.return_value = [mocked_placeBase]
+    mock_service.deactivate.return_value = [mocked_PlaceBase]
     with pytest.raises(ResponseValidationError):
         client_mocked_session_user.delete(f"{base_url}/{place_id}")
     mock_service.get_by_id.assert_called_once()
@@ -269,7 +269,7 @@ def test_delete_place_invalid_response(mock_service, client_mocked_session_user)
 @patch('routes.place_route.place_service')
 def test_get_place_list_successful(service):
     """ Should return 200 OK """
-    service.get_places.return_value = [mock_placeList, mock_placeList]
+    service.get_places.return_value = [mock_PlaceList, mock_PlaceList]
     response = client.get(base_url)
     assert response.status_code == 200
     service.get_places.assert_called_once()
@@ -285,7 +285,7 @@ def test_get_place_list_empty_list(service):
 @patch('routes.place_route.place_service')
 def test_get_place_list_invalid_response(service):
     """ Should raise ResponseValidationError """
-    service.get_places.return_value = mocked_placeBase
+    service.get_places.return_value = mocked_PlaceBase
     with pytest.raises(ResponseValidationError):
         client.get(base_url)
     service.get_places.assert_called_once()

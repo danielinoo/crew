@@ -60,4 +60,4 @@ app.include_router(main_routers)
 
 @app.get("/")
 def read_root():
-    return {f"hello world"}
+    return {"hello world"}

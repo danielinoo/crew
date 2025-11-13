@@ -11,6 +11,8 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 service = UserService()
 
+not_found_message = "User not found"
+
 @router.get("/count", response_model=CountUser)
 def count_users(session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]): 
     return service.count_user()
@@ -22,7 +24,7 @@ def get_users_list(session: session_user, authorization: Annotated[UserSchema | 
 @router.get("/{id}", response_model=UserDetails)
 def get_user(id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]): 
     user = service.get_by_id(id)
-    if user is None: raise NotFoundError("User not found")
+    if user is None: raise NotFoundError(not_found_message)
     return user
 
 @router.post("/", response_model=UserInfo)
@@ -32,15 +34,14 @@ def create_user(user: BaseUser, session: session_user, authorization: Annotated[
 
 @router.put("/{id_user}", response_model=UserInfo) 
 def update_user(id_user: UUID, user: PutUser, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
-    if service.get_by_id(id_user) is None: raise NotFoundError("User not found")
+    if service.get_by_id(id_user) is None: raise NotFoundError(not_found_message)
     return service.put_update(id_user, user)
 
 @router.delete("/{user_id}", response_model=UserInfo) 
 def delete_user(user_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
-    if service.get_by_id(user_id) is None: raise NotFoundError("User not found")
+    if service.get_by_id(user_id) is None: raise NotFoundError(not_found_message)
     return service.deactivate(user_id)
 
 @router.post("/filter", response_model=List[UserInfo]) 
 def filter_user(data: FilterUser, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return service.filter_user(filters=data)
-    

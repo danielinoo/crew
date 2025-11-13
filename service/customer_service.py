@@ -34,7 +34,7 @@ class CustomerService(BaseService):
         complete_customer = self.customer_repository.create(session, **customer.model_dump())  
         if complete_customer is None: raise TypeError        
         return complete_customer
-      except TypeError as e:
+      except TypeError:
         raise HTTPException(status_code=422)
       
   def get_reservations_list(self, customer_id: UUID):
@@ -57,17 +57,17 @@ class CustomerService(BaseService):
           "status": "Cancelled" if res.cancelled else "Active"
         }, from_attributes=True) for res in reservations]
       except (ValidationError, TypeError, AttributeError) as e:
-        raise HTTPException(status_code=422)
+        raise HTTPException(status_code=422, detail=e)
       except Exception as e:
-        raise HTTPException(status_code=500)    
+        raise HTTPException(status_code=500, detail=e)    
 
   def get_customer_with_reservations(self, customer_id: UUID):
     with db_manager.get_session() as session:
       try: 
         user = self.user_repository.get_by_id(session, customer_id)
-        if user is None: raise TypeError("Invalid response")
+        if user is None: raise TypeError
         customer = self.customer_repository.get_by_id(session, customer_id)
-        if customer is None: raise TypeError("Invalid response")
+        if customer is None: raise TypeError
         reservations = self.customer_repository.query_lite_res(session, customer_id)
         if reservations is None: raise TypeError
         return TotalCustomerSchema.model_validate({
@@ -130,12 +130,12 @@ class CustomerService(BaseService):
       except Exception as e:
         raise HTTPException(status_code=500, detail=e)
 
-  def put_update(self, customer_id: UUID, updatedData):
+  def put_update(self, customer_id: UUID, updated_data):
     with db_manager.get_session() as session:
       try: 
         user = self.user_repository.get_by_id(session, customer_id)
         if user is None: raise TypeError
-        customer = self.customer_repository.update(session, customer_id, **updatedData.model_dump())
+        customer = self.customer_repository.update(session, customer_id, **updated_data.model_dump())
         if customer is None: raise TypeError
         return LoggedCustomerDetails.model_validate({
           "id": user.id,
@@ -153,56 +153,45 @@ class CustomerService(BaseService):
       except Exception as e:
         raise HTTPException(status_code=500, detail=e)
         
-  def get_filter_reservations_list(self, customer: UUID, filters: FilterInput):
-      with db_manager.get_session() as session:
-          try:
-              ascending = filters.order != "desc"
-              reservations = self.reservation_repository.filter_reservations(
-                  session,
-                  customer_id=customer,
-                  column_sort=filters.column_sort if filters.column_sort != "price" else None,
-                  ascending=ascending,
-              )
-              if not reservations:
-                  return []
+  def get_filter_reservations_list(self, customer_id: UUID, filters: FilterInput):
+    with db_manager.get_session() as session:
+      try:
+        ascending = filters.order != "desc"
+        reservations = self.reservation_repository.filter_reservations(session, customer_id=customer_id,
+          column_sort=filters.column_sort if filters.column_sort != "price" else None, ascending=ascending)
+        if not reservations: return []
 
-              result = []
+        result = []
 
-              for res in reservations:
-                  # Calcolo prezzo
-                  price = self.reservation_repository.get_total_price(session, res.id)
-                  price = Decimal(str(price or 0))
+        for res in reservations:
+            # Calcolo prezzo
+            price = self.reservation_repository.get_total_price(session, res.id)
+            price = Decimal(str(price or 0))
 
-                  cruise_schema = BaseCruiseSchema.model_validate({
-                      "id": res.cruise.id,
-                      "name_cruise": res.cruise.name_cruise,
-                      "date_start": res.cruise.date_start,
-                      "date_end": res.cruise.date_end,
-                      "type_cruise": res.cruise.type_cruise,
-                      "img_url": res.cruise.img_url,
-                      "is_enabled": res.cruise.is_enabled,
-                  })
+            cruise_schema = BaseCruiseSchema.model_validate({
+                "id": res.cruise.id,
+                "name_cruise": res.cruise.name_cruise,
+                "date_start": res.cruise.date_start,
+                "date_end": res.cruise.date_end,
+                "type_cruise": res.cruise.type_cruise,
+                "img_url": res.cruise.img_url,
+                "is_enabled": res.cruise.is_enabled,
+            })
 
-                  reservation_data = {
-                      "id": res.id,
-                      "cruise": cruise_schema,
-                      "price": price,
-                      "status": "Cancelled" if res.cancelled else "Active",
-                  }
-                  result.append(AllReservationInfo.model_validate(reservation_data))
+            reservation_data = {
+                "id": res.id,
+                "cruise": cruise_schema,
+                "price": price,
+                "status": "Cancelled" if res.cancelled else "Active",
+            }
+            result.append(AllReservationInfo.model_validate(reservation_data))
 
-              # Ordinamento manuale per prezzo
-              if filters.column_sort == "price":
-                  result.sort(key=lambda r: r.price, reverse=not ascending)
+        # Ordinamento manuale per prezzo
+        if filters.column_sort == "price":
+            result.sort(key=lambda r: r.price, reverse=not ascending)
 
-              return result
-
-          except ValidationError as e:
-              print("ValidationError:", e)
-              raise HTTPException(status_code=422, detail=str(e))
-          except (TypeError, AttributeError) as e:
-              print("AttributeError/TypeError:", e)
-              raise HTTPException(status_code=422, detail=str(e))
-          except Exception as e:
-              print("Generic error:", e)
-              raise HTTPException(status_code=500, detail=str(e))
+        return result
+      except (TypeError, ValidationError, AttributeError) as e:
+          raise HTTPException(status_code=422, detail=e)
+      except Exception as e:
+          raise HTTPException(status_code=500, detail=e)

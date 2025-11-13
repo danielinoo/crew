@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 from models.destination import Destination
 from models.place import Place
-from schema.all_schemas import PlaceCreationSchema, PlaceUpdateSchema, UserSchema, placeBase, placeList
+from schema.all_schemas import PlaceCreationSchema, PlaceUpdateSchema, UserSchema, PlaceBase, PlaceList
 from utility.dependencies import is_user_authorized, session_user
 from service.place_service import PlaceService
 from service.destination_service import DestinationService
@@ -14,11 +14,11 @@ router = APIRouter(prefix="/place", tags=["place"])
 place_service = PlaceService()
 des_service = DestinationService()
 
-@router.get("/", response_model=List[placeList])
+@router.get("/", response_model=List[PlaceList])
 def get_place_list():
     return place_service.get_places()
 
-@router.post("/", response_model=placeBase)
+@router.post("/", response_model=PlaceBase)
 def create_place(place_data: PlaceCreationSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     destination = des_service.get_by_id(place_data.destination_id)
     if destination is None:
@@ -27,7 +27,7 @@ def create_place(place_data: PlaceCreationSchema, session: session_user, authori
         raise TypeError
     return place_service.add(place_data)
 
-@router.put("/{place_id}", response_model=placeBase)
+@router.put("/{place_id}", response_model=PlaceBase)
 def update_place(place_id: UUID, place_data: PlaceUpdateSchema, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     place = place_service.get_by_id(place_id)
     if place is None:
@@ -36,7 +36,7 @@ def update_place(place_id: UUID, place_data: PlaceUpdateSchema, session: session
         raise TypeError
     return place_service.put_update(place_id, place_data)
 
-@router.delete("/{place_id}", response_model=placeBase)
+@router.delete("/{place_id}", response_model=PlaceBase)
 def delete_place(place_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     place = place_service.get_by_id(place_id)
     if place is None:

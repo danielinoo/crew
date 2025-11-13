@@ -37,8 +37,8 @@ def sign_in(request: SignIn, response: Response) -> SignInResponse:
         return result
     except TypeError:
         raise TypeError
-    except Exception as e:
-        raise e
+    except Exception:
+        raise Exception
     
 @router.post("/sign-up", response_model=UserInfo)
 def sign_up(user_info: SignUp):
@@ -47,8 +47,8 @@ def sign_up(user_info: SignUp):
         if user is None: raise TypeError
         customer_service.create(user.id, user_info.name_customer, user_info.surname, user_info.date_birth, user_info.address_customer)
         return user
-    except TypeError as e:
-        raise e
+    except TypeError:
+        raise TypeError
 
 @router.get("/me")
 async def get_me(session: session_user) -> UserSchema:

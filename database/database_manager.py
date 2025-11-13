@@ -12,8 +12,8 @@ class DatabaseManager:
 
     def __init__(self):
         self.engine = None
-        self.SessionLocal = None
-        self.Base = Base
+        self.session_local = None
+        self.base = Base
         self.id = uuid4()
 
     #funzione per generare URL di connessione (i parametri necessari li ricavo direttamente da .env)
@@ -70,9 +70,9 @@ class DatabaseManager:
         #creazione engine e sessione
         try: 
             self.engine = create_engine(url, **engine_kwargs)
-            self.Base.metadata.bind = self.engine
+            self.base.metadata.bind = self.engine
             self.engine.connect()
-            self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
+            self.session_local = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
 
 
 
@@ -83,13 +83,13 @@ class DatabaseManager:
 
         configure_mappers() #forzo sqlAlchemy a registrare tutti i mapper
 
-        self.Base.metadata.create_all(bind=self.engine)
+        self.base.metadata.create_all(bind=self.engine)
         #in metadata sono definite gli schemi delle tabelle; usa il database engine scelto. se non esistono già queste tabelle, le crea
 
     #richiamata in UserService   
     @contextmanager
     def get_session(self):
-        session = self.SessionLocal()
+        session = self.session_local()
         try:
             yield session
             # session.commit()

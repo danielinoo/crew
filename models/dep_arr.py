@@ -11,8 +11,7 @@ class DepArr(BaseModel):
 
     #relazione many-to-one con 1 cruise e 1 destination
     cruise_id: Mapped[str] = mapped_column(ForeignKey("cruises.id"), nullable=False) 
-    cruise: Mapped["Cruise"] = relationship("Cruise", back_populates="destination_associations",passive_deletes=True,) #post_update=True
+    cruise: Mapped["Cruise"] = relationship("Cruise", back_populates="destination_associations", passive_deletes=True)
 
     destination_id: Mapped[str] = mapped_column(ForeignKey("destinations.id"), nullable=False)
-    destination: Mapped["Destination"] = relationship("Destination", back_populates="cruise_associations",passive_deletes=True)
-
+    destination: Mapped["Destination"] = relationship("Destination", back_populates="cruise_associations", passive_deletes=True)

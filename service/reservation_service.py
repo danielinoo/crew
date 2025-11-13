@@ -22,17 +22,15 @@ class ReservationService(BaseService):
         with db_manager.get_session() as session:
             try:
                 for cab_id in data.cabins:
-                    if self.reservation_repository.check_availability(session, cab_id, data.cruise_id) is False: raise Conflict # error
+                    if self.reservation_repository.check_availability(session, cab_id, data.cruise_id) is False: raise Conflict
                 reservation = self.reservation_repository.create(session, customer_id=customer_id, num_places=data.num_places, cruise_id=data.cruise_id)
-                if not reservation:
-                    raise TypeError
+                if not reservation: raise TypeError
                 [self.reservation_repository.create_cab_res(session, reservation.id, cab_id) for cab_id in data.cabins]
                 return reservation.id
             except Conflict as e:
-                print(cab_id, data.cruise_id)
-                raise HTTPException(status_code=409, detail=e)
+                raise HTTPException(status_code=409)
             except TypeError as e:
-                raise HTTPException(status_code=422, detail=e)
+                raise HTTPException(status_code=422)
             except Exception as e:
                 raise HTTPException(status_code=500, detail=e)
             
@@ -48,7 +46,7 @@ class ReservationService(BaseService):
                     "customer_id": res.customer_id
                 }, from_attributes=True) for res in reservations]
             except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)
 
     def cancel_reservation(self, reservation_id: UUID):
         with db_manager.get_session() as session:
@@ -91,7 +89,7 @@ class ReservationService(BaseService):
                         } for cabin in reservation_data.cabins] 
                 })
             except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)
 
     def filter_summary(self, filters: FilterInput) -> List[ReservationSummarySchema]:
         with db_manager.get_session() as session:

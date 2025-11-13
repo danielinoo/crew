@@ -11,13 +11,15 @@ class DocumentValidator:
     def __init__(self): 
         self.allowed_extensions = {'.png', '.jpeg', '.jpg'}
 
-    async def validate_file(self, file: UploadFile):
-        filename, file_ext = os.path.splitext(file.filename)
+    def validate_file(self, file: UploadFile):
+        _, file_ext = os.path.splitext(file.filename)
         print(file_ext)
         if file_ext.lower() not in self.allowed_extensions:
             return False
         return True
 
+failed_validation_message = "File validation failed"
+saved_file_message = "File saved successfully:"
 
 router = APIRouter(
     prefix="/files",
@@ -32,12 +34,11 @@ cruise_service = CruiseService()
 destination_service = DestinationService()
 place_service = PlaceService()
 
-
 @router.post("/upload-cruise")
 async def upload_cruise(file: UploadFile, cruise_id: UUID):
     validation = await file_validator.validate_file(file)
     if not validation:
-        raise HTTPException(status_code=400, detail={"message": "File validation failed"})
+        raise HTTPException(status_code=400, detail={"message": failed_validation_message})
 
     if not cruise_service.get_by_id(cruise_id):
         raise NotFoundError("Cruise not found")
@@ -58,19 +59,16 @@ async def upload_cruise(file: UploadFile, cruise_id: UUID):
         public_url = f"{BASE_URL}/cruises/{cruise_id}/{file.filename}"
 
         cruise_service.add_img(cruise_id, public_url)
-        print("Saved file:", os.path.abspath(file_path))
-        print("Accessible at:", public_url)
 
-        return {"message": "File saved successfully", "url": public_url}
+        return {"message": saved_file_message, "url": public_url}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
 
 @router.post("/upload-destination")
 async def upload_destination(file: UploadFile, destination_id: UUID):
     validation = await file_validator.validate_file(file)
     if not validation:
-        raise HTTPException(status_code=400, detail={"message": "File validation failed"})
+        raise HTTPException(status_code=400, detail={"message": failed_validation_message})
 
     if not destination_service.get_by_id(destination_id):
         raise NotFoundError("Destination not found")
@@ -89,21 +87,16 @@ async def upload_destination(file: UploadFile, destination_id: UUID):
         public_url = f"{BASE_URL}/destinations/{destination_id}/{file.filename}"
 
         destination_service.add_img(destination_id, public_url)
-        print("Saved file:", os.path.abspath(file_path))
-        print("Accessible at:", public_url)
 
-        return {"message": "File saved successfully", "url": public_url}
+        return {"message": saved_file_message, "url": public_url}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
-
-
 
 @router.post("/upload-place")
 async def upload_place(file: UploadFile, place_id: UUID):
     validation = await file_validator.validate_file(file)
     if not validation:
-        raise HTTPException(status_code=400, detail={"message": "File validation failed"})
+        raise HTTPException(status_code=400, detail={"message": failed_validation_message})
 
     if not place_service.get_by_id(place_id):
         raise NotFoundError("Destination not found")
@@ -122,9 +115,7 @@ async def upload_place(file: UploadFile, place_id: UUID):
         public_url = f"{BASE_URL}/places/{place_id}/{file.filename}"
 
         place_service.add_img(place_id, public_url)
-        print("Saved file:", os.path.abspath(file_path))
-        print("Accessible at:", public_url)
 
-        return {"message": "File saved successfully", "url": public_url}
+        return {"message": saved_file_message, "url": public_url}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

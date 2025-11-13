@@ -48,16 +48,15 @@ class CruiseService(BaseService):
                     'highest_price': None,
                 }, from_attributes=True) for cruise in cruises_list]
             except (ValidationError, TypeError, AttributeError) as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)
             except Exception as e:
-                raise HTTPException(status_code=500) 
+                raise HTTPException(status_code=500, detail=e) 
 
     def get_cruise_details(self, cruise_id: UUID):
         with db_manager.get_session() as session:
             try: 
                 cruise_data = self.cruise_repository.get_cruise_details(session, cruise_id)
-                if not cruise_data: 
-                    raise NotFoundError
+                if cruise_data is None: raise TypeError
                 return AllCruiseInfo.model_validate({
                     "id": cruise_data.id,
                     "created_at": cruise_data.created_at,
@@ -90,28 +89,27 @@ class CruiseService(BaseService):
                         },
                     } for deparr in cruise_data.destination_associations],
                 })
-            except NotFoundError as e:
-                raise e
             except (ValidationError, TypeError, AttributeError) as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)
             except Exception as e:
-                raise HTTPException(status_code=500) 
+                raise HTTPException(status_code=500, detail=e)
 
     def get_depArr(self, cruise_id):
         with db_manager.get_session() as session:
-            dep_arr_list = self.cruise_repository.get_depArr(session, cruise_id)
-            if not dep_arr_list:
-                return []
-            return [
-                DepArrOutput(
-                    id=dep.id,
-                    arrive=dep.arrive,
-                    departure=dep.departure,
-                    destination_id=dep.destination_id,
-                    name_destination=dep.destination.name_destination if dep.destination else "Unknown"
-                )
-                for dep in dep_arr_list
-            ]
+            try:
+                dep_arr_list = self.cruise_repository.get_depArr(session, cruise_id)
+                if not dep_arr_list: return []
+                return [DepArrOutput.model_validate({
+                    "id": dep.id,
+                    "arrive": dep.arrive,
+                    "departure": dep.departure,
+                    "destination_id": dep.destination_id,
+                    "name_destination": dep.destination.name_destination
+                }) for dep in dep_arr_list]
+            except ValidationError:
+                raise HTTPException(status_code=422)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)
 
     def add_destinations(self, cruise_id: UUID, data: List[DepArrInput]):
         with db_manager.get_session() as session:
@@ -142,26 +140,24 @@ class CruiseService(BaseService):
 
                 session.refresh(cruise)
                 return cruise
-
             except Exception as e:
                 session.rollback()
-                raise HTTPException(status_code=500, detail=str(e))
-
+                raise HTTPException(status_code=500, detail=e)
 
     def get_cruise_summary(self):
         with db_manager.get_session() as session:
             try: 
-                cruiseSum = self.cruise_repository.cruise_summary(session)
+                cruise_sum = self.cruise_repository.cruise_summary(session)
                 return [CruiseSummary.model_validate({
                     "cruise_name": row.cruise_name,
                     "ship_name": row.ship_name,
                     "itinerary_name": row.itinerary_name,
                     "continent": row.continent
-                }, from_attributes=True) for row in cruiseSum]
+                }, from_attributes=True) for row in cruise_sum]
             except (ValidationError, TypeError, AttributeError) as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)
             except Exception as e:
-                raise HTTPException(status_code=500)
+                raise HTTPException(status_code=500, detail=e)
 
     def add_img(self, cruise_id: UUID, file_name):
         if not isinstance(file_name, str):
@@ -241,9 +237,9 @@ class CruiseService(BaseService):
                 }, from_attributes=True) for cruise in filtered_cruises]
                 return [elem for elem in response if elem.lowest_price is not None or elem.highest_price is not None]
             except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)
             except Exception as e: 
-                raise HTTPException(status_code=500)
+                raise HTTPException(status_code=500, detail=e)
 
     def filter_cruises(self, filters: FilterInput) -> List[BaseCruiseSchema]:
         with db_manager.get_session() as session:
@@ -262,9 +258,9 @@ class CruiseService(BaseService):
             except NotFoundError as e:
                 raise e
             except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)
             except Exception as e:
-                raise HTTPException(status_code=500)
+                raise HTTPException(status_code=500, detail=e)
             
     def cruise_update(self, id: UUID, schema: BaseModel) -> Any:
         with db_manager.get_session() as session:

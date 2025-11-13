@@ -97,7 +97,7 @@ class BaseReservationSchema(BaseModel):
             raise ValueError("Guests can't be 0")
         if len(self.cabins) <= 0:
             raise ValueError("Cabins can't be 0")
-        if not (self.num_places >= len(self.cabins)):
+        if (self.num_places < len(self.cabins)):
             raise ValueError("You need at least one guest per cabin")
         return self
 
@@ -297,7 +297,7 @@ class DestinationUpdateSchema(BaseModel):
     class Config:
         extra = "forbid"
 
-class newItinerany (BaseModel):
+class NewItinerary (BaseModel):
     name_itinerary: NonEmptyStr
 
 class ListCabinShip(BaseModel):
@@ -330,7 +330,7 @@ class BaseItinerarySchema(ModelBaseInfo):
     class Config:
         orm_mode = True
 
-class placeBase(BaseModel):
+class PlaceBase(BaseModel):
     id: UUID
     name_place: str
     is_enabled: bool
@@ -339,7 +339,7 @@ class placeBase(BaseModel):
     class Config:
         orm_mode = True
 
-class placeList(BaseModel):
+class PlaceList(BaseModel):
     id: UUID
     name_place: str
     is_enabled: bool
@@ -351,7 +351,7 @@ class placeList(BaseModel):
 
 class DestinationDetails(BaseDestinationSchema):
     itineraries: List[BaseItinerarySchema]
-    places: List[placeBase]
+    places: List[PlaceBase]
 
     class Config:
         orm_mode = True
@@ -542,15 +542,14 @@ class CabinsListData(BaseModel):
 
     @model_validator(mode="after")
     def check_prices(self):
+        message = "Prices inconsistency"
         if len(self.cabins) > 0:
             if not (self.lowest_price and self.highest_price) or (self.lowest_price > self.highest_price):
-                raise ValueError("Prices inconsistency")
-        if len(self.cabins) == 1:
-            if self.lowest_price != self.highest_price:
-                raise ValueError("Prices inconsistency")
-        if len(self.cabins) == 0:
-            if self.lowest_price or self.highest_price:
-                raise ValueError("Prices inconsistency")
+                raise ValueError(message)
+        if len(self.cabins) == 1 and self.lowest_price != self.highest_price:
+            raise ValueError(message)
+        if len(self.cabins) == 0 and (self.lowest_price or self.highest_price):
+            raise ValueError(message)
         return self
     
     class Config:

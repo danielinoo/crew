@@ -14,6 +14,9 @@ router = APIRouter(
 
 ship_service = ShipService()
 
+not_found_message = "Ship not found"
+invalid_response_message = "Invalid response"
+
 @router.get("", response_model=List[BaseShipSchema])
 def get_ship_list():
     return ship_service.get_list()
@@ -26,7 +29,7 @@ def get_ship_limit_info():
 def get_ship(ship_id: UUID):
     ship = ship_service.get_by_id(ship_id)
     if ship is None:
-        raise NotFoundError("Ship not found")
+        raise NotFoundError(not_found_message)
     return ship
 
 @router.post("", response_model=ShipCreationSchema)
@@ -37,18 +40,18 @@ def create_ship(ship: ShipCreationSchema, session: session_user, authorization: 
 def update_ship(ship_data: ShipUpdateSchema, ship_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     ship = ship_service.get_by_id(ship_id)
     if ship is None:
-        raise NotFoundError("Ship not found")
+        raise NotFoundError(not_found_message)
     if not isinstance(ship, Ship):
-        raise TypeError("Invalid response")
+        raise TypeError(invalid_response_message)
     return ship_service.put_update(ship_id, ship_data)
 
 @router.delete("/{ship_id}", response_model=AllShipInfo)
 def delete_ship(ship_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     ship = ship_service.get_by_id(ship_id)
     if ship is None:
-        raise NotFoundError("Ship not found")
+        raise NotFoundError(not_found_message)
     if not isinstance(ship, Ship):
-        raise TypeError("Invalid response")
+        raise TypeError(invalid_response_message)
     return ship_service.deactivate(ship_id)
 
 @router.post("/filter", response_model=List[BaseShipSchema])

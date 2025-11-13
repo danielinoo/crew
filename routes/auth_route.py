@@ -37,8 +37,6 @@ def sign_in(request: SignIn, response: Response) -> SignInResponse:
         return result
     except TypeError:
         raise TypeError
-    except Exception:
-        raise Exception
     
 @router.post("/sign-up", response_model=UserInfo)
 def sign_up(user_info: SignUp):

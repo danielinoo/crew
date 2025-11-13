@@ -536,15 +536,25 @@ class CruiseSeeder:
                 cruise.img_url = local_path
     
 # -------------------------------RESERVATIONS---------------------------------
+
     def seed_reservations(self):
         """Seed reservations table"""
         print("📝 Seeding reservations...")
-        
-        # Create 2-3 reservations per customer
+
+        # Only use cruises that have at least one cabin
+        valid_cruises = [
+            cruise for cruise in self.cruises
+            if any(c.ship_id == cruise.ship_id for c in self.cabins)
+        ]
+
+        if not valid_cruises:
+            print("⚠️  No cruises with available cabins found — cannot create reservations.")
+            return
+
         for customer in self.customers:
             num_reservations = random.randint(10, 20)
-            selected_cruises = random.sample(self.cruises, min(num_reservations, len(self.cruises)))
-            
+            selected_cruises = random.sample(valid_cruises, min(num_reservations, len(valid_cruises)))
+
             for cruise in selected_cruises:
                 reservation = Reservation(
                     num_places=random.randint(1, 4),
@@ -553,54 +563,12 @@ class CruiseSeeder:
                 )
                 self.session.add(reservation)
                 self.reservations.append(reservation)
-        
+
         self.session.flush()
-        print(f"   ✓ Created {len(self.reservations)} reservations")
+        print(f"   ✓ Created {len(self.reservations)} reservations for cruises with cabins")
     
 # -----------------------------ITINERARY_DESTINATIONS---------------------------------
     def seed_itinerary_destinations(self):
-        # """Seed itinerary-destination relationships"""
-        # print("🔗 Seeding itinerary-destination relationships...")
-
-        # # Mappa itinerari alle destinazioni corrispondenti per tema
-        # itinerary_destination_mapping = [
-        #     # Itinerari originali
-        #     (0, [0]),  # 7-Day Caribbean Adventure -> Caribbean Paradise
-        #     (1, [1]),  # 10-Day Mediterranean Discovery -> Mediterranean Romance
-        #     (2, [2]),  # 12-Day Northern Lights Explorer -> Northern Lights Adventure
-        #     (3, [3]),  # 8-Day Hawaiian Paradise -> Tropical Hawaiian Islands
-        #     (4, [4]),  # 14-Day Alaska Expedition -> Alaska Wilderness
-        #     (5, [5]),  # 9-Day Greek Islands Romance -> Greek Islands Romance
-        #     # Nuovi itinerari (associati alle nuove destinazioni)
-        #     (6, [6]),   # Lisbon Explorer -> Lisbon
-        #     (7, [7]),   # Reykjavik Adventure -> Reykjavik
-        #     (8, [8]),   # Sydney & New Zealand Voyage -> Sydney
-        #     (9, [9]),   # Cape Town Safari Cruise -> Cape Town
-        #     (10, [10]), # Tokyo Cultural Journey -> Tokyo
-        #     (11, [11]), # Buenos Aires Tango Cruise -> Buenos Aires
-        #     (12, [12]), # Galápagos Discovery -> Galápagos Islands
-        #     (13, [13]), # Mauritius Tropical Cruise -> Mauritius
-        #     (14, [14]), # Vancouver Pacific Expedition -> Vancouver
-        #     (15, [15]), # Dubai Luxury Escape -> Dubai
-        #     (16, [16]), # Singapore & Southeast Asia Cruise -> Singapore
-        #     (17, [17]), # Auckland & Pacific Islands -> Auckland
-        #     (18, [18]), # Zanzibar & Indian Ocean Cruise -> Zanzibar
-        #     (19, [19]), # Cartagena Caribbean Cruise -> Cartagena
-        #     (20, [20]), # Hobart Tasmania Explorer -> Hobart
-        # ]
-
-        # for itinerary_idx, destination_indices in itinerary_destination_mapping:
-        #     itinerary = self.itineraries[itinerary_idx]
-        #     for dest_idx in destination_indices:
-        #         destination = self.destinations[dest_idx]
-        #         iti_des = ItiDes(
-        #             itinerary_id=itinerary.id,
-        #             destination_id=destination.id
-        #         )
-        #         self.session.add(iti_des)
-
-        # self.session.flush()
-        # print(f"   ✓ Created {len(itinerary_destination_mapping)} itinerary-destination relationships")
 
         itinerary_destination_mapping = {
                 "7-Day Caribbean Adventure": ["Nassau"],
@@ -684,67 +652,57 @@ class CruiseSeeder:
         print(f"   ✓ Created departure and arrival records for {len(self.cruises)} cruises")
 
 # ----------------------------CABIN_RESERVATIONS---------------------------------
-    # def seed_cabin_reservations(self):
-    #     """Seed cabin-reservation relationships"""
-    #     print("🏠 Seeding cabin-reservation relationships...")
-
-    #     for reservation in self.reservations:
-    #         # Ottieni le cabine della nave della crociera associata alla prenotazione
-    #         cruise_ship_cabins = [c for c in self.cabins if c.ship_id == reservation.cruise.ship_id]
-
-    #         if cruise_ship_cabins:
-    #             # Filtra le cabine che possono ospitare il numero di posti richiesti
-    #             suitable_cabins = [c for c in cruise_ship_cabins if c.num_places >= reservation.num_places]
-
-    #             if suitable_cabins:
-    #                 # Seleziona una cabina casuale tra quelle adatte
-    #                 selected_cabin = random.choice(suitable_cabins)
-
-    #                 # Crea il record di associazione cabin-reservation
-    #                 cab_res = CabRes(
-    #                     cabin_id=selected_cabin.id,
-    #                     reservation_id=reservation.id,
-    #                     price=round(random.uniform(50, 500), 2)  # prezzo casuale tra 50 e 500 arrotondato a 2 decimali
-    #                 )
-    #                 self.session.add(cab_res)
-
-    #     self.session.flush()
-    #     print(f"   ✓ Created cabin-reservation relationships for {len(self.reservations)} reservations")
-
     def seed_cabin_reservations(self):
         """Seed cabin-reservation relationships (CabRes pivot table)"""
         print("🏠 Seeding cabin-reservation relationships...")
 
-        # Track which (cruise_id, cabin_id) pairs are already used
-        used_pairs = set()
+        used_pairs = set()  # Track (cruise_id, cabin_id) to prevent duplicate bookings
 
         for reservation in self.reservations:
             cruise = reservation.cruise
             cruise_ship_cabins = [c for c in self.cabins if c.ship_id == cruise.ship_id]
 
             if not cruise_ship_cabins:
+                # Should not happen if ships have cabins, but safety check
+                print(f"⚠️  No cabins found for cruise {cruise.name_cruise}")
                 continue
 
-            # Filter cabins that fit the reservation size and aren't already taken for this cruise
-            suitable_cabins = [
-                c for c in cruise_ship_cabins
-                if c.num_places >= reservation.num_places
-                and (cruise.id, c.id) not in used_pairs
+            # Available cabins for this cruise (not already booked)
+            available_cabins = [
+                c for c in cruise_ship_cabins if (cruise.id, c.id) not in used_pairs
             ]
-
-            if not suitable_cabins:
-                # All suitable cabins are already booked
+            if not available_cabins:
+                print(f"⚠️  All cabins already used for cruise {cruise.name_cruise}")
                 continue
 
-            selected_cabin = random.choice(suitable_cabins)
-            used_pairs.add((cruise.id, selected_cabin.id))
+            # Sort cabins largest first to accommodate groups better
+            available_cabins.sort(key=lambda c: c.num_places, reverse=True)
 
-            cab_res = CabRes(
-                cabin_id=selected_cabin.id,
-                reservation_id=reservation.id,
-                price=round(random.uniform(50, 500), 2)
-            )
-            self.session.add(cab_res)
+            selected_cabins = []
+            remaining_places = reservation.num_places
+
+            # Pick cabins until reservation's capacity need is met
+            for cabin in available_cabins:
+                selected_cabins.append(cabin)
+                used_pairs.add((cruise.id, cabin.id))
+                remaining_places -= cabin.num_places
+                if remaining_places <= 0:
+                    break
+
+            # Fallback: always assign at least one cabin even if not enough capacity
+            if not selected_cabins:
+                cabin = random.choice(available_cabins)
+                selected_cabins.append(cabin)
+                used_pairs.add((cruise.id, cabin.id))
+
+            # Create CabRes entries
+            for cabin in selected_cabins:
+                cab_res = CabRes(
+                    cabin_id=cabin.id,
+                    reservation_id=reservation.id,
+                    price=round(random.uniform(50, 500), 2),
+                )
+                self.session.add(cab_res)
 
         self.session.flush()
         print(f"   ✓ Created cabin-reservation relationships for {len(self.reservations)} reservations")

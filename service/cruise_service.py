@@ -2,10 +2,10 @@ from collections import Counter
 from typing import Any, List
 from uuid import UUID
 from fastapi import HTTPException
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 from models.cruise import Cruise
 from repository.ship_repository import ShipRepository
-from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseCreationSchema, CruiseListData, CruiseSummary, DepArrInput, DepArrOutput, FilterInput
+from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseCreationSchema, CruiseListData, CruiseSummary, CruiseUpdateSchema, DepArrInput, DepArrOutput, FilterInput
 from repository.cruise_repository import CruiseRepository
 from repository.destination_repository import DestinationRepository
 from service.base_service import BaseService
@@ -126,20 +126,21 @@ class CruiseService(BaseService):
                 raise HTTPException(status_code=422)
             except Exception as e:
                 session.rollback()
-                raise HTTPException(status_code=500, detail=str(e))
+                raise HTTPException(status_code=500, detail=e)
 
     def delete_destinations(self, cruise_id: UUID, data: List[UUID]):
         with db_manager.get_session() as session:
             try:
                 cruise = self.cruise_repository.get_by_id(session, cruise_id)
-                if not cruise or not isinstance(cruise, Cruise):
-                    raise NotFoundError("Cruise not found")
-
-                # Delega la cancellazione al repository
+                if cruise is None: raise NotFoundError
+                if not isinstance(cruise, Cruise): raise TypeError
                 self.cruise_repository.delete_many(session, cruise_id, data)
-
                 session.refresh(cruise)
                 return cruise
+            except NotFoundError:
+                raise HTTPException(status_code=404)
+            except TypeError:
+                raise HTTPException(status_code=422)
             except Exception as e:
                 session.rollback()
                 raise HTTPException(status_code=500, detail=e)
@@ -160,13 +161,11 @@ class CruiseService(BaseService):
                 raise HTTPException(status_code=500, detail=e)
 
     def add_img(self, cruise_id: UUID, file_name):
-        if not isinstance(file_name, str):
-            raise TypeError
+        if not isinstance(file_name, str): raise TypeError
         with db_manager.get_session() as session:
             try: 
                 result = self.cruise_repository.add_img(session, cruise_id, file_name)
-                if not isinstance(result, Cruise):
-                    raise TypeError
+                if not isinstance(result, Cruise): raise TypeError
                 return result
             except TypeError:
                 raise HTTPException(status_code=422)
@@ -255,20 +254,24 @@ class CruiseService(BaseService):
                     "img_url": cruise.img_url,
                     "is_enabled": cruise.is_enabled 
                 }, from_attributes=True) for cruise in cruises]
-            except NotFoundError as e:
-                raise e
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422, detail=e)
             except Exception as e:
                 raise HTTPException(status_code=500, detail=e)
             
-    def cruise_update(self, id: UUID, schema: BaseModel) -> Any:
+    def cruise_update(self, id: UUID, schema: CruiseUpdateSchema) -> Any:
         with db_manager.get_session() as session:
-            cruise = self.cruise_repository.get_by_id(session, id)
-            if cruise.itinerary_id != schema.itinerary_id:
-                self.cruise_repository.del_depArr(session, id)
-            return self.cruise_repository.update(session, id, **schema.model_dump())
-
+            try: 
+                cruise = self.cruise_repository.get_by_id(session, id)
+                if cruise is None: raise TypeError
+                if cruise.itinerary_id != schema.itinerary_id:
+                    self.cruise_repository.del_depArr(session, id)
+                return self.cruise_repository.update(session, id, **schema.model_dump())
+            except TypeError:
+                raise HTTPException(status_code=422)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)
+            
     def get_stat(self):
         with db_manager.get_session() as session:
             return self.cruise_repository.get_stat(session)

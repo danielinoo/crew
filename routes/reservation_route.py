@@ -68,6 +68,7 @@ def create_reservation(reservation: BaseReservationSchema, session: session_user
 @router.post("/filter", response_model=ReservationMarketingResponse)
 def search_reservations(reservations: ReservationFilterRequest, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="marketing"))]):
     return service.filter_marketing(reservations.cruise_id, skip=reservations.skip, limit=reservations.limit)     
+
 @router.post("/summary/filter", response_model=List[ReservationSummarySchema])
 def search_reservations(data: FilterInput, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return service.filter_summary(data)

@@ -188,7 +188,7 @@ class ReservationRepository(BaseRepository[Reservation]):
         if not is_taken: return True 
         return False
 
-    def get_list_marketing(self, session: Session, skip: int = 0, limit: int = 12):
+    def get_list_marketing(self, session: Session, skip: int = 0, limit: int = 9):
         query = (
             session.query(
                 Reservation.id.label("reservation_id"),
@@ -211,8 +211,8 @@ class ReservationRepository(BaseRepository[Reservation]):
                 Reservation.cancelled
             )
         )
-
-        total_count = session.query(func.count(Reservation.id)).scalar()
+        subquery = query.subquery()
+        total_count = session.query(func.count()).select_from(subquery).scalar()
         query = query.offset(skip).limit(limit)
 
         results = query.all()

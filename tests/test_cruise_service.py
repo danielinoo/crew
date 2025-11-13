@@ -8,7 +8,7 @@ from models.dep_arr import DepArr
 from models.destination import Destination
 from models.itinerary import Itinerary
 from models.ship import Ship
-from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseListData, CruiseSummary
+from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseListData, CruiseSummary, DepArrOutput
 from service.cruise_service import CruiseService
 
 mock_session = MagicMock()
@@ -430,10 +430,11 @@ def test_add_destinations_successful(mock_cruise_repo, mock_get_session):
     mock_cruise_repo.get_by_id.assert_called_once()
     mock_cruise_repo.add_many.assert_called_once()
     mock_session.refresh.assert_called_once()
+    mock_session.rollback.assert_not_called()
 
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
-def test_add_destinations_cruise_isnone( mock_cruise_repo, mock_get_session):
+def test_add_destinations_cruise_isnone(mock_cruise_repo, mock_get_session):
     """ Should raise HTTPException 404 on cruise get_by_id """
     mock_session = MagicMock()
     mock_get_session.return_value.__enter__.return_value = mock_session
@@ -446,6 +447,7 @@ def test_add_destinations_cruise_isnone( mock_cruise_repo, mock_get_session):
     mock_cruise_repo.get_by_id.assert_called_once()
     mock_cruise_repo.add_many.assert_not_called()
     mock_session.refresh.assert_not_called()
+    mock_session.rollback.assert_not_called()
 
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
@@ -461,6 +463,7 @@ def test_add_destinations_cruise_invalid(mock_cruise_repo, mock_get_session):
     mock_cruise_repo.get_by_id.assert_called_once()
     mock_cruise_repo.add_many.assert_not_called()
     mock_session.refresh.assert_not_called()
+    mock_session.rollback.assert_not_called()
 
 @patch('service.cruise_service.db_manager.get_session')
 @patch('service.cruise_service.cruise_repository')
@@ -479,6 +482,7 @@ def test_add_destinations_refresh_exception(mock_cruise_repo, mock_get_session):
     mock_cruise_repo.get_by_id.assert_called_once()
     mock_cruise_repo.add_many.assert_called_once()
     mock_session.refresh.assert_called_once()
+    mock_session.rollback.assert_called_once()
 
 filters_input = MagicMock()
 filters_input.column_search = None
@@ -700,3 +704,136 @@ def test_search_filtered_cruises_validation_error(mock_ship_repo, mock_cruise_re
     mocked_ship_repo_instance.get_most_exp_option.assert_called_once()
     mocked_ship_repo_instance.get_lowest_available_price.assert_not_called()
     mocked_ship_repo_instance.get_highest_available_price.assert_not_called()
+
+mock_destination = create_autospec(Destination, instance=True)
+mock_destination.id = uuid4()
+mock_destination.name_destination = "Bahamas"
+
+depArrOutput = create_autospec(DepArr, instance=True)
+depArrOutput.id = uuid4()
+depArrOutput.destination_id = uuid4()
+depArrOutput.arrive = datetime(2025, 10, 8, 9, 0)
+depArrOutput.departure = datetime(2025, 10, 8, 9, 0)
+depArrOutput.destination = mock_destination
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_get_depArr_successful(cruise_repo, get_session):
+    """ Should return a list of DepArrOutput objs """
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_depArr.return_value = [depArrOutput]
+    service = CruiseService()
+    result = service.get_depArr(cruiseID)
+    assert isinstance(result, list), len(result) == 1
+    for dep_arr in result:
+        assert isinstance(dep_arr, DepArrOutput)
+    get_session.assert_called_once()
+    cruise_repo.get_depArr.assert_called_once()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_get_depArr_isnone(cruise_repo, get_session):
+    """ Should return empty list when get_depArr return None """
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_depArr.return_value = None
+    service = CruiseService()
+    result = service.get_depArr(cruiseID)
+    assert isinstance(result, list), len(result) == 0
+    get_session.assert_called_once()
+    cruise_repo.get_depArr.assert_called_once()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_get_depArr_model_validation(cruise_repo, get_session):
+    """ Should raise HTTPException 422 on failed model_validate """
+    depArrOutput.id = "string"
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_depArr.return_value = [depArrOutput]
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.get_depArr(mocked_cruise.id)
+    assert expt.value.status_code == 422
+    get_session.assert_called_once()
+    cruise_repo.get_depArr.assert_called_once()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_delete_destinations_successful(cruise_repo, get_session):
+    """ Should return Cruise obj """
+    mock_session = MagicMock()
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_by_id.return_value = mocked_cruise
+    cruise_repo.delete_many.return_value = True
+    mock_session.refresh.return_value = None
+    service = CruiseService()
+    result = service.delete_destinations(cruiseID, [uuid4(), uuid4()])
+    assert isinstance(result, Cruise)
+    get_session.assert_called_once()
+    cruise_repo.get_by_id.assert_called_once()
+    cruise_repo.delete_many.assert_called_once()
+    mock_session.refresh.assert_called_once()
+    mock_session.rollback.assert_not_called()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_delete_destinations_isnone(cruise_repo, get_session):
+    """ Should raise HTTPException 404 on cruise get_by_id """
+    mock_session = MagicMock()
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_by_id.return_value = None
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.delete_destinations(cruiseID, [uuid4(), uuid4()])
+    assert expt.value.status_code == 404
+    get_session.assert_called_once()
+    cruise_repo.get_by_id.assert_called_once()
+    cruise_repo.delete_many.assert_not_called()
+    mock_session.refresh.assert_not_called()
+    mock_session.rollback.assert_not_called()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_delete_destinations_cruise_invalid(cruise_repo, get_session):
+    """ Should raise HTTPException 422 on cruise get_by_id """
+    mock_session = MagicMock()
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_by_id.return_value = "string"
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.delete_destinations(cruiseID, [uuid4(), uuid4()])
+    assert expt.value.status_code == 422
+    get_session.assert_called_once()
+    cruise_repo.get_by_id.assert_called_once()
+    cruise_repo.delete_many.assert_not_called()
+    mock_session.refresh.assert_not_called()
+    mock_session.rollback.assert_not_called()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_delete_destinations_refresh_exception(cruise_repo, get_session):
+    """ Should raise HTTPException 422 on cruise get_by_id """
+    mock_session = MagicMock()
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_by_id.return_value = mocked_cruise
+    cruise_repo.delete_many.return_value = True
+    mock_session.refresh.side_effect = Exception
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.delete_destinations(cruiseID, [uuid4(), uuid4()])
+    assert expt.value.status_code == 500
+    get_session.assert_called_once()
+    cruise_repo.get_by_id.assert_called_once()
+    cruise_repo.delete_many.assert_called_once()
+    mock_session.refresh.assert_called_once()
+    mock_session.rollback.assert_called_once()
+
+# update_input = MagicMock()
+# update_input.name_cruise = "name"
+
+
+# @patch('service.cruise_service.db_manager.get_session')
+# @patch('service.cruise_service.cruise_repository')
+# def test_cruise_update_successful(cruise_repo, get_session):
+#     """ Should return a Cruise obj when itinerary hasn't been updated """
+#     get_session.return_value.__enter__.return_value = mock_session
+#     cruise_repo.get_by_id.return_value = mocked_cruise

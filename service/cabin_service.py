@@ -16,13 +16,10 @@ class CabinService(BaseService):
         with db_manager.get_session() as session:
             try: 
                 result = self.cabins_repository.check_unique_constr(session, ship_id, num_cabin)
-                if result and not isinstance(result, Cabin):
-                    raise TypeError
-                if result and isinstance(result, Cabin):
-                    return True
-                if result is None:
-                    return False
-            except TypeError as e:
+                if result and not isinstance(result, Cabin): raise TypeError
+                if result is None: return False
+                return True
+            except TypeError:
                 raise HTTPException(status_code=422)
             
     def get_list_cabin(self, ship):
@@ -43,7 +40,7 @@ class CabinService(BaseService):
                         "is_enabled": cab.is_enabled
                     } for cab in cabins]
                 })
-            except (TypeError, ValidationError) as e:
+            except (TypeError, ValidationError):
                 raise HTTPException(status_code=422)
         
     def add_cabin(self, schema: NewCabinSchema):

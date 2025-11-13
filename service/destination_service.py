@@ -29,26 +29,23 @@ class DestinationService(BaseService):
                     continent=filters.continent,
                     type_dest=filters.type
                 )
-            if not data:
-                return []
+            if not data: return []
             mapped_destinations = []
             for destination in data:
                 location = to_shape(destination.location) if destination.location else None
                 mapped_destinations.append(
-                    DestinationMapData(
-                        id=destination.id,
-                        name=destination.name_destination,
-                        latitude=location.y if location else None,
-                        longitude=location.x if location else None,
-                        is_enabled=destination.is_enabled,
-                        img_url=destination.img_url if destination.img_url else None,
-                        itineraries=[
-                            ItineraryLimitInfo(
-                                id=iti.id,
-                                name_itinerary=iti.name_itinerary
-                            )
-                            for iti in (destination.itineraries or [])
-                        ],
+                    DestinationMapData.model_validate({
+                        "id": destination.id,
+                        "name": destination.name_destination,
+                        "latitude": location.y if location else None,
+                        "longitude": location.x if location else None,
+                        "is_enabled": destination.is_enabled,
+                        "img_url": destination.img_url if destination.img_url else None,
+                        "itineraries": [{
+                            "id": iti.id,
+                            "name_itinerary": iti.name_itinerary
+                            } for iti in (destination.itineraries or [])
+                        ]}
                     )
                 )
             return mapped_destinations
@@ -66,8 +63,7 @@ class DestinationService(BaseService):
                 raise HTTPException(status_code=500, detail=e)
             
     def add_img(self, destination_id: UUID, file_name):
-        if not isinstance(file_name, str):
-            raise TypeError
+        if not isinstance(file_name, str): raise TypeError
         with db_manager.get_session() as session:
             dest = self.destination_repository.get_by_id(session, destination_id)
             if not dest:
@@ -78,7 +74,7 @@ class DestinationService(BaseService):
                     raise HTTPException(status_code=422)
                 return result
             except Exception as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=500, detail=e)
 
     def get_map_data(self) -> List[DestinationMapData]:
         with db_manager.get_session() as session:

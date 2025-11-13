@@ -23,20 +23,20 @@ def create_access_token(subject: dict, expires_delta: timedelta = None) -> Tuple
     return encoded_jwt, expire
 
 #Confronta una password semplice con quella hashata.
-def verify_password(userPassword: str, hashed_password: str) -> bool:
+def verify_password(user_password: str, hashed_password: str) -> bool:
     # encoding user password
-    userBytes = userPassword.encode('utf-8')
+    user_bytes = user_password.encode('utf-8')
     # checking password
-    result = bcrypt.checkpw(userBytes, hashed_password.encode("utf-8"))
+    result = bcrypt.checkpw(user_bytes, hashed_password.encode("utf-8"))
     return result
 
 #restituisce versione hash della password
 def get_password_hash(password: str) -> str:
     # converting password to array of bytes
-    bytes = password.encode('utf-8')
+    pass_bytes = password.encode('utf-8')
     # generating the salt
     salt = bcrypt.gensalt()
     # Hashing the password
-    hash = bcrypt.hashpw(bytes, salt)
+    hash = bcrypt.hashpw(pass_bytes, salt)
     #cambia il formato da bytes a stringa
     return hash.decode('utf-8')

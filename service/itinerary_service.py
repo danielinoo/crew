@@ -7,7 +7,7 @@ from repository.destination_repository import DestinationRepository
 from repository.itinerary_repository import ItineraryRepository
 from service.base_service import BaseService
 from database.database_manager import db_manager
-from utility.exceptions import NotFoundError
+from utility.exceptions import Conflict, NotFoundError
 
 itinerary_repository = ItineraryRepository()
 
@@ -79,7 +79,7 @@ class ItineraryService(BaseService):
                     } for destination in itinerary_updated.destinations]
                 })
             except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)
             
     def get_continents_reservations(self):
         with db_manager.get_session() as session:
@@ -91,8 +91,8 @@ class ItineraryService(BaseService):
                 }, from_attributes=True) for continent in continents]
             except ValidationError as e:
                 raise HTTPException(status_code=422, detail=e)
-            except Exception:
-                raise HTTPException(status_code=500)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)
     
     def get_summary(self, text: Optional[str] = None):
         with db_manager.get_session() as session:
@@ -122,25 +122,27 @@ class ItineraryService(BaseService):
                 if destination is None: raise TypeError
                 if destination in itinerary.destinations:
                     itinerary_updated = self.itinerary_repository.remove_destination(session, itinerary_id, destination_id)
-                    if itinerary_updated is False: raise Exception
+                    if itinerary_updated is False: raise Conflict
                     return itinerary_updated
                 else: raise NotFoundError
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422, detail=e)
-            except NotFoundError as e:
-                raise HTTPException(status_code=404, detail=e)
+            except Conflict:
+                raise HTTPException(status_code=409)
+            except NotFoundError:
+                raise HTTPException(status_code=404)
             except Exception as e:
                 raise HTTPException(status_code=500, detail=e)
             
     def get_list_active(self):
         with db_manager.get_session() as session:
             try: 
-                activeItineraries = self.itinerary_repository.get_all_active(session)
-                if activeItineraries is None: raise TypeError
+                active_itineraries = self.itinerary_repository.get_all_active(session)
+                if active_itineraries is None: raise TypeError
                 return [ItineraryLimitInfo.model_validate({
                     "name_itinerary": itinerary.name_itinerary,
                     "id": itinerary.id
-                }, from_attributes=True) for itinerary in activeItineraries]
+                }, from_attributes=True) for itinerary in active_itineraries]
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422, detail=e)
             except Exception as e:

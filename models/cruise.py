@@ -1,7 +1,7 @@
 import datetime
 from typing import List
-from sqlalchemy import VARCHAR, DateTime, Enum, ForeignKey, Integer, event
-from sqlalchemy.orm import Mapped, mapped_column, relationship, Session
+from sqlalchemy import VARCHAR, DateTime, Enum, ForeignKey, Integer
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from models.base_model import BaseModel
 
 class Cruise(BaseModel):
@@ -28,18 +28,3 @@ class Cruise(BaseModel):
     #destinations: Mapped[List["Destination"]] = relationship(secondary="dep_arr",primaryjoin="Cruise.id == foreign(DepArr.cruise_id)",secondaryjoin="Destination.id == foreign(DepArr.destination_id)",viewonly=True,lazy="selectin")
 
     img_url: Mapped[str] = mapped_column(VARCHAR, nullable=True)
-
-
-# @event.listens_for(Cruise, "before_insert")
-# def set_tot_cabins(mapper, connect, target):
-#    if target.tot_cabins is None and target.ship is not None:
-#         sess = object_session(target)
-#         if sess:
-#             sess.refresh(target.ship) 
-#         target.tot_cabins = len(target.ship.cabins)
-
-# @event.listens_for(Session, "before_flush")
-# def set_cruise_tot_cabins(session, flush_context, instances):
-#     for obj in session.new:
-#         if isinstance(obj, Cruise) and obj.tot_cabins in (None, 0) and obj.ship is not None:
-#             obj.tot_cabins = len(obj.ship.cabins)

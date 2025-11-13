@@ -29,7 +29,7 @@ class AuthService(BaseService):
             except ValidationError:
                 raise HTTPException(status_code=422)
             except AuthError as e:
-                raise HTTPException(status_code=401)
+                raise HTTPException(status_code=401, detail=e)
             
     def registration(self, email, password, type_user):
         with db_manager.get_session() as session:
@@ -50,6 +50,6 @@ class AuthService(BaseService):
             except Conflict:
                 raise HTTPException(status_code=409)
             except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)
             except Exception as e:
                 raise HTTPException(status_code=500)

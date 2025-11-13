@@ -13,18 +13,20 @@ router = APIRouter(prefix="/customers", tags=["customers"])
 service_user = UserService()
 service_customer = CustomerService()
 
+not_found_message = "Customer not found"
+
 @router.get("/me", response_model=LoggedCustomerDetails)
 def get_logged_customer(session: session_user):
     customer = service_customer.get_by_id(session.id)
     if not customer:
-        raise NotFoundError("Customer not found")
+        raise NotFoundError(not_found_message)
     return service_customer.get_logged_customer_details(session.id)
 
 @router.get("/reservations", response_model=List[AllReservationInfo])
 def get_logged_customer_reservations(session: session_user):
     customer = service_customer.get_by_id(session.id)
     if not customer:
-        raise NotFoundError("Customer not found")
+        raise NotFoundError(not_found_message)
     if not isinstance(customer, Customer):
         raise TypeError("Invalid response")
     return service_customer.get_reservations_list(session.id)
@@ -34,15 +36,15 @@ def get_customer_with_reservations(customer_id: UUID, session: session_user, aut
     return service_customer.get_customer_with_reservations(customer_id)
 
 @router.put("/", response_model=LoggedCustomerDetails)
-def update_customer(session: session_user, updatedCustomer: NewCustomerSchema):
-    return service_customer.put_update(session.id, updatedCustomer)
+def update_customer(session: session_user, updated_customer: NewCustomerSchema):
+    return service_customer.put_update(session.id, updated_customer)
 
 @router.post("/filter/reservations", response_model=List[AllReservationInfo])
 def search_reservations(data: FilterInput, session: session_user):
     # Recupera il customer loggato
     customer = service_customer.get_by_id(session.id)
     if customer is None:
-        raise NotFoundError("Customer not found")
+        raise NotFoundError(not_found_message)
     if not isinstance(customer, Customer):
         raise TypeError("Invalid response from get_by_id")
     # Ora customer.id è un UUID valido

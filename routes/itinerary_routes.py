@@ -2,7 +2,7 @@ from typing import Annotated, List, Optional
 from uuid import UUID
 from fastapi import APIRouter, Body, Depends
 from models.itinerary import Itinerary
-from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, FilterInput, ItineraryLimitInfo, ItineraryUpdateSchema, ReservationsChart, SummaryItinerary,  UserSchema, newItinerany
+from schema.all_schemas import AllItineraryInfo, BaseItinerarySchema, FilterInput, ItineraryLimitInfo, ItineraryUpdateSchema, ReservationsChart, SummaryItinerary,  UserSchema, NewItinerary
 from service.itinerary_service import ItineraryService
 from utility.dependencies import is_user_authorized, session_user
 from utility.exceptions import NotFoundError
@@ -13,6 +13,8 @@ router = APIRouter(
 )
 
 itinerary_service = ItineraryService()
+
+not_found_message = "Itinerary not found"
 
 @router.get("", response_model=List[BaseItinerarySchema])
 def get_itinerary_list_with_destinations():
@@ -38,18 +40,18 @@ def get_continents_reservations(session: session_user, authorization: Annotated[
 def get_itinerary(itinerary_id: UUID):
     itinerary = itinerary_service.get_by_id(itinerary_id)
     if itinerary is None:
-        raise NotFoundError("Itinerary not found")
+        raise NotFoundError(not_found_message)
     return itinerary
 
 @router.post("", response_model=BaseItinerarySchema)
-def create_itinerary(itinerary: newItinerany, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
+def create_itinerary(itinerary: NewItinerary, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     return itinerary_service.add(itinerary)
 
 @router.put("/{itinerary_id}", response_model=AllItineraryInfo)
 def update_itinerary(itinerary_data: ItineraryUpdateSchema, itinerary_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     itinerary = itinerary_service.get_by_id(itinerary_id)
     if itinerary is None:
-        raise NotFoundError("Itinerary not found")
+        raise NotFoundError(not_found_message)
     if not isinstance(itinerary, Itinerary):
         raise TypeError("Invalid response")
     return itinerary_service.put_update(itinerary_id, itinerary_data)
@@ -58,7 +60,7 @@ def update_itinerary(itinerary_data: ItineraryUpdateSchema, itinerary_id: UUID, 
 def delete_itinerary(itinerary_id: UUID, session: session_user, authorization: Annotated[UserSchema | None, Depends(is_user_authorized(role="admin"))]):
     itinerary = itinerary_service.get_by_id(itinerary_id)
     if itinerary is None:
-        raise NotFoundError("Itinerary not found")
+        raise NotFoundError(not_found_message)
     if not isinstance(itinerary, Itinerary):
         raise TypeError("Invalid response")
     return itinerary_service.deactivate(itinerary_id)

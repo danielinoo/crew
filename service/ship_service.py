@@ -32,7 +32,7 @@ class ShipService(BaseService):
                     } for cabin in available_cabins]
                 })
             except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)
 
     def get_filtered_cabins(self, ship_id, cruise_id, singola, doppia, famigliare, min_price=None, max_price=None):
         with db_manager.get_session() as session:
@@ -50,4 +50,4 @@ class ShipService(BaseService):
                     "price": round(cabin.price, 2)
                 }, from_attributes=True )for cabin in available_cabins]
             except (TypeError, ValidationError) as e:
-                raise HTTPException(status_code=422)
+                raise HTTPException(status_code=422, detail=e)

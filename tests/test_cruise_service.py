@@ -8,7 +8,7 @@ from models.dep_arr import DepArr
 from models.destination import Destination
 from models.itinerary import Itinerary
 from models.ship import Ship
-from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseListData, CruiseSummary, DepArrOutput
+from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseListData, CruiseSummary, DepArrOutput, StatData
 from service.cruise_service import CruiseService
 
 mock_session = MagicMock()
@@ -827,13 +827,95 @@ def test_delete_destinations_refresh_exception(cruise_repo, get_session):
     mock_session.refresh.assert_called_once()
     mock_session.rollback.assert_called_once()
 
-# update_input = MagicMock()
-# update_input.name_cruise = "name"
+update_input = MagicMock()
+update_input.type_cruise = "Per famiglia"
+update_input.name_cruise = None
+update_input.date_start = None
+update_input.date_end = None
+update_input.ship_id = None
+update_input.itinerary_id = None
 
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_cruise_update_successful(cruise_repo, get_session):
+    """ Should return a Cruise obj when itinerary hasn't been updated """
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_by_id.return_value = mocked_cruise
+    cruise_repo.update.return_value = mocked_cruise
+    service = CruiseService()
+    result = service.cruise_update(cruiseID, update_input)
+    assert isinstance(result, Cruise)
+    get_session.assert_called_once()
+    cruise_repo.get_by_id.assert_called_once()
+    cruise_repo.del_depArr.assert_not_called()
+    cruise_repo.update.assert_called_once()
 
-# @patch('service.cruise_service.db_manager.get_session')
-# @patch('service.cruise_service.cruise_repository')
-# def test_cruise_update_successful(cruise_repo, get_session):
-#     """ Should return a Cruise obj when itinerary hasn't been updated """
-#     get_session.return_value.__enter__.return_value = mock_session
-#     cruise_repo.get_by_id.return_value = mocked_cruise
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_cruise_update_successful_with_itinerary(cruise_repo, get_session):
+    """ Should return a Cruise obj when itinerary has been updated """
+    update_input.itinerary_id = uuid4()
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_by_id.return_value = mocked_cruise
+    cruise_repo.del_depArr.return_value = 10
+    cruise_repo.update.return_value = mocked_cruise
+    service = CruiseService()
+    result = service.cruise_update(cruiseID, update_input)
+    assert isinstance(result, Cruise)
+    get_session.assert_called_once()
+    cruise_repo.get_by_id.assert_called_once()
+    cruise_repo.del_depArr.assert_called_once()
+    cruise_repo.update.assert_called_once()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_cruise_update_isnone(cruise_repo, get_session):
+    """ Should raise HTTPException 422 on cruise get_by_id """
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_by_id.return_value = None
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.cruise_update(cruiseID, update_input)
+    assert expt.value.status_code == 422
+    get_session.assert_called_once()
+    cruise_repo.get_by_id.assert_called_once()
+    cruise_repo.del_depArr.assert_not_called()
+    cruise_repo.update.assert_not_called()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_get_stat_successful(cruise_repo, get_session):
+    """ Should return a StatData obj """
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_stat.return_value = {"count_reservations": 145, "count_cruise": 19, "count_destination": 120}
+    service = CruiseService()
+    result = service.get_stat()
+    assert isinstance(result, StatData)
+    get_session.assert_called_once()
+    cruise_repo.get_stat.assert_called_once()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_get_stat_model_validation(cruise_repo, get_session):
+    """ Should raise HTTPException 422 """
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_stat.return_value = {"count_reservations": "duecento", "count_cruise": 19, "count_destination": 120}
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.get_stat()
+    assert expt.value.status_code == 422
+    get_session.assert_called_once()
+    cruise_repo.get_stat.assert_called_once()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+def test_get_stat_invalid_stats(cruise_repo, get_session):
+    """ Should raise HTTPException 422 """
+    get_session.return_value.__enter__.return_value = mock_session
+    cruise_repo.get_stat.return_value = "count_destination"
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.get_stat()
+    assert expt.value.status_code == 422
+    get_session.assert_called_once()
+    cruise_repo.get_stat.assert_called_once()

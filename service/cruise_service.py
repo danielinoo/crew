@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 from models.cruise import Cruise
 from repository.ship_repository import ShipRepository
-from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseCreationSchema, CruiseListData, CruiseSummary, CruiseUpdateSchema, DepArrInput, DepArrOutput, FilterInput
+from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseCreationSchema, CruiseListData, CruiseSummary, CruiseUpdateSchema, DepArrInput, DepArrOutput, FilterInput, StatData
 from repository.cruise_repository import CruiseRepository
 from repository.destination_repository import DestinationRepository
 from service.base_service import BaseService
@@ -264,7 +264,7 @@ class CruiseService(BaseService):
             try: 
                 cruise = self.cruise_repository.get_by_id(session, id)
                 if cruise is None: raise TypeError
-                if cruise.itinerary_id != schema.itinerary_id:
+                if schema.itinerary_id and cruise.itinerary_id != schema.itinerary_id:
                     self.cruise_repository.del_depArr(session, id)
                 return self.cruise_repository.update(session, id, **schema.model_dump())
             except TypeError:
@@ -274,8 +274,18 @@ class CruiseService(BaseService):
             
     def get_stat(self):
         with db_manager.get_session() as session:
-            return self.cruise_repository.get_stat(session)
-
+            try:
+                stats = self.cruise_repository.get_stat(session)
+                return StatData.model_validate({
+                    "count_reservations": stats["count_reservations"],
+                    "count_cruise": stats["count_cruise"],
+                    "count_destination": stats["count_destination"]
+                })
+            except (TypeError, ValidationError) as e:
+                raise HTTPException(status_code=422, detail=e)
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=e)
+            
     def create_cruise(self, schema: CruiseCreationSchema):
         with db_manager.get_session() as session:
             try:

@@ -176,12 +176,7 @@ class CruiseRepository(BaseRepository[Cruise]):
         return query.all()
     
     def get_stat(self, session: Session) -> StatData:
-            count_reservations = session.query(func.count(Reservation.id)).scalar() or 0
-            count_cruise = session.query(func.count(Cruise.id)).scalar() or 0
-            count_destination = session.query(func.count(Destination.id)).scalar() or 0
-            #scalar ---> restituisce None se non ci sono record
-            return StatData(
-                count_reservations=count_reservations,
-                count_cruise=count_cruise,
-                count_destination=count_destination
-            )
+        count_reservations = session.query(func.count(Reservation.id)).scalar() or 0
+        count_cruise = session.query(func.count(Cruise.id)).scalar() or 0
+        count_destination = session.query(func.count(Destination.id)).scalar() or 0
+        return {"count_reservations": count_reservations, "count_cruise": count_cruise, "count_destination": count_destination}

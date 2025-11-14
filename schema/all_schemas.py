@@ -38,7 +38,7 @@ class CabinAllInfo(BaseModel):
     ship_id: UUID
     type_cabin: Literal['singola', 'doppia', 'famigliare']
     num_places: int
-    price: Optional[float] = None
+    price: float
     is_enabled: bool
 
     class Config:
@@ -50,8 +50,12 @@ class CustomerReservationInfo(BaseModel):
     cabins: List[CabinAllInfo]
     cancelled: bool
     cancelled_at: Optional[datetime] = None
-    price: decimal.Decimal
+    price: decimal.Decimal = Field(default=0)
     
+    @field_serializer("price")
+    def compute_price_res(self, value, info):
+        return sum(cabin.price for cabin in self.cabins)
+
     class Config:
         orm_mode = True
 

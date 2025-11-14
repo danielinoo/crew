@@ -62,7 +62,7 @@ mock_cabin.num = "A465BD"
 mock_cabin.ship_id = uuid4()
 mock_cabin.num_places = 1
 mock_cabin.type_cabin = "singola"
-mock_cabin.price = None
+mock_cabin.price = 120
 mock_cabin.is_enabled = True
 
 @patch('service.cabin_service.db_manager.get_session')

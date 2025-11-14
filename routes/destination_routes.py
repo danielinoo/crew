@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 from models.destination import Destination
 from service.place_service import PlaceService
 from utility.dependencies import session_user, is_user_authorized
-from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationCreationSchema, DestinationDetails, DestinationLimitInfo, DestinationMapData, DestinationUpdateSchema, FilterInput, SearchDestinations, UserSchema, PlaceBase
+from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationCreationSchema, DestinationDetails, DestinationLimitInfo, DestinationMapData, DestinationUpdateSchema, FilterInput, PlaceList, SearchDestinations, UserSchema, PlaceBase
 from service.destination_service import DestinationService
 from utility.exceptions import NotFoundError
 
@@ -45,7 +45,7 @@ def get_destination_details(destination_id: UUID):
         raise NotFoundError(not_found_message)
     return destination
 
-@router.get("/{destination_id}/places", response_model=List[PlaceBase])
+@router.get("/{destination_id}/places", response_model=List[PlaceList])
 def get_list_places(destination_id: UUID):
     destination = destination_service.get_by_id(destination_id)
     if destination is None:

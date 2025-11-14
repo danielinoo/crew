@@ -3,7 +3,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 import pytest
 from models.place import Place
-from schema.all_schemas import PlaceBase
+from schema.all_schemas import PlaceList
 from service.place_service import PlaceService
 
 mock_session = MagicMock()
@@ -13,6 +13,7 @@ place.id = uuid4()
 place.name_place = "name"
 place.is_enabled = True
 place.img_url = "string"
+place.destination_id = uuid4()
 
 @patch('service.place_service.db_manager.get_session')
 @patch('service.place_service.PlaceRepository')
@@ -26,7 +27,7 @@ def test_list_places_successful(mock_place_repo, mock_get_session):
     result = service.list_places(uuid4())
     assert isinstance(result, list)
     for elem in result:
-        assert isinstance(elem, PlaceBase)
+        assert isinstance(elem, PlaceList)
     assert len(result) == 3
     mock_get_session.assert_called_once()
     mock_place_repo_instance.get_by_destination_id.assert_called_once()

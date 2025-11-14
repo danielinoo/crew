@@ -293,13 +293,14 @@ class CruiseService(BaseService):
                 if ship is None: raise TypeError
                 cruise = self.cruise_repository.create(session=session, ship_id=schema.ship_id, itinerary_id=schema.itinerary_id, name_cruise=schema.name_cruise, 
                     date_start=schema.date_start, date_end=schema.date_end, type_cruise=schema.type_cruise, tot_cabins=len(ship.cabins))
+                if cruise is None: raise TypeError
                 return CruiseCreationSchema.model_validate({
                     "ship_id": cruise.ship_id,
                     "itinerary_id": cruise.itinerary_id,
                     "name_cruise": cruise.name_cruise,
                     "date_start": cruise.date_start,
                     "date_end":  cruise.date_end,
-                    "type_cruise":   cruise.type_cruise
+                    "type_cruise": cruise.type_cruise
                 })
             except (TypeError, ValidationError) as e:
                 raise HTTPException(status_code=422, detail=e)

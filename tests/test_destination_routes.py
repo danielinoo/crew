@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 import pytest
 from models.destination import Destination
 from routes.list_routes import main_routers
-from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationDetails, DestinationLimitInfo, DestinationMapData, PlaceBase
+from schema.all_schemas import AllDestinationInfo, BaseDestinationSchema, DestinationDetails, DestinationLimitInfo, DestinationMapData, PlaceBase, PlaceList
 
 app = FastAPI()
 app.include_router(main_routers)
@@ -36,6 +36,13 @@ mock_PlaceBase = PlaceBase(
     id=uuid4(),
     name_place="name",
     is_enabled=True
+)
+
+mock_PlaceList = PlaceList(
+    id=uuid4(),
+    name_place="name",
+    is_enabled=True,
+    destination_id=uuid4()
 )
 
 destinationMapData = DestinationMapData(
@@ -152,7 +159,7 @@ def test_get_destination_invalid_response(mock_service):
 def test_get_list_places_successful(mock_place_service, mock_dest_service):
     """ Should return 200 OK """
     mock_dest_service.get_by_id.return_value = Destination()
-    mock_place_service.list_places.return_value = [mock_PlaceBase, mock_PlaceBase]
+    mock_place_service.list_places.return_value = [mock_PlaceList, mock_PlaceList]
     response = client.get(f"{base_url}/{destination_id}/places")
     assert response.status_code == 200
     mock_dest_service.get_by_id.assert_called_once()

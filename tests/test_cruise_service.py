@@ -8,7 +8,7 @@ from models.dep_arr import DepArr
 from models.destination import Destination
 from models.itinerary import Itinerary
 from models.ship import Ship
-from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseListData, CruiseSummary, DepArrOutput, StatData
+from schema.all_schemas import AllCruiseInfo, BaseCruiseSchema, CruiseCreationSchema, CruiseListData, CruiseSummary, DepArrOutput, StatData
 from service.cruise_service import CruiseService
 
 mock_session = MagicMock()
@@ -33,8 +33,8 @@ mocked_cruise.ship_is_enabled = True
 mocked_cruise2 = create_autospec(Cruise, instance=True)
 mocked_cruise2.id = uuid4()
 mocked_cruise2.name_cruise = "Sunset Mediterranean"
-mocked_cruise2.date_start = datetime(2025, 10, 1, 15, 0)
-mocked_cruise2.date_end = datetime(2025, 10, 8, 9, 0)
+mocked_cruise2.date_start = datetime(2026, 10, 1, 15, 0)
+mocked_cruise2.date_end = datetime(2027, 10, 8, 9, 0)
 mocked_cruise2.type_cruise = "Per famiglia"
 mocked_cruise2.img_url = "http://example.com/cruise.jpg"
 mocked_cruise2.is_enabled = True
@@ -919,3 +919,87 @@ def test_get_stat_invalid_stats(cruise_repo, get_session):
     assert expt.value.status_code == 422
     get_session.assert_called_once()
     cruise_repo.get_stat.assert_called_once()
+
+creation_input = MagicMock()
+creation_input.ship_id = uuid4()
+creation_input.itinerary_id = uuid4()
+creation_input.name_cruise = "name"
+creation_input.date_start = datetime(2026, 10, 1, 15, 0)
+creation_input.date_end = datetime(2027, 10, 1, 15, 0)
+creation_input.type_cruise = "Per famiglia"
+
+mock_ship = create_autospec(Ship, instance=True)
+mock_ship.id = uuid4()
+mock_ship.name_ship = "Costa name"
+mock_ship.is_enabled = True
+mock_ship.gradoconf = "3"
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+@patch('service.cruise_service.ShipRepository')
+def test_create_cruise_successful(ship_repo, cruise_repo, get_session):
+    """ Should return a CruiseCreationSchema obj """
+    get_session.return_value.__enter__.return_value = mock_session
+    ship_repo_instance = MagicMock()
+    ship_repo_instance.get_by_id.return_value = mock_ship
+    ship_repo.return_value = ship_repo_instance
+    cruise_repo.create.return_value = mocked_cruise2
+    service = CruiseService()
+    result = service.create_cruise(creation_input)
+    assert isinstance(result, CruiseCreationSchema)
+    get_session.assert_called_once()
+    ship_repo_instance.get_by_id.assert_called_once()
+    cruise_repo.create.assert_called_once()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+@patch('service.cruise_service.ShipRepository')
+def test_create_cruise_ship_isnone(ship_repo, cruise_repo, get_session):
+    """ Should raise HTTPException 422 on ship get_by_id """
+    get_session.return_value.__enter__.return_value = mock_session
+    ship_repo_instance = MagicMock()
+    ship_repo_instance.get_by_id.return_value = None
+    ship_repo.return_value = ship_repo_instance
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.create_cruise(creation_input)
+    assert expt.value.status_code == 422
+    get_session.assert_called_once()
+    ship_repo_instance.get_by_id.assert_called_once()
+    cruise_repo.create.assert_not_called()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+@patch('service.cruise_service.ShipRepository')
+def test_create_cruise_ship_isnone(ship_repo, cruise_repo, get_session):
+    """ Should raise HTTPException 422 on cruise create """
+    get_session.return_value.__enter__.return_value = mock_session
+    ship_repo_instance = MagicMock()
+    ship_repo_instance.get_by_id.return_value = mock_ship
+    ship_repo.return_value = ship_repo_instance
+    cruise_repo.create.return_value = None
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.create_cruise(creation_input)
+    assert expt.value.status_code == 422
+    get_session.assert_called_once()
+    ship_repo_instance.get_by_id.assert_called_once()
+    cruise_repo.create.assert_called_once()
+
+@patch('service.cruise_service.db_manager.get_session')
+@patch('service.cruise_service.cruise_repository')
+@patch('service.cruise_service.ShipRepository')
+def test_create_cruise_model_validation(ship_repo, cruise_repo, get_session):
+    """ Should raise HTTPException 422 on model_validate """
+    get_session.return_value.__enter__.return_value = mock_session
+    ship_repo_instance = MagicMock()
+    ship_repo_instance.get_by_id.return_value = mock_ship
+    ship_repo.return_value = ship_repo_instance
+    cruise_repo.create.return_value = mocked_cruise
+    service = CruiseService()
+    with pytest.raises(HTTPException) as expt:
+        service.create_cruise(creation_input)
+    assert expt.value.status_code == 422
+    get_session.assert_called_once()
+    ship_repo_instance.get_by_id.assert_called_once()
+    cruise_repo.create.assert_called_once()

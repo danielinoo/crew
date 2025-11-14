@@ -17,11 +17,12 @@ class PlaceService(BaseService):
             try:
                 places = self.place_repository.get_by_destination_id(session, destination_id)
                 if places is None: raise TypeError 
-                return [PlaceBase.model_validate({
+                return [PlaceList.model_validate({
                     "id": place.id,
                     "name_place": place.name_place,
                     "is_enabled": place.is_enabled,
-                    "img_url": place.img_url 
+                    "img_url": place.img_url,
+                    "destination_id": place.destination_id
                 }, from_attributes=True) for place in places]
             except (ValidationError, TypeError) as e:
                 raise HTTPException(status_code=422, detail=e)

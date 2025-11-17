@@ -1,6 +1,7 @@
 import os
 import shutil
 from uuid import UUID
+import anyio
 from fastapi import APIRouter, HTTPException, UploadFile
 from service.cruise_service import CruiseService
 from service.destination_service import DestinationService
@@ -52,7 +53,7 @@ async def upload_cruise(file: UploadFile, cruise_id: UUID):
             os.remove(os.path.join(cruise_storage_path, f))
 
         file_path = os.path.join(cruise_storage_path, file.filename)
-        async with await open(file_path, "wb") as dest:
+        async with await anyio.open_file(file_path, "wb") as dest:
             shutil.copyfileobj(file.file, dest)
 
 
@@ -81,7 +82,7 @@ async def upload_destination(file: UploadFile, destination_id: UUID):
             os.remove(os.path.join(destination_storage_path, f))
 
         file_path = os.path.join(destination_storage_path, file.filename)
-        async with await open(file_path, "wb") as dest:
+        async with await anyio.open_file(file_path, "wb") as dest:
             shutil.copyfileobj(file.file, dest)
 
         public_url = f"{BASE_URL}/destinations/{destination_id}/{file.filename}"
@@ -109,7 +110,7 @@ async def upload_place(file: UploadFile, place_id: UUID):
             os.remove(os.path.join(place_storage_path, f))
 
         file_path = os.path.join(place_storage_path, file.filename)
-        async with await open(file_path, "wb") as dest:
+        async with await anyio.open_file(file_path, "wb") as dest:
             shutil.copyfileobj(file.file, dest)
 
         public_url = f"{BASE_URL}/places/{place_id}/{file.filename}"

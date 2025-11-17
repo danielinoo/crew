@@ -90,35 +90,35 @@ searchDestinations = {
 destination_id = uuid4()
 
 @patch('routes.destination_routes.destination_service')
-def get_destination_list_successful(mock_service):
+def get_limit_list_successful(mock_service):
     """ Should return 200 OK """
-    mock_service.get_list.return_value = [mocked_baseDestinationSchema]
-    response = client.get(base_url)
+    mock_service.get_list.return_value = [destinationLimitInfo]
+    response = client.get(f"{base_url}/limitInfo")
     assert response.status_code == 200
     mock_service.get_list.assert_called_once()
 
 @patch('routes.destination_routes.destination_service')
-def get_destination_list_empty(mock_service):
+def get_limit_list_empty(mock_service):
     """ Should return 200 OK when returned list is empty """
     mock_service.get_list.return_value = []
-    response = client.get(base_url)
+    response = client.get(f"{base_url}/limitInfo")
     assert response.status_code == 200
     mock_service.get_list.assert_called_once()
 
 @patch('routes.destination_routes.destination_service')
-def get_destination_list_invalid_response(mock_service):
+def get_limit_list_invalid_response(mock_service):
     """ Should raise a ResponseValidationError """
     mock_service.get_list.return_value = {"id": 1}
     with pytest.raises(ResponseValidationError):
-        client.get(base_url)
+        client.get(f"{base_url}/limitInfo")
     mock_service.get_list.assert_called_once()
 
 @patch('routes.destination_routes.destination_service')
-def get_destination_list_none_response(mock_service):
+def get_limit_list_none_response(mock_service):
     """ Should raise a ResponseValidationError """
     mock_service.get_list.return_value = None
     with pytest.raises(ResponseValidationError):
-        client.get(base_url)
+        client.get(f"{base_url}/limitInfo")
     mock_service.get_list.assert_called_once()
 
 @patch('routes.destination_routes.destination_service')
@@ -583,3 +583,35 @@ def test_search_destination_invalid_response(service):
     with pytest.raises(ResponseValidationError):
         client.post(f"{base_url}/search", json=searchDestinations)
     service.search_destinations.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def get_destination_list_successful(mock_service):
+    """ Should return 200 OK """
+    mock_service.get_list.return_value = [mocked_baseDestinationSchema]
+    response = client.get(base_url)
+    assert response.status_code == 200
+    mock_service.get_list.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def get_destination_list_empty(mock_service):
+    """ Should return 200 OK when returned list is empty """
+    mock_service.get_list.return_value = []
+    response = client.get(base_url)
+    assert response.status_code == 200
+    mock_service.get_list.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def get_destination_list_invalid_response(mock_service):
+    """ Should raise a ResponseValidationError """
+    mock_service.get_list.return_value = {"id": 1}
+    with pytest.raises(ResponseValidationError):
+        client.get(base_url)
+    mock_service.get_list.assert_called_once()
+
+@patch('routes.destination_routes.destination_service')
+def get_destination_list_none_response(mock_service):
+    """ Should raise a ResponseValidationError """
+    mock_service.get_list.return_value = None
+    with pytest.raises(ResponseValidationError):
+        client.get(base_url)
+    mock_service.get_list.assert_called_once()

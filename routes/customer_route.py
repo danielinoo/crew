@@ -48,4 +48,4 @@ def search_reservations(data: FilterInput, session: session_user):
     if not isinstance(customer, Customer):
         raise TypeError("Invalid response from get_by_id")
     # Ora customer.id è un UUID valido
-    return service_customer.get_filter_reservations_list(customer=customer.id, filters=data)
+    return service_customer.get_filter_reservations_list(customer.id, data)

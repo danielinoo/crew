@@ -1,96 +1,175 @@
-# crew
+# 🚀 Backend API — Cruise Management System
 
+Questo repository contiene il **backend** dell’applicazione per la gestione delle crociere.
+L’API è sviluppata con **FastAPI**, utilizza **SQLAlchemy** come ORM, modelli **Pydantic** per validazione, e supporta autenticazione **JWT**.
+Il backend comunica con un database **PostgreSQL + PostGIS** e si interfaccia con il frontend tramite **NGINX**.
 
+---
 
-## Getting started
+## 📦 Tecnologie principali
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+* **FastAPI** / **Uvicorn** — Web framework e server ASGI
+* **SQLAlchemy** / **GeoAlchemy2** / **Shapely** — ORM e gestione dati geografici
+* **Pydantic** — Validazione dati input/output
+* **python-dotenv** — Gestione variabili d’ambiente
+* **python-jose** / **passlib[bcrypt]** / **bcrypt** — Autenticazione e sicurezza password
+* **dependency-injector** — Iniezione delle dipendenze
+* **loguru** — Logging avanzato
+* **psycopg2-binary** — Driver PostgreSQL
+* **requests** — Chiamate HTTP
+* **pytest** — Testing
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 🏛 Architettura del progetto
 
 ```
-cd existing_repo
-git remote add origin https://code.laserromae.it/LaserRomae/tirocinio/lsc-crociere/crew.git
-git branch -M main
-git push -uf origin main
+Routes → Services → Repository → Database
 ```
 
-## Integrate with your tools
+* **Routes:** Espongono gli endpoint REST e gestiscono la validazione con Pydantic
+* **Services:** Contengono la logica di business e coordinano le operazioni tra repository
+* **Repository:** Gestiscono le query al database tramite SQLAlchemy
+* **Database:** Connessione centralizzata, gestione sessioni e creazione tabelle
 
-- [ ] [Set up project integrations](https://code.laserromae.it/LaserRomae/tirocinio/lsc-crociere/crew/-/settings/integrations)
+---
 
-## Collaborate with your team
+## 📁 Struttura generale del backend
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```
+crew/
+├── bin                      # Script eseguibili o utility per la CLI
+├── compose-test.yml         # Docker Compose per ambiente di test
+├── compose.yml              # Docker Compose principale (API + DB + NGINX)
+├── coverage.xml             # Report di coverage dei test
+├── database                 # Connessione DB, sessioni, creazione tabelle
+├── Dockerfile               # Definizione immagine Docker per l’API
+├── docs                     # Documentazione aggiuntiva del progetto
+├── init.py                  # Permette al progetto di essere trattato come package Python
+├── main.py                  # Entry point FastAPI
+├── models                   # Modelli SQLAlchemy (tabelle DB)
+├── nginx                    # Configurazione NGINX per reverse proxy
+├── node_modules             # Dipendenze frontend (se integrate)
+├── package.json             # Configurazione frontend / npm
+├── package-lock.json        # Lock file npm
+├── pycache                  # Cache Python
+├── repository               # Gestione query CRUD verso il DB
+├── requirements.txt         # Dipendenze Python
+├── routes                   # Endpoints REST / API
+├── schema                   # Modelli Pydantic per validazione input/output
+├── script                   # Script vari (migrazioni, seed, utilities)
+├── service                  # Logica di business, orchestrazione repository
+├── sonar-project.properties # Configurazione SonarQube per analisi codice
+├── storage                  # File statici e immagini (upload)
+├── tests                    # Test unitari / integrazione
+└── utility                  # JWT, hashing password,toker, funzioni ausiliarie
+```
 
-## Test and Deploy
+---
 
-Use the built-in continuous integration in GitLab.
+## 🔌 Gestione del Database
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+* Connessione centralizzata tramite **Database Manager**
+* Supporta PostgreSQL e MySQL
+* Sessioni gestite tramite **context manager**, con rollback automatico in caso di errori
+* Creazione automatica delle tabelle dai modelli ORM
+* Configurazione tramite file `.env`:
 
-***
+```
+DB_USER=
+DB_PASSWORD=
+DB_HOST=
+DB_PORT=
+DB_NAME=
+SECRET_KEY=
+```
 
-# Editing this README
+Il database usato nel progetto è **PostgreSQL + PostGIS**, necessario per la gestione delle coordinate geografiche.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+---
 
-## Suggestions for a good README
+## 🧱 Modelli e Schema
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+* **Modelli SQLAlchemy** definiscono le tabelle del DB, inclusi UUID, campi `created_at`, `updated_at`, `is_enabled`
+* **Modelli Pydantic** validano input/output delle API
+* Le principali entità: `users`, `customers`, `ships`, `itineraries`, `cruises`, `cabins`, `reservations`, `destinations`, `places` e tabelle ponte N:N
 
-## Name
-Choose a self-explaining name for your project.
+---
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## 🔁 Repository / Services / Routes
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+* **Repository:** gestione query CRUD
+* **Services:** logica di business, validazioni, transazioni
+* **Routes:** definizione endpoints REST, chiamata dei servizi e serializzazione delle risposte
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+---
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## 🔐 Autenticazione
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+* Autenticazione tramite **JWT**
+* Password memorizzate in **hash sicuro** (`bcrypt`)
+* Rotte protette richiedono token `Bearer`
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+---
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## 🌍 Docker e NGINX
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Il progetto è containerizzato con **Docker Compose**:
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+* **DB:** PostgreSQL + PostGIS, inizializzato tramite script SQL
+* **API:** backend FastAPI
+* **NGINX:** reverse proxy per collegare backend e frontend
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Avvio dei servizi:
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```bash
+docker compose up --build
+```
 
-## License
-For open source projects, say how it is licensed.
+Accesso all’API:
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+```
+http://localhost/api/v0 #base path
+http://localhost:8000/docs#/ # Swagger UI
+```
 
-## Compose Database
-"compose.yml" allows you to start a preconfigured PostgreSQL container with a script that automatically initializes the database tables.
+---
+
+
+
+## 🧪 Testing
+
+Esecuzione test:
+
+```bash
+pytest
+```
+
+
+# Sommario dei test — directory `tests`
+
+Questo file riepiloga, per ogni file nella cartella `tests`, lo scopo principale e i casi di test coperti (sintesi).
+
+- tests/conftest.py — Fixture condivise e helper per test route e servizi (client FastAPI, diversi stati utente, fake data, hook pytest).
+- tests/__init__.py — Inizializza il package dei test (solitamente vuoto).
+- tests/test_auth_route.py — Test endpoint autenticazione: login, refresh, logout, accesso a rotte protette; verifica codici e token.
+- tests/test_auth_service.py — Unit test per autenticazione: JWT, hashing password, login flow ed errori.
+- tests/test_cabin_route.py — Route cabine: elenco, dettaglio, filtri, CRUD con controlli di autorizzazione e validazione.
+- tests/test_cabin_service.py — CabinService: CRUD cabine, disponibilità, filtraggio, validazioni e repository.
+- tests/test_cruise_routes.py — Route cruise: summary, dettaglio, filtered_cabins, stat, depArr; auth, validazione e error handling.
+- tests/test_cruise_service.py — CruiseService: dettagli/sommario crociere, ricerca filtrata, dep/arr, gestione immagini; casi successi e errori.
+- tests/test_customer_route.py — Route clienti: CRUD, ricerca, accesso protetto e validazione payload.
+- tests/test_customer_service.py — CustomerService: CRUD clienti, relazioni (prenotazioni), validazioni.
+- tests/test_destination_routes.py — Route destinazioni: elenchi, dettaglio, aggiunta/rimozione e autorizzazione.
+- tests/test_itinerary_routes.py — Route itinerari: filtraggio, itinerari con destinazioni, summary, rimozioni; validazione e auth.
+- tests/test_itinerary_service.py — ItineraryService: CRUD itinerari, gestione destinazioni e logica di business.
+- tests/test_place_route.py — Route luoghi: list/search/detail; parametri geospaziali e validazione.
+- tests/test_place_service.py — PlaceService: CRUD luoghi, query geografiche e validazione.
+- tests/test_reservation_route.py — Route prenotazioni: summary, dettaglio, filtro; auth, validazione e response handling.
+- tests/test_reservation_service.py — ReservationService: riepiloghi, filtri, dettagli e logiche marketing/listing.
+- tests/test_ship_routes.py — Route navi: elenco, dettaglio, CRUD e statistiche; autorizzazioni.
+- tests/test_ship_service.py — ShipService: CRUD navi, validazioni e repository.
+- tests/test_user_route.py — Route utenti: registrazione, login, profilo; validazione e autorizzazione.
+- tests/test_user_service.py — UserService: creazione/recupero utenti, hashing, ruoli e gestione errori.
+- tests/test_utilities.py — Test delle utility globali: helper, JWT/hash e conversioni.
+

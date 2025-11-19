@@ -2,7 +2,7 @@ import os
 import requests
 from pathlib import Path
 
-BASE_PATH = "http://localhost/static"
+BASE_PATH = "/static"
 STORAGE_PATH = Path("./storage")
 
 def store_image(table: str, record_id: str, img_url: str) -> str:

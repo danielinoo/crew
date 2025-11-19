@@ -28,7 +28,7 @@ router = APIRouter(
 )
 
 #  Base URL dei file statici
-BASE_URL = "http://localhost/static"
+BASE_URL = "/static"
 
 file_validator = DocumentValidator()
 cruise_service = CruiseService()

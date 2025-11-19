@@ -1,0 +1,30 @@
+[Unit]
+Description=PostGIS Database for Cruise Management System
+After=docker.service
+Requires=docker.service
+
+[Service]
+Restart=always
+RestartSec=5
+User=root
+Group=root
+
+Environment="PGUSER=tirocinioUser"
+Environment="PGPASSWORD=tirocinioPassword"
+Environment="PGDATABASE=tirocinioDB"
+
+ExecStart=/usr/bin/docker run --name tirocinioPostgres \
+  -e POSTGRES_USER=tirocinioUser \
+  -e POSTGRES_PASSWORD=tirocinioPassword \
+  -e POSTGRES_DB=tirocinioDB \
+  -e PGDATA=/var/lib/postgresql/data/pgdata \
+  -v /usr/local/lsc/db/initDB.sql:/docker-entrypoint-initdb.d/initDB.sql \
+  -v /usr/local/lsc/db/dataDB:/var/lib/postgresql/data \
+  -p 5432:5432 \
+  postgis/postgis:17-3.4
+
+ExecStop=/usr/bin/docker stop tirocinioPostgres
+ExecStopPost=/usr/bin/docker rm tirocinioPostgres
+
+[Install]
+WantedBy=multi-user.target

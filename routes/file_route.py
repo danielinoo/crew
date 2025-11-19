@@ -37,7 +37,7 @@ place_service = PlaceService()
 
 @router.post("/upload-cruise")
 async def upload_cruise(file: UploadFile, cruise_id: UUID):
-    validation = await file_validator.validate_file(file)
+    validation = file_validator.validate_file(file)
     if not validation:
         raise HTTPException(status_code=400, detail={"message": failed_validation_message})
 
@@ -67,7 +67,7 @@ async def upload_cruise(file: UploadFile, cruise_id: UUID):
 
 @router.post("/upload-destination")
 async def upload_destination(file: UploadFile, destination_id: UUID):
-    validation = await file_validator.validate_file(file)
+    validation = file_validator.validate_file(file)
     if not validation:
         raise HTTPException(status_code=400, detail={"message": failed_validation_message})
 
@@ -95,7 +95,7 @@ async def upload_destination(file: UploadFile, destination_id: UUID):
 
 @router.post("/upload-place")
 async def upload_place(file: UploadFile, place_id: UUID):
-    validation = await file_validator.validate_file(file)
+    validation = file_validator.validate_file(file)
     if not validation:
         raise HTTPException(status_code=400, detail={"message": failed_validation_message})
 

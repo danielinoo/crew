@@ -13,7 +13,6 @@ from models.cruise import Cruise
 from models.dep_arr import DepArr
 from repository.base_repository import BaseRepository
 from repository.destination_repository import DestinationRepository
-from schema.all_schemas import StatData
 from utility.exceptions import NotFoundError
 
 class CruiseRepository(BaseRepository[Cruise]):

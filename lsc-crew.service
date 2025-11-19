@@ -1,0 +1,26 @@
+[Unit]
+Description=Cruise Management System - FastAPI Backend
+After=network.target
+Wants = lsc-db.service
+
+[Service]
+Type=simple
+
+User=root
+Group=root
+
+ExecStart= docker run \
+  --name api \
+  -p 8000:8000 \
+  -e PYTHONPATH=/home/crociere \
+  --link tirocinioPostgres\
+  -v /usr/local/lsc/storage:/home/crociere/crew/storage \
+  registry.laserromae.it/lsc/crew:development
+
+# Riavvia in caso di crash
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+                                

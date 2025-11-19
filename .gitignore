@@ -2,7 +2,7 @@
 **/__pycache__/*
 __pycache__
 storage/
-.vscode
+.vscode/
 .pytest_cache
 .gitlab-ci-local
 .env.local

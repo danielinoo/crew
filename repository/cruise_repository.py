@@ -73,7 +73,7 @@ class CruiseRepository(BaseRepository[Cruise]):
             for item in data:
                 db_obj = session.query(DepArr).filter(
                     DepArr.cruise_id == cruise_id,
-                    DepArr.id == item.deparr_id
+                    DepArr.id == item
                 ).first()
 
                 if db_obj:

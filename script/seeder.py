@@ -711,7 +711,7 @@ class CruiseSeeder:
 def main():
         """Main function to run the seeder"""
         print("🚀 Initializing Cruise Management System Seeder")
-        load_dotenv(dotenv_path=".env.test")
+        load_dotenv(dotenv_path=".env")
         
         # Initialize database manager
         db_manager = DatabaseManager()

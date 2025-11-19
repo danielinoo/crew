@@ -19,7 +19,7 @@ services:
     build: 
       context: .
       args:
-        - CONFIG_PATH=.env
+        - CONFIG_PATH=.env.local
     environment:
       - PYTHONPATH=/home/crociere
     ports:

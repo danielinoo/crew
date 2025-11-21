@@ -1,0 +1,53 @@
+
+
+# --> operazioni
+
+
+
+
+Utente
+    le sottoclassi devono essere complete disjoint
+   
+   dati di agenzia e cliente tutti not null
+
+
+prenotazione
+    istante < crociera.inizio
+    numPosti >=1
+
+    #prenotazione.numPosti deve essere <= ai posti disponibili (successivamente nel backend in base al numero dei posti della prenotazione viene definito il numero di cabine occupate)
+
+
+Cabina
+    numPosti >=1
+    tipo not null
+
+nave
+    #il totale dei posti  --> viene definito dalla somma totale dei posti delle cabine associate alla nave
+    #totale posti occupati --> viene definito dalla somma totale dei posti delle prenotazioni associate alla nave
+    #totale posti disponibili --> viene definito dalla differenza dei posti totali e quelli occupati
+
+
+crociera 
+    inizio < fine
+    le sottoclassi devono essere complete disjoint
+    dati di crocieraPerFamiglia e crocieraLunaDiMiele tutti not null
+
+itinerario
+    nome not null
+
+part_arr
+
+    arrivo < parrtenza
+
+    se part_arr1.destinazione == part_arr2.destinazione && part_arr1.crociera != part_arr2.crociera:
+        part_arr1.arrivo != part_arr2.arrivo && part_arr1.partenza != part_arr2.partenza 
+
+destinazione
+    tutti dati not null
+
+posti
+    tutti dati not  null
+
+
+
